@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { readFileSync } from 'node:fs'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { chromium } from 'playwright-core'
@@ -21,7 +22,6 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
   const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
   t.after(() => browser.close())
   const page = await browser.newPage({ offline: true })
-  const dist = 'node_modules/@uswds/uswds/dist'
   for (const { id } of choices) {
     const result = await client.callTool({ name: 'get_example', arguments: { component: 'accordion', exampleId: id } })
     const { html, version, fixture, template, setup } = result.structuredContent
@@ -29,11 +29,7 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
     assert.match(fixture, /\.json$/)
     assert.match(template, /\.twig$/)
     assert.match(setup.join(' '), /uswds.min.js/)
-    await page.goto('about:blank')
-    await page.setContent(html)
-    await page.addScriptTag({ path: dist + '/js/uswds-init.min.js' })
-    await page.addStyleTag({ path: dist + '/css/uswds.min.css' })
-    await page.addScriptTag({ path: dist + '/js/uswds.min.js' })
+    await render(page, html)
     const buttons = page.locator('.usa-accordion__button')
     assert.ok(await buttons.count() > 1)
     for (const button of await buttons.all()) {
@@ -54,13 +50,24 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
       }
     }
   }
+  await t.test('review a repeated PHP accordion against the component API', () => checkTemplate(client, page))
+  await t.test('check styling guidance against pinned Sass', () => checkStyling(client))
 })
+
+async function render(page, html) {
+  const dist = 'node_modules/@uswds/uswds/dist'
+  await page.goto('about:blank')
+  await page.setContent(html)
+  await page.addScriptTag({ path: dist + '/js/uswds-init.min.js' })
+  await page.addStyleTag({ path: dist + '/css/uswds.min.css' })
+  await page.addScriptTag({ path: dist + '/js/uswds.min.js' })
+}
 
 async function checkTools(client) {
   const call = (name, args) => client.callTool({ name, arguments: args })
   const component = 'accordion'
   const { tools } = await client.listTools()
-  assert.deepEqual(tools.map(tool => tool.name).sort(), ['get_example', 'list_components', 'list_examples'])
+  assert.deepEqual(tools.map(tool => tool.name).sort(), ['get_component_api', 'get_example', 'list_components', 'list_examples', 'styling_guide'])
   const list = await call('list_components', {})
   assert.equal(list.structuredContent.components[0].id, component)
   const variants = await call('list_examples', { component })
@@ -77,4 +84,67 @@ async function checkTools(client) {
   const example = await call('get_example', { component, exampleId: 'bordered' })
   assert.match(example.structuredContent.html, /usa-accordion--bordered/)
   return choices
+}
+
+async function reference(client, name) {
+  const call = component => client.callTool({ name, arguments: { component } })
+  const unknown = await call('invented')
+  assert.equal(unknown.isError, true)
+  assert.equal(unknown.structuredContent.components[0].id, 'accordion')
+  const { structuredContent: data } = await call('accordion')
+  assert.equal(data.version, '3.14.0')
+  assert.equal(data.component, 'accordion')
+  for (const path of Object.values(data.sources)) {
+    assert.ok(readFileSync(`node_modules/@uswds/uswds/${path}`, 'utf8').length)
+  }
+  return data
+}
+
+async function checkTemplate(client, page) {
+  const { parts, behavior } = await reference(client, 'get_component_api')
+  assert.deepEqual(Object.keys(parts).sort(), ['button', 'heading', 'panel', 'root'])
+  assert.match(behavior.multiple, /data-allow-multiple/)
+  const html = readFileSync('test/fixtures/benefits.html', 'utf8')
+  await render(page, html)
+  const roots = page.locator(parts.root.selector)
+  assert.equal(await roots.count(), 2)
+  const buttons = page.locator(parts.heading.selector).locator(parts.button.selector)
+  assert.equal(await buttons.count(), 4)
+  const panels = page.locator(parts.panel.selector)
+  for (const [i, button] of (await buttons.all()).entries()) {
+    const id = await button.getAttribute('aria-controls')
+    assert.equal(await page.locator(`[id="${id}"]`).count(), 1)
+    assert.equal(await panels.nth(i).getAttribute('id'), id)
+  }
+  async function checkState(expected) {
+    for (const [i, open] of expected.entries()) {
+      assert.equal(await buttons.nth(i).getAttribute('aria-expanded'), String(open))
+      assert.equal(await panels.nth(i).getAttribute('hidden'), open ? null : '')
+      assert.equal(await panels.nth(i).isVisible(), open)
+    }
+  }
+  await checkState([true, false, true, false])
+  await buttons.nth(1).press('Space')
+  await checkState([true, true, true, false])
+  // A common PHP mistake is serializing false instead of omitting the attribute.
+  await roots.nth(1).evaluate(el => el.setAttribute('data-allow-multiple', 'false'))
+  await buttons.nth(3).press('Enter')
+  await checkState([true, true, true, true])
+  await roots.nth(1).evaluate(el => el.removeAttribute('data-allow-multiple'))
+  await buttons.nth(3).press('Enter')
+  await buttons.nth(3).press('Enter')
+  await checkState([true, true, false, true])
+}
+
+async function checkStyling(client) {
+  const { settings, sources, unsupported } = await reference(client, 'styling_guide')
+  const sass = readFileSync(`node_modules/@uswds/uswds/${sources.defaults}`, 'utf8')
+  for (const { name, default: value } of settings) {
+    assert.ok(sass.includes(`${name}: ${JSON.stringify(value)} !default;`))
+  }
+  const button = settings.find(s => s.name === '$theme-accordion-button-background-color')
+  assert.equal(button.default, 'base-lightest')
+  assert.equal(button.type, 'color-token')
+  assert.deepEqual(button.tokenFamilies, ['theme color (primary)', 'system color (blue-60v)'])
+  assert.deepEqual(unsupported, ['$theme-accordion-font-family', '$theme-accordion-icon-position'])
 }

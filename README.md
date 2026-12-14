@@ -1,6 +1,6 @@
 # USWDS MCP
 
-An independent reference for developers using coding agents with the U.S. Web Design System. The first slice runs on Cloudflare Workers over Streamable HTTP. It serves three accordion examples from USWDS 3.14.0. The remaining slices below are planned.
+An independent reference for developers using coding agents with the U.S. Web Design System. The Worker serves three USWDS 3.14.0 accordion examples, implementation review guidance and Sass settings over Streamable HTTP. Theme validation and compilation are planned.
 
 [Private project](https://github.com/users/IHIutch/projects/10) · [MVP milestone](https://github.com/IHIutch/uswds-mcp/milestone/1) · [Start with the first example](https://github.com/IHIutch/uswds-mcp/issues/1)
 
@@ -25,8 +25,24 @@ Try asking “Give me a bordered USWDS accordion I can paste into a page.”
 | `list_components` | `{}` |
 | `list_examples` | `{"component":"accordion"}` |
 | `get_example` | `{"component":"accordion","exampleId":"bordered"}` |
+| `get_component_api` | `{"component":"accordion"}` |
+| `styling_guide` | `{"component":"accordion"}` |
 
 Example IDs are `default`, `bordered` and `multiselectable`. The build renders [upstream Twig and fixtures](https://github.com/uswds/uswds/tree/v3.14.0/packages/usa-accordion/src) from the locked npm package. See [USWDS notices](https://github.com/uswds/uswds/blob/v3.14.0/LICENSE.md) when using its assets.
+
+## Review a PHP template or HTML snippet
+
+Try this prompt in a project with an accordion.
+
+> Use the USWDS MCP to review my accordion template. I render it twice on one page. Check the headings, button and panel relationships, initial state and whether two panels can stay open. Point to specific lines, suggest the smallest fix and tell me what still needs browser testing. Which Sass setting changes the button background?
+
+The agent compares your source with `get_component_api` and `get_example` in its own workspace. Send only IDs to the Worker. The tools provide reference material and do not parse, execute or certify your template.
+
+For example, a PHP loop with `aria-controls="panel-<?= $i ?>"` can look correct within one instance. If each instance restarts at zero, the second one will duplicate IDs. Use an instance prefix and a row key, and escape the identical value in both attributes. Likewise, `data-allow-multiple="false"` still enables multiple open panels. Omit the attribute to disable the behavior.
+
+The [PHP fixture](test/fixtures/benefits.php) is a local adaptation. To refresh the [rendered HTML](test/fixtures/benefits.html) after edits, run `php test/fixtures/benefits.php > test/fixtures/benefits.html`. The browser test uses that snapshot so PHP is optional.
+
+For the button background, `styling_guide` reports `$theme-accordion-button-background-color` and its pinned Sass default, `base-lightest`. The panel background uses a separate setting. Font family and icon position are listed as unsupported by this guide.
 
 ## Develop and verify
 
@@ -34,7 +50,7 @@ Use Node.js 24.22+ on the 24.x line and pnpm 12. Run `pnpm install --frozen-lock
 
 - `pnpm dev` runs the Worker locally at `http://127.0.0.1:8787/mcp` via `cf dev`.
 - `pnpm build` generates the examples and Worker types, type-checks the project and builds the Worker.
-- `pnpm test` starts a temporary local Worker using the Cloudflare Vite plugin. The official MCP client exercises all three tools. Installed Google Chrome tests the returned markup and keyboard behavior offline. Set `CHROME_CHANNEL` to another installed Playwright Chromium channel if needed.
+- `pnpm test` starts a temporary local Worker using the Cloudflare Vite plugin. The official MCP client exercises all five tools. Installed Google Chrome tests the returned markup and keyboard behavior offline. Set `CHROME_CHANNEL` to another installed Playwright Chromium channel if needed.
 - `pnpm deploy` publishes the current checkout to the configured Cloudflare Worker via `cf deploy`. Use the intended Cloudflare account.
 
 To repeat the same test against the live deployment, run
