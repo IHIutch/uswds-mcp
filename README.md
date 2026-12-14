@@ -1,6 +1,6 @@
 # USWDS MCP
 
-An independent, local reference for developers using coding agents with the U.S. Web Design System. The first slice runs locally over stdio. It serves three accordion examples from USWDS 3.14.0. The remaining slices below are planned.
+An independent, local reference for developers using coding agents with the U.S. Web Design System. The first slice runs locally over Streamable HTTP or stdio. It serves three accordion examples from USWDS 3.14.0. The remaining slices below are planned.
 
 [Private project](https://github.com/users/IHIutch/projects/10) · [MVP milestone](https://github.com/IHIutch/uswds-mcp/milestone/1) · [Start with the first example](https://github.com/IHIutch/uswds-mcp/issues/1)
 
@@ -12,7 +12,9 @@ Use Node.js 22.12+ and pnpm 12. From the repository root, install and build once
 pnpm install --frozen-lockfile && pnpm build
 ```
 
-Launch with `node dist/stdio.js`. The server waits for MCP messages on stdin. In a client that accepts JSON configuration, replace the path with the absolute path to your build.
+For **Streamable HTTP**, run `pnpm start:http` and connect to `http://127.0.0.1:3000/mcp`. Set `PORT` to change the port. The listener binds only to loopback.
+
+For **stdio**, launch with `node dist/stdio.js`. The server waits for MCP messages on stdin. In a client that accepts JSON configuration, replace the path with the absolute path to your build.
 
 ```json
 {
@@ -35,7 +37,7 @@ Try asking “Give me a bordered USWDS accordion I can paste into a page.” The
 
 Example IDs are `default`, `bordered` and `multiselectable`. The build renders [upstream Twig and fixtures](https://github.com/uswds/uswds/tree/v3.14.0/packages/usa-accordion/src) from the locked npm package. See [USWDS notices](https://github.com/uswds/uswds/blob/v3.14.0/LICENSE.md) when using its assets.
 
-Run `pnpm test` after building. The test starts a real stdio client and uses installed Google Chrome offline to check markup and keyboard behavior. Set `CHROME_CHANNEL` to another installed Playwright Chromium channel if needed.
+Run `pnpm test` after building. The test suite exercises both transports with the official MCP client and uses installed Google Chrome offline to check markup and keyboard behavior. Set `CHROME_CHANNEL` to another installed Playwright Chromium channel if needed.
 
 ## The job
 
@@ -54,7 +56,7 @@ The accordion exercises markup, state, accessibility relationships, configuratio
 | [3 · Correct](https://github.com/IHIutch/uswds-mcp/issues/3) | A valid, minimal theme override | Reject an invented token, explain valid choices and generate a snippet using the semantic primary color. |
 | [4 · Verify](https://github.com/IHIutch/uswds-mcp/issues/4) | Evidence of the change in the reference build | Compare the default and customized button backgrounds, then verify the computed style in the demo. |
 
-Ship each slice through the same stdio entry point with its own fixture and test. After slice 1, check whether the agent can choose the right example without being told which tool to call. After slice 2, check whether it can combine the two behaviors unaided. A failure at either stage should drive improvements to the tool descriptions and data before adding breadth.
+Ship each slice through the shared MCP handler with its own fixture and test. After slice 1, check whether the agent can choose the right example without being told which tool to call. After slice 2, check whether it can combine the two behaviors unaided. A failure at either stage should drive improvements to the tool descriptions and data before adding breadth.
 
 ## Proposed tool contracts
 
@@ -88,7 +90,7 @@ A schema match only establishes that the input is supported. A successful compil
 - **Source of truth.** Pin the [USWDS release](https://github.com/uswds/uswds/tree/v3.14.0). Render official Twig fixtures at build time. Keep generated output reproducible and record the upstream revision, fixture and template. Preserve applicable notices. Treat combined examples as adaptations.
 - **Component anatomy.** Review the existing Zag experiment against the pinned USWDS templates and JavaScript. Use the actual heading, button and controlled panel. Describe keyboard behavior and the CSS icon separately. Test unique IDs when an example is repeated.
 - **One schema per setting.** Adapt the theme builder's Zod definitions into UI-independent code. Verify defaults and token choices against the pinned Sass. Use the same definitions for guidance, validation and generation. Keep form-only sentinel values out of MCP inputs.
-- **Thin server.** Reuse the existing TypeScript tool registration pattern. Put the registry, settings and compiler behind module boundaries. Bundle the small snapshot for offline use. A separate service or monorepo can wait until another consumer needs it.
+- **Thin server.** Define tools once with `h3-mcp`. The stdio adapter dispatches JSON-RPC requests to the same handler in process without opening a port. The official SDK is only a test dependency. Put the registry, settings and compiler behind module boundaries. Bundle the small snapshot for offline use. A separate service or monorepo can wait until another consumer needs it.
 - **Build evidence.** Evaluate the existing WASM compiler against a pinned reference Sass build. Compare relevant declarations instead of whole minified files. Constrain compilation to bundled sources and supported structured settings. Keep user code and telemetry out of the workflow.
 
 ## MVP release check

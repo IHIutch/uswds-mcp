@@ -9,13 +9,16 @@
   "scripts": {
     "build": "node scripts/generate.mjs && tsc",
     "start": "node dist/stdio.js",
+    "start:http": "node dist/http.js",
     "test": "node --test"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2",
+    "h3": "^2.1.1",
+    "h3-mcp": "0.2.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
     "@types/node": "^22.20.8",
     "@uswds/uswds": "3.14.0",
     "playwright-core": "1.66.0",
