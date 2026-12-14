@@ -1,4 +1,4 @@
-import { defineComponent } from './define-component.js'
+import { defineComponent } from './define-component.ts'
 
 export const alert = defineComponent({
   name: 'alert',

@@ -1,4 +1,4 @@
-import { defineComponent } from './define-component.js'
+import { defineComponent } from './define-component.ts'
 
 export const accordion = defineComponent({
   name: 'accordion',
@@ -25,6 +25,7 @@ export const accordion = defineComponent({
       selector: '.usa-accordion__button',
       elements: ['button'],
       parent: 'heading',
+      multiple: false,
       required: true,
       description: 'Give the button an accessible name. CSS supplies the plus/minus icon.',
       attributes: {

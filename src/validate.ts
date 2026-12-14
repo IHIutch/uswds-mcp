@@ -1,0 +1,189 @@
+import { parse, parseFragment, type DefaultTreeAdapterTypes } from 'parse5'
+import type { ComponentSpec } from './components/define-component.ts'
+
+type Element = DefaultTreeAdapterTypes.Element
+type Scope = 'fragment' | 'document'
+type Severity = 'error' | 'warning' | 'unknown'
+type Location = { line: number, column: number }
+type Finding = {
+  rule: string
+  severity: Severity
+  part: string
+  attribute?: string
+  location: Location
+  related?: Location
+  message: string
+  fix: string
+}
+
+const maxHtmlBytes = 64 * 1024
+const maxFindings = 50
+
+function attr(node: Element, name: string) {
+  return node.attrs.find(a => a.name === name)?.value
+}
+
+function location(node?: Element, attribute?: string): Location {
+  const start = node?.sourceCodeLocation
+  const loc = (attribute && start?.attrs?.[attribute]) || start
+  return { line: loc?.startLine ?? 1, column: loc?.startCol ?? 1 }
+}
+
+function classes(node: Element) {
+  return (attr(node, 'class') ?? '').split(/[\t\n\f\r ]+/)
+}
+
+// Index the entire input before resolving references, including IDs outside the
+// component. Traversal is iterative so nested components never share ownership.
+function index(html: string, scope: Scope, spec: ComponentSpec) {
+  const options = { sourceCodeLocationInfo: true }
+  const tree = scope === 'document' ? parse(html, options) : parseFragment(html, options)
+  const stack = [...tree.childNodes].reverse()
+  const nodes: Element[] = []
+  const owners = new Map<Element, Element>()
+  const ids = new Map<string, Element[]>()
+  let instances = 0
+  while (stack.length) {
+    const node = stack.pop()!
+    if (!('tagName' in node)) continue
+    nodes.push(node)
+    const parent = node.parentNode
+    if (classes(node).includes(spec.parts.root.selector.slice(1))) {
+      instances++
+      owners.set(node, node)
+    } else if (parent && 'tagName' in parent) {
+      const owner = owners.get(parent)
+      if (owner) owners.set(node, owner)
+    }
+    const id = attr(node, 'id')
+    if (id) {
+      if (!ids.has(id)) ids.set(id, [])
+      ids.get(id)!.push(node)
+    }
+    for (let i = node.childNodes.length - 1; i >= 0; i--) stack.push(node.childNodes[i])
+  }
+  return { nodes, owners, ids, instances }
+}
+
+export function validateComponent(spec: ComponentSpec, html: string, scope: Scope = 'fragment') {
+  if (!html.trim() || new TextEncoder().encode(html).length > maxHtmlBytes) {
+    return { error: 'Supply 1–65536 bytes of nonblank rendered HTML.' }
+  }
+  const { nodes, owners, ids, instances } = index(html, scope, spec)
+  const findings: Finding[] = []
+  let truncated = false
+  let valid: boolean | null = true
+  const incomplete = scope === 'fragment' ? 'unknown' : 'error'
+  const parts = Object.entries(spec.parts)
+  const modifiers = Object.entries(spec.variants)
+  const matches = (node: Element, part: string) => classes(node).includes(spec.parts[part].selector.slice(1))
+
+  function report(node: Element | undefined, part: string, rule: string, message: string, fix: string,
+    severity: Severity = 'error', attribute?: string, related?: Element) {
+    if (severity === 'error') valid = false
+    if (severity === 'unknown' && valid === true) valid = null
+    if (findings.length >= maxFindings) {
+      truncated = true
+      return
+    }
+    findings.push({
+      rule: `${spec.name}.${rule}`, severity, part, attribute,
+      location: location(node, attribute), related: related && location(related, 'id'),
+      message, fix,
+    })
+  }
+
+  if (!instances) {
+    report(undefined, 'root', 'parts.root.required', 'No component root found.',
+      `Include the complete ${spec.parts.root.selector} element.`, incomplete)
+  }
+
+  for (const node of nodes) {
+    const tokens = classes(node)
+    for (const [variant, modifier] of modifiers) {
+      const present = modifier.attribute !== undefined
+        ? attr(node, modifier.attribute) !== undefined
+        : tokens.includes(modifier.class)
+      if (present && !matches(node, modifier.part)) {
+        report(node, modifier.part, `variants.${variant}.part`, 'Modifier is on the wrong element.',
+          `Apply ${modifier.class ?? modifier.attribute} to ${spec.parts[modifier.part].selector}.`)
+      }
+    }
+
+    for (const [part, definition] of parts) {
+      if (!tokens.includes(definition.selector.slice(1))) continue
+      const path = `parts.${part}`
+      const parent = node.parentNode
+      if (definition.parent && (!parent || !('tagName' in parent) || !matches(parent, definition.parent))) {
+        const outside = !parent || !('tagName' in parent)
+        report(node, part, path + '.parent', 'Unexpected or missing parent.',
+          `Place ${definition.selector} inside ${spec.parts[definition.parent].selector}.`,
+          outside ? incomplete : 'error')
+      }
+      if (definition.elements && !definition.elements.includes(node.tagName)) {
+        report(node, part, path + '.elements', 'Unexpected element.',
+          `Use one of: ${definition.elements.join(', ')}.`)
+      }
+      for (const [childName, child] of parts) {
+        if (child.parent !== part) continue
+        const children = node.childNodes.filter(el => 'tagName' in el && matches(el, childName))
+        if (child.required && !children.length) {
+          report(node, childName, `parts.${childName}.required`, 'Missing required child.',
+            `Add ${child.selector} inside ${definition.selector}.`)
+        }
+        if (child.multiple === false && children.length > 1) {
+          report(node, childName, `parts.${childName}.multiple`, 'Unexpected repeated child.',
+            `Use one ${child.selector} per ${definition.selector}.`)
+        }
+      }
+
+      checkAttributes(node, part)
+    }
+  }
+  return { component: spec.name, scope, instances, valid, findings, truncated, manualChecks: spec.review }
+
+  function checkAttributes(node: Element, part: string) {
+    const definition = spec.parts[part]
+    const path = `parts.${part}`
+    for (const [name, requirement] of Object.entries(definition.attributes ?? {})) {
+      const value = attr(node, name)
+      const finding = (check: string, message: string, fix: string, severity: Severity = 'error', related?: Element) =>
+        report(node, part, `${path}.attributes.${name}.${check}`, message, fix, severity, name, related)
+      if (value === undefined || (requirement.required && !value.trim())) {
+        if (requirement.required) finding('required', `Missing or empty ${name}.`,
+          requirement.description ?? `Set ${name} to ${requirement.value ?? requirement.values?.join(' or ') ?? 'a unique ID'}.`)
+        continue
+      }
+      if (requirement.value && value.toLowerCase() !== requirement.value) {
+        finding('value', `Incorrect ${name}.`, `Set ${name}="${requirement.value}".`)
+      }
+      if (requirement.values && !requirement.values.includes(value)) {
+        finding('values', `Invalid ${name}.`, `Use ${requirement.values.join(' or ')}.`)
+      }
+      if (requirement.type === 'presence' && value === 'false') {
+        finding('type', `${name} is enabled even with value "false".`, 'Omit the attribute if you intended to disable it.', 'warning')
+      }
+      if (requirement.unique && /[\t\n\f\r ]/.test(value)) {
+        finding('unique', 'ID contains whitespace.', 'Use an ID without spaces and update matching references.')
+      }
+      const targets = ids.get(value) ?? []
+      if (requirement.unique && targets.length > 1) {
+        const other = targets[0] === node ? targets[1] : targets[0]
+        finding('unique', 'Duplicate ID.', 'Give each instance a distinct ID and update the matching reference.', 'error', other)
+      }
+      if (!requirement.references) continue
+      const targetPart = requirement.references.split('.')[0]
+      const fix = requirement.description ?? `Reference one ${spec.parts[targetPart].selector} by ID.`
+      if (!targets.length) {
+        finding('references', 'No matching ID in the supplied HTML.',
+          scope === 'fragment' ? 'Include the target or check the full document.' : fix, incomplete)
+      } else if (targets.length > 1) {
+        finding('references', 'Multiple elements share the referenced ID.', 'Make IDs unique and update this reference.')
+      } else if (!matches(targets[0], targetPart)) {
+        finding('references', 'ID points to the wrong part.', fix, 'error', targets[0])
+      } else if (owners.get(node) !== owners.get(targets[0])) {
+        finding('references', 'Target belongs to a different component instance.', fix, 'error', targets[0])
+      }
+    }
+  }
+}

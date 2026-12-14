@@ -11,11 +11,11 @@ Use [Accordion](accordion.ts), [Alert](alert.ts) and [Checkbox](checkbox.ts) as 
 - Variants describe a class or attribute on a named part. The checkbox tile belongs to the input. Bordered and multiselectable accordions can coexist. The inventory covers the supported examples and is not an exhaustive class allowlist.
 - Descriptions explain conventions. Review notes identify contextual and browser checks. For example, a heading can use h3 instead of the example h4. Only check synchronized hidden state after accordion JS has run.
 
-## Evidence and future validation
+## Evidence and validation
 
 The [generator](../../scripts/generate.mjs) renders pinned Twig templates and extracts selected Sass defaults. The component files supply reviewed requirements, guidance and mappings. Resolve each path in `sources` against the returned `source` URL. Recheck these decisions on a version bump, including the JS and CSS. A template alone cannot establish every requirement.
 
-For a future validator, use the component name and path into the API response as a stable rule ID. For example, `accordion.parts.trigger.attributes.aria-controls.references` points to `content.id`. The pinned template shows the relationship and [toggle.js](https://github.com/uswds/uswds/blob/v3.14.0/packages/uswds-core/src/js/utils/toggle.js) shows the ID lookup.
+The [validator](../validate.ts) uses the component name and path into the API response as a stable rule ID. For example, `accordion.parts.trigger.attributes.aria-controls.references` points to `content.id`. The pinned template shows the relationship and [toggle.js](https://github.com/uswds/uswds/blob/v3.14.0/packages/uswds-core/src/js/utils/toggle.js) shows the ID lookup.
 
 | Input | Expected interpretation |
 | --- | --- |
@@ -23,16 +23,17 @@ For a future validator, use the component name and path into the API response as
 | Two panels with the same ID on a complete page | Ambiguous target. Report both locations and update each ID and matching control together. |
 | A trigger alone with a target outside the supplied fragment | Insufficient context. Request the surrounding rendered markup. |
 
-Illustrative finding for a control pointing to a missing panel on a complete page
+Selected fields from a finding for a control pointing to a missing panel on a complete page
 
 ```json
 {
   "rule": "accordion.parts.trigger.attributes.aria-controls.references",
-  "location": "button[aria-controls='faq-1']",
+  "part": "trigger",
+  "attribute": "aria-controls",
   "severity": "error",
   "source": "packages/uswds-core/src/js/utils/toggle.js",
   "fix": "Use the ID of exactly one panel in this accordion, without #."
 }
 ```
 
-This is a reference contract. The current tools do not accept or validate submitted HTML.
+The validator checks single-class selectors and direct parent relationships in the parsed DOM. Declare `multiple: false` for a single child per parent. Undeclared modifiers are outside the checks. See [validation scope and privacy](../../README.md#validate-rendered-html).

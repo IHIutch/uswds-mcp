@@ -1,6 +1,7 @@
 import { H3 } from 'h3'
 import { defineMcpHandler, defineTool } from 'h3-mcp'
 import { z } from 'zod'
+import { validateComponent } from './validate.js'
 import { components, lookup, source, version } from './components/index.js'
 
 const annotations = { readOnlyHint: true, openWorldHint: false }
@@ -86,10 +87,35 @@ const stylingGuide = referenceTool(
   }),
 )
 
+const validate = defineTool({
+  name: 'validate_component',
+  description: 'Check rendered USWDS HTML. This sends the supplied markup to the MCP server. Only send shareable HTML with user permission. For private templates use get_component_api and review locally.',
+  annotations,
+  inputSchema: z.strictObject({
+    component,
+    html: z.string().describe('Rendered HTML, up to 64 KiB. Omit private data and template source.'),
+    scope: z.enum(['fragment', 'document']).optional().describe('Default fragment. Use document only when all reference targets are included.'),
+  }),
+  handler: ({ component, html, scope }) => {
+    const record = lookup(component)
+    if (!record) return reply({ error: 'Unknown component', components }, true)
+    const result = validateComponent(record.spec, html, scope)
+    if ('error' in result) return reply(result, true)
+    const { template } = record.sources
+    const toggle = 'toggle' in record.sources ? record.sources.toggle : undefined
+    const findings = result.findings.map(finding => ({
+      ...finding,
+      source: finding.rule.endsWith('.references') && toggle ? toggle : template,
+    }))
+    return reply({ ...result, findings, source, sources: record.sources })
+  },
+})
+
 const app = new H3().all('/mcp', defineMcpHandler({
   name: 'uswds-mcp',
-  version: '0.1.0',
-  tools: [listComponents, listExamples, getExample, getComponentApi, stylingGuide],
+  version: '0.2.0',
+  limits: { maxBodySize: 512 * 1024, maxBatchSize: 8 },
+  tools: [listComponents, listExamples, getExample, getComponentApi, stylingGuide, validate],
 }))
 
 export default { fetch: app.fetch } satisfies ExportedHandler

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { checkValidation } from '../scripts/check-validation.mjs'
 import { readFileSync } from 'node:fs'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
@@ -18,6 +19,7 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
   await client.connect(new StreamableHTTPClientTransport(new URL(endpoint)))
   t.after(() => client.close())
   const choices = await checkTools(client)
+  await checkValidation(t, client)
 
   const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
   t.after(() => browser.close())
@@ -70,7 +72,7 @@ async function checkTools(client) {
   const call = (name, args) => client.callTool({ name, arguments: args })
   const component = 'accordion'
   const { tools } = await client.listTools()
-  assert.deepEqual(tools.map(tool => tool.name).sort(), ['get_component_api', 'get_example', 'list_components', 'list_examples', 'styling_guide'])
+  assert.deepEqual(tools.map(tool => tool.name).sort(), ['get_component_api', 'get_example', 'list_components', 'list_examples', 'styling_guide', 'validate_component'])
   const list = await call('list_components', {})
   assert.deepEqual(list.structuredContent.components.map(c => c.id), ['accordion', 'alert', 'checkbox'])
   const variants = await call('list_examples', { component })

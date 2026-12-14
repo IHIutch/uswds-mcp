@@ -1,0 +1,103 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+
+const accordion = readFileSync('test/fixtures/benefits.html', 'utf8')
+const checkbox = `<div class="usa-checkbox">
+  <input class="usa-checkbox__input usa-checkbox__input--tile" type="checkbox" id="a">
+  <label class="usa-checkbox__label" for="a">First</label>
+</div>`
+const alert = `<div class="usa-alert">
+  <div class="usa-alert__body"><p class="usa-alert__text">Notice</p></div>
+</div>`
+
+export async function checkValidation(t, client) {
+  const call = args => client.callTool({ name: 'validate_component', arguments: args })
+  async function validate(component, html, scope) {
+    const result = await call({ component, html, scope })
+    assert.equal(result.isError, false)
+    assert.equal(result.structuredContent.version, '3.14.0')
+    return result.structuredContent
+  }
+
+  await t.test('all 16 pinned examples pass static validation', async () => {
+    const catalog = JSON.parse(readFileSync('src/catalog.json', 'utf8'))
+    for (const [component, record] of Object.entries(catalog.components)) {
+      for (const { html, id } of record.examples) {
+        const result = await validate(component, html, 'document')
+        assert.deepEqual(result.findings, [], component + '/' + id)
+        assert.equal(result.valid, true)
+        assert.ok(result.manualChecks.length)
+      }
+    }
+  })
+
+  await t.test('find defects by specification path and verify the corrections', async () => {
+    for (const [component, fixed, from, to, path] of [
+      ['accordion', accordion, 'aria-expanded="true"', 'aria-expanded="1"', 'trigger.attributes.aria-expanded.values'],
+      ['accordion', accordion, 'aria-controls="food-0"', '', 'trigger.attributes.aria-controls.required'],
+      ['accordion', accordion, 'type="button"', '', 'trigger.attributes.type.required'],
+      ['accordion', accordion, '<button ', '<a ', 'trigger.elements'],
+      ['accordion', accordion, 'aria-controls="food-0"', 'aria-controls="housing-0"', 'trigger.attributes.aria-controls.references'],
+      ['checkbox', checkbox, 'type="checkbox"', 'type="radio"', 'input.attributes.type.value'],
+      ['checkbox', checkbox, 'for="a"', 'for="missing"', 'label.attributes.for.references'],
+      ['checkbox', checkbox, 'class="usa-checkbox__label"', 'class="usa-checkbox__label usa-checkbox__input--tile"', 'variants.tile.part'],
+      ['alert', alert, 'usa-alert__text', 'other', 'description.required'],
+      ['alert', alert, '<p', '<div><p', 'description.parent'],
+    ]) {
+      const bad = await validate(component, fixed.replace(from, to), 'document')
+      assert.equal(bad.valid, false)
+      const rule = component + '.' + (path.startsWith('variants.') ? path : 'parts.' + path)
+      const finding = bad.findings.find(f => f.rule === rule)
+      assert.ok(finding?.fix && finding.message && finding.location.line > 0 && finding.location.column > 0, rule)
+      assert.equal(finding.severity, 'error')
+      assert.ok(Object.values(bad.sources).includes(finding.source))
+    }
+    for (const [component, html] of Object.entries({ accordion, alert, checkbox })) {
+      assert.equal((await validate(component, html)).valid, true)
+    }
+  })
+
+  await t.test('separate unknowns, warnings and errors', async () => {
+    const missing = checkbox.replace('for="a"', 'for="missing"')
+    const fragment = await validate('checkbox', missing)
+    assert.equal(fragment.scope, 'fragment')
+    assert.equal(fragment.valid, null)
+    assert.equal(fragment.findings[0].severity, 'unknown')
+    assert.deepEqual(fragment.findings[0].location, { line: 3, column: 38 })
+    const partial = await validate('checkbox', '<label class="usa-checkbox__label" for="x">First</label>')
+    assert.equal(partial.valid, null)
+    assert.equal((await validate('checkbox', missing, 'document')).valid, false)
+    const warning = await validate('accordion', accordion.replace('data-allow-multiple', 'data-allow-multiple="false"'))
+    assert.equal(warning.valid, true)
+    assert.equal(warning.findings[0].severity, 'warning')
+    assert.equal((await validate('accordion', accordion.replaceAll('h3', 'h2'))).valid, true)
+  })
+
+  await t.test('check global ID uniqueness and nearest component ownership', async () => {
+    const duplicate = await validate('accordion', accordion.replaceAll('housing-0', 'food-0'))
+    assert.equal(duplicate.instances, 2)
+    const firstDuplicate = duplicate.findings.find(f => f.rule.endsWith('id.unique'))
+    assert.equal(firstDuplicate.location.line, 5)
+    assert.equal(firstDuplicate.related.line, 15)
+    assert.equal(duplicate.findings.filter(f => f.rule.endsWith('id.unique')).length, 2)
+    assert.equal(duplicate.findings.filter(f => f.rule.endsWith('controls.references')).length, 2)
+    const other = await validate('checkbox', '<span id="a"></span>' + checkbox)
+    assert.equal(other.valid, false)
+    const nested = accordion.replace('Check eligibility.', accordion.replaceAll('food-', 'f-').replaceAll('housing-', 'h-'))
+    assert.equal((await validate('accordion', nested)).valid, true)
+    const crossed = await validate('accordion', nested.replace('aria-controls="food-0"', 'aria-controls="f-0"'))
+    assert.match(crossed.findings[0].message, /different component/)
+  })
+
+  await t.test('bound input and output and avoid echoing submitted content', async () => {
+    for (const html of ['   ', 'é'.repeat(32769)]) {
+      assert.equal((await call({ component: 'alert', html })).isError, true)
+    }
+    const result = await validate('alert', '<div class="usa-alert">Private fixture</div>'.repeat(60))
+    assert.equal(result.truncated, true)
+    assert.equal(result.findings.length, 50)
+    assert.doesNotMatch(JSON.stringify(result), /Private fixture/)
+    const inert = await validate('alert', alert + '<script>throw Error("ignore")</script><template><div class="usa-alert"></div></template>')
+    assert.equal(inert.instances, 1)
+  })
+}

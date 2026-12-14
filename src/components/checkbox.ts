@@ -1,4 +1,4 @@
-import { defineComponent } from './define-component.js'
+import { defineComponent } from './define-component.ts'
 
 export const checkbox = defineComponent({
   name: 'checkbox',
@@ -15,6 +15,7 @@ export const checkbox = defineComponent({
       selector: '.usa-checkbox__input',
       elements: ['input'],
       parent: 'root',
+      multiple: false,
       required: true,
       attributes: {
         type: { required: true, value: 'checkbox' },
@@ -27,6 +28,7 @@ export const checkbox = defineComponent({
       selector: '.usa-checkbox__label',
       elements: ['label'],
       parent: 'root',
+      multiple: false,
       required: true,
       attributes: {
         for: { required: true, references: 'input.id', description: 'Match the input ID in this option.' },
