@@ -1,6 +1,9 @@
 type Attribute<Part extends string> = {
   description?: string
   required?: boolean
+  on?: readonly string[]
+  alternative?: string
+  position?: 'last'
   type?: 'presence'
   value?: string
   values?: readonly string[]
@@ -14,6 +17,7 @@ type PartSpec<Part extends string> = {
   elements?: readonly string[]
   parent?: Part
   required?: boolean
+  requiredExceptLast?: boolean
   multiple?: boolean
   attributes?: Record<string, Attribute<Part>>
 }

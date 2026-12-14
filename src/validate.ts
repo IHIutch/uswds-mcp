@@ -75,6 +75,8 @@ export function validateComponent(spec: ComponentSpec, html: string, scope: Scop
   let valid: boolean | null = true
   const incomplete = scope === 'fragment' ? 'unknown' : 'error'
   const parts = Object.entries(spec.parts)
+  // Parents are visited first. Track position among matching siblings per part.
+  const positions = new Map<Element, Map<string, boolean>>()
   const modifiers = Object.entries(spec.variants)
   const matches = (node: Element, part: string) => classes(node).includes(spec.parts[part].selector.slice(1))
 
@@ -113,6 +115,7 @@ export function validateComponent(spec: ComponentSpec, html: string, scope: Scop
     for (const [part, definition] of parts) {
       if (!tokens.includes(definition.selector.slice(1))) continue
       const path = `parts.${part}`
+      const isLast = positions.get(node)?.get(part)
       const parent = node.parentNode
       if (definition.parent && (!parent || !('tagName' in parent) || !matches(parent, definition.parent))) {
         const outside = !parent || !('tagName' in parent)
@@ -126,8 +129,13 @@ export function validateComponent(spec: ComponentSpec, html: string, scope: Scop
       }
       for (const [childName, child] of parts) {
         if (child.parent !== part) continue
-        const children = node.childNodes.filter(el => 'tagName' in el && matches(el, childName))
-        if (child.required && !children.length) {
+        const children = node.childNodes.filter((el): el is Element => 'tagName' in el && matches(el, childName))
+        children.forEach((el, i) => {
+          if (!positions.has(el)) positions.set(el, new Map())
+          positions.get(el)!.set(childName, i === children.length - 1)
+        })
+        const required = child.required || (child.requiredExceptLast && isLast === false)
+        if (required && !children.length) {
           report(node, childName, `parts.${childName}.required`, 'Missing required child.',
             `Add ${child.selector} inside ${definition.selector}.`)
         }
@@ -137,18 +145,26 @@ export function validateComponent(spec: ComponentSpec, html: string, scope: Scop
         }
       }
 
-      checkAttributes(node, part)
+      checkAttributes(node, part, isLast)
     }
   }
   return { component: spec.name, scope, instances, valid, findings, truncated, manualChecks: spec.review }
 
-  function checkAttributes(node: Element, part: string) {
+  function checkAttributes(node: Element, part: string, isLast?: boolean) {
     const definition = spec.parts[part]
     const path = `parts.${part}`
     for (const [name, requirement] of Object.entries(definition.attributes ?? {})) {
+      if (requirement.on && !requirement.on.includes(node.tagName)) continue
+      if (requirement.alternative && attr(node, requirement.alternative)?.trim()) continue
       const value = attr(node, name)
       const finding = (check: string, message: string, fix: string, severity: Severity = 'error', related?: Element) =>
         report(node, part, `${path}.attributes.${name}.${check}`, message, fix, severity, name, related)
+      if (requirement.position === 'last' && !isLast) {
+        if (isLast === false && value && value !== 'false') {
+          finding('position', 'Attribute marks an earlier item.', `Move ${name} to the final ${definition.selector}.`)
+        }
+        continue
+      }
       if (value === undefined || (requirement.required && !value.trim())) {
         if (requirement.required) finding('required', `Missing or empty ${name}.`,
           requirement.description ?? `Set ${name} to ${requirement.value ?? requirement.values?.join(' or ') ?? 'a unique ID'}.`)

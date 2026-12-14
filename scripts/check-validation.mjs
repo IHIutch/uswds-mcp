@@ -10,6 +10,19 @@ const alert = `<div class="usa-alert">
   <div class="usa-alert__body"><p class="usa-alert__text">Notice</p></div>
 </div>`
 
+const button = '<button class="usa-button" type="submit">Apply</button><a class="usa-button" href="/help">Help</a>'
+const breadcrumb = `<nav class="usa-breadcrumb" aria-label="Location">
+  <ol class="usa-breadcrumb__list">
+    <li class="usa-breadcrumb__list-item"><a class="usa-breadcrumb__link" href="/">Home</a></li>
+    <li class="usa-breadcrumb__list-item usa-current" aria-current="page">Apply</li>
+  </ol>
+</nav>`
+const card = `<article class="usa-card"><div class="usa-card__container">
+  <header class="usa-card__header"><h3 class="usa-card__heading">Benefits</h3></header>
+  <div class="usa-card__media usa-card__media--inset"><div class="usa-card__img"><img src="/demo.jpg" alt=""></div></div>
+  <footer class="usa-card__footer">${button}</footer>
+</div></article>`
+
 export async function checkValidation(t, client) {
   const call = args => client.callTool({ name: 'validate_component', arguments: args })
   async function validate(component, html, scope) {
@@ -19,7 +32,7 @@ export async function checkValidation(t, client) {
     return result.structuredContent
   }
 
-  await t.test('all 16 pinned examples pass static validation', async () => {
+  await t.test('all pinned examples pass static validation', async () => {
     const catalog = JSON.parse(readFileSync('src/catalog.json', 'utf8'))
     for (const [component, record] of Object.entries(catalog.components)) {
       for (const { html, id } of record.examples) {
@@ -33,6 +46,19 @@ export async function checkValidation(t, client) {
 
   await t.test('find defects by specification path and verify the corrections', async () => {
     for (const [component, fixed, from, to, path] of [
+      ['button', button, 'type="submit"', '', 'root.attributes.type.required'],
+      ['button', button, 'type="submit"', 'type="link"', 'root.attributes.type.values'],
+      ['button', button, 'href="/help"', '', 'root.attributes.href.required'],
+      ['button', button, '<button', '<span', 'root.elements'],
+      ['breadcrumb', breadcrumb, 'aria-label="Location"', '', 'root.attributes.aria-label.required'],
+      ['breadcrumb', breadcrumb, 'aria-current="page"', '', 'item.attributes.aria-current.required'],
+      ['breadcrumb', breadcrumb, 'aria-current="page"', 'aria-current="step"', 'item.attributes.aria-current.value'],
+      ['breadcrumb', breadcrumb, '<li ', '<li aria-current="page" ', 'item.attributes.aria-current.position'],
+      ['breadcrumb', breadcrumb, 'usa-breadcrumb__link', 'other', 'link.required'],
+      ['card', card, 'usa-card__container', 'other', 'container.required'],
+      ['card', card, '<h3', '<div', 'heading.elements'],
+      ['card', card, 'usa-card__img', 'other', 'image.required'],
+      ['card', card, '<article class="usa-card"', '<article class="usa-card usa-card__media--inset"', 'variants.inset.part'],
       ['accordion', accordion, 'aria-expanded="true"', 'aria-expanded="1"', 'trigger.attributes.aria-expanded.values'],
       ['accordion', accordion, 'aria-controls="food-0"', '', 'trigger.attributes.aria-controls.required'],
       ['accordion', accordion, 'type="button"', '', 'trigger.attributes.type.required'],
@@ -52,9 +78,22 @@ export async function checkValidation(t, client) {
       assert.equal(finding.severity, 'error')
       assert.ok(Object.values(bad.sources).includes(finding.source))
     }
-    for (const [component, html] of Object.entries({ accordion, alert, checkbox })) {
+    for (const [component, html] of Object.entries({ accordion, alert, checkbox, button, breadcrumb, card })) {
       assert.equal((await validate(component, html)).valid, true)
     }
+  })
+
+  await t.test('scope rules to each component and each list on a mixed page', async () => {
+    const second = breadcrumb.replace('aria-label="Location"', 'aria-labelledby="trail"')
+    const html = breadcrumb + alert + accordion + checkbox + card + '<h2 id="trail">Location</h2>' + second
+    for (const component of ['accordion', 'alert', 'checkbox', 'button', 'breadcrumb', 'card']) {
+      const result = await validate(component, html, 'document')
+      assert.deepEqual(result.findings, [], component)
+      if (component === 'button' || component === 'breadcrumb') assert.equal(result.instances, 2)
+    }
+    const broken = html.replace('href="/help"', '')
+    assert.equal((await validate('button', broken)).valid, false)
+    assert.equal((await validate('card', broken)).valid, true)
   })
 
   await t.test('separate unknowns, warnings and errors', async () => {

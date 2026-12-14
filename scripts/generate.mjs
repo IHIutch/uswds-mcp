@@ -26,6 +26,27 @@ const examples = {
     'no-icon': 'Informational message without an icon.',
     'no-header': 'Informational message without a heading.',
   },
+  button: {
+    default: 'Native button and example states.',
+    links: 'Links styled as buttons.',
+    secondary: 'Secondary action.',
+    base: 'Neutral base color.',
+    'accent-cool': 'Cool accent color.',
+    'accent-warm': 'Warm accent color.',
+    big: 'Large button.',
+    outline: 'Outlined button.',
+    'outline-inverse': 'Outlined button on a dark background.',
+    unstyled: 'Button without the default button styling.',
+  },
+  breadcrumb: {
+    default: 'Full breadcrumb trail.',
+    truncate: 'Truncate long labels.',
+  },
+  card: {
+    default: 'Group of cards.',
+    flag: 'Place media beside the content.',
+    media: 'Cards with images and different media treatments.',
+  },
   checkbox: {
     default: 'Group of native checkboxes.',
     tile: 'Tile inputs with an optional label description.',
@@ -34,13 +55,22 @@ const examples = {
 
 const spacing = { type: 'spacing-unit', tokenFamilies: ['USWDS spacing units'] }
 const color = { type: 'color-token', tokenFamilies: ['theme color (primary)', 'system color (blue-60v)'] }
+const radius = { type: 'radius', tokenFamilies: ['USWDS radius tokens'] }
 const definitions = {
+  '$theme-button-border-radius': { ...radius, target: 'button corners' },
+  '$theme-button-icon-gap': { ...spacing, target: 'space between icon and label' },
+  '$theme-breadcrumb-padding-top': { ...spacing, target: 'top padding' },
+  '$theme-breadcrumb-padding-bottom': { ...spacing, target: 'bottom padding' },
+  '$theme-breadcrumb-separator-color': { ...color, target: 'separator color' },
+  '$theme-card-border-color': { ...color, target: 'container border' },
+  '$theme-card-border-radius': { ...radius, target: 'container corners' },
+  '$theme-card-gap': { ...spacing, target: 'space between cards' },
   '$theme-accordion-background-color': { ...color, target: 'panel background' },
   '$theme-accordion-border-color': { ...color, target: 'bordered panel border' },
   '$theme-accordion-border-width': { ...spacing, target: 'bordered panel border' },
   '$theme-accordion-button-background-color': { ...color, target: 'button background' },
   '$theme-alert-padding-x': { ...spacing, target: 'horizontal body padding' },
-  '$theme-checkbox-border-radius': { type: 'radius', target: 'checkbox corners', tokenFamilies: ['USWDS radius tokens'] },
+  '$theme-checkbox-border-radius': { ...radius, target: 'checkbox corners' },
 }
 
 function generate(name, variants) {
@@ -48,18 +78,31 @@ function generate(name, variants) {
   const template = `${base}/usa-${name}.twig`
   const styles = `${base}/styles/_usa-${name}.scss`
   const sources = { template, styles, defaults }
+  if (name === 'button') sources.behavior = `${base}/index.js`
   if (name === 'accordion') {
     sources.behavior = `${base}/index.js`
     sources.toggle = `${core}/js/utils/toggle.js`
   }
 
   const examples = Object.entries(variants).map(([id, description]) => {
-    // Checkbox stories use standalone templates instead of per-variant JSON.
-    const path = id === 'tile' ? `${base}/usa-checkbox--tile.twig` : template
-    const suffix = id === 'default' ? '' : `~${id}`
-    const fixture = name === 'checkbox' ? null : `${base}/content/usa-${name}${suffix}.json`
-    const args = fixture ? JSON.parse(read(fixture)) : { disabled_state: 'none', indeterminate_state: false }
-    const html = Twig.twig({ data: read(path) }).render(args)
+    let path = template
+    let fixture = null
+    let args
+    if (name === 'checkbox') {
+      if (id === 'tile') path = `${base}/usa-checkbox--tile.twig`
+      args = { disabled_state: 'none', indeterminate_state: false }
+    } else if (name === 'button' && id === 'links') {
+      path = `${base}/usa-button--links/usa-button--links.twig`
+      args = { modifier: '', text: 'Link styled as button', is_demo: true }
+    } else {
+      const suffix = id === 'default' ? '' : name === 'breadcrumb' ? '--truncate' : `~${id}`
+      fixture = `${base}/content/usa-${name}${suffix}.json`
+      args = JSON.parse(read(fixture))
+      // Button stories inherit these defaults before applying fixture overrides.
+      if (name === 'button') args = { type: 'button', is_demo: true, ...args }
+      if (name === 'breadcrumb') Object.assign(args, { placeholder_link: '#', aria_label: 'Breadcrumbs' })
+    }
+    const html = Twig.twig({ data: read(path), rethrow: true }).render(args)
     return { id, description, template: path, fixture, html }
   })
 

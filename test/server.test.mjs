@@ -52,7 +52,7 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
       }
     }
   }
-  for (const component of ['alert', 'checkbox']) {
+  for (const component of ['alert', 'checkbox', 'button', 'breadcrumb', 'card']) {
     await t.test(component + ' examples match their parts without JavaScript', () => checkStatic(client, page, component))
   }
   await t.test('review a repeated PHP accordion against the component API', () => checkTemplate(client, page))
@@ -74,7 +74,7 @@ async function checkTools(client) {
   const { tools } = await client.listTools()
   assert.deepEqual(tools.map(tool => tool.name).sort(), ['get_component_api', 'get_example', 'list_components', 'list_examples', 'styling_guide', 'validate_component'])
   const list = await call('list_components', {})
-  assert.deepEqual(list.structuredContent.components.map(c => c.id), ['accordion', 'alert', 'checkbox'])
+  assert.deepEqual(list.structuredContent.components.map(c => c.id), ['accordion', 'alert', 'checkbox', 'button', 'breadcrumb', 'card'])
   const variants = await call('list_examples', { component })
   const choices = variants.structuredContent.examples
   assert.deepEqual(choices.map(item => item.id), ['default', 'bordered', 'multiselectable', 'icon-start', 'icon-end'])
@@ -165,7 +165,7 @@ async function checkStatic(client, page, component) {
   const { parts, variants, javascript, examples, sources } = await call('get_component_api')
   assert.equal(javascript.required, false)
   assert.deepEqual(examples, (await call('list_examples')).examples.map(item => item.id))
-  assert.equal(examples.length, component === 'alert' ? 9 : 2)
+  assert.equal(examples.length, { alert: 9, checkbox: 2, button: 10, breadcrumb: 2, card: 3 }[component])
   const guide = await call('styling_guide')
   assert.equal(guide.component, component)
   assert.ok(guide.settings.some(item => item.name.startsWith('$theme-' + component + '-')))
@@ -178,8 +178,9 @@ async function checkStatic(client, page, component) {
     await page.setContent(html)
     await page.addStyleTag({ path: 'node_modules/@uswds/uswds/dist/css/uswds.min.css' })
     for (const part of Object.values(parts)) {
-      const parent = part.parent ? parts[part.parent].selector + ' > ' : ''
-      if (part.required) assert.ok(await page.locator(parent + part.selector).count() > 0)
+      if (!part.required) continue
+      if (!part.parent) assert.ok(await page.locator(part.selector).count())
+      else assert.equal(await page.locator(parts[part.parent].selector + ':not(:has(> ' + part.selector + '))').count(), 0)
     }
     for (const [key, variant] of Object.entries(variants)) {
       if (await page.locator(parts[variant.part].selector + '.' + variant.class).count()) seen.add(key)
@@ -188,6 +189,24 @@ async function checkStatic(client, page, component) {
       assert.equal(parts.title.required, false)
       if (exampleId === 'no-header') assert.equal(await page.locator(parts.title.selector).count(), 0)
       if (exampleId === 'error') assert.equal(await page.locator(parts.root.selector).getAttribute('role'), 'alert')
+    } else if (component === 'button') {
+      const first = page.locator(parts.root.selector).first()
+      assert.equal(await first.evaluate(el => el.localName), exampleId === 'links' ? 'a' : 'button')
+      await first.focus()
+      assert.ok(await first.evaluate(el => el === document.activeElement))
+    } else if (component === 'breadcrumb') {
+      assert.equal(await page.locator(parts.item.selector).last().getAttribute('aria-current'), 'page')
+      assert.equal(await page.getByRole('navigation', { name: 'Breadcrumbs' }).count(), 1)
+      const styles = await page.locator(parts.list.selector).evaluate(el => {
+        const { whiteSpace, overflow, textOverflow } = getComputedStyle(el)
+        return [whiteSpace, overflow, textOverflow]
+      })
+      for (const [i, value] of ['nowrap', 'hidden', 'ellipsis'].entries()) {
+        assert.equal(styles[i] === value, exampleId === 'truncate')
+      }
+    } else if (component === 'card') {
+      assert.ok(await page.locator(parts.root.selector).count() > 1)
+      if (exampleId !== 'default') assert.ok(await page.locator('.usa-card__img > img[alt]').count())
     } else {
       assert.equal(parts.label.attributes.for.references, 'input.id')
       const inputs = page.locator(parts.input.selector)
