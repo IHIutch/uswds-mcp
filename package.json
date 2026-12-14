@@ -4,13 +4,15 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.12"
+    "node": "^22.23.0 || ^24.22.0 || ^26.12.0"
   },
   "scripts": {
-    "build": "node scripts/generate.mjs && tsc",
-    "start": "node dist/stdio.js",
-    "start:http": "node dist/http.js",
-    "test": "node --test"
+    "generate": "node scripts/generate.mjs",
+    "dev": "pnpm generate && cf dev",
+    "typecheck": "pnpm generate && cf workers types && tsc",
+    "build": "pnpm typecheck && cf build",
+    "deploy": "pnpm typecheck && cf deploy",
+    "test": "pnpm generate && node --test"
   },
   "dependencies": {
     "h3": "^2.1.1",
@@ -18,11 +20,14 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.3",
     "@modelcontextprotocol/sdk": "1.32.2",
     "@types/node": "^22.20.8",
     "@uswds/uswds": "3.14.0",
+    "cf": "1.1.0",
     "playwright-core": "1.66.0",
     "twig": "3.0.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vite": "^8.4.2"
   }
 }

@@ -1,28 +1,20 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createServer } from 'node:http'
-import { once } from 'node:events'
-import { toNodeHandler } from 'h3/node'
-import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
-import { app } from '../dist/server.js'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
-import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { chromium } from 'playwright-core'
 
-test('serve the same tools over Streamable HTTP', async t => {
-  const server = createServer(toNodeHandler(app)).listen(0, '127.0.0.1')
-  await once(server, 'listening')
-  t.after(() => server.close())
-  const endpoint = new URL(`http://127.0.0.1:${server.address().port}/mcp`)
-  const client = new Client({ name: 'http', version: '1' })
-  await client.connect(new StreamableHTTPClientTransport(endpoint))
-  t.after(() => client.close())
-  await checkTools(client)
-})
-
-test('discover and use USWDS examples over stdio', async t => {
+test('discover and use USWDS examples over Streamable HTTP', async t => {
+  let endpoint = process.env.MCP_URL
+  if (!endpoint) {
+    const { createServer } = await import('vite')
+    const server = await createServer({ server: { port: 0 }, logLevel: 'error' })
+    t.after(() => server.close())
+    await server.listen()
+    endpoint = new URL('/mcp', server.resolvedUrls.local[0])
+  }
   const client = new Client({ name: 'smoke', version: '1' })
-  await client.connect(new StdioClientTransport({ command: process.execPath, args: ['dist/stdio.js'] }))
+  await client.connect(new StreamableHTTPClientTransport(new URL(endpoint)))
   t.after(() => client.close())
   const choices = await checkTools(client)
 

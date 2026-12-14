@@ -1,33 +1,24 @@
 # USWDS MCP
 
-An independent, local reference for developers using coding agents with the U.S. Web Design System. The first slice runs locally over Streamable HTTP or stdio. It serves three accordion examples from USWDS 3.14.0. The remaining slices below are planned.
+An independent reference for developers using coding agents with the U.S. Web Design System. The first slice runs on Cloudflare Workers over Streamable HTTP. It serves three accordion examples from USWDS 3.14.0. The remaining slices below are planned.
 
 [Private project](https://github.com/users/IHIutch/projects/10) · [MVP milestone](https://github.com/IHIutch/uswds-mcp/milestone/1) · [Start with the first example](https://github.com/IHIutch/uswds-mcp/issues/1)
 
-## Run locally
+## Connect to the prototype
 
-Use Node.js 22.12+ and pnpm 12. From the repository root, install and build once.
-
-```sh
-pnpm install --frozen-lockfile && pnpm build
-```
-
-For **Streamable HTTP**, run `pnpm start:http` and connect to `http://127.0.0.1:3000/mcp`. Set `PORT` to change the port. The listener binds only to loopback.
-
-For **stdio**, launch with `node dist/stdio.js`. The server waits for MCP messages on stdin. In a client that accepts JSON configuration, replace the path with the absolute path to your build.
+Use `https://uswds-mcp.jbhutch01.workers.dev/mcp` as a Streamable HTTP endpoint in an MCP client. This public, read-only prototype requires no credentials. It serves bundled examples and accepts component and example IDs. The endpoint is intended for MCP requests, not browser navigation.
 
 ```json
 {
   "mcpServers": {
     "uswds": {
-      "command": "node",
-      "args": ["/absolute/path/to/uswds-mcp/dist/stdio.js"]
+      "url": "https://uswds-mcp.jbhutch01.workers.dev/mcp"
     }
   }
 }
 ```
 
-Try asking “Give me a bordered USWDS accordion I can paste into a page.” The server supports these calls offline after the build.
+Try asking “Give me a bordered USWDS accordion I can paste into a page.”
 
 | Tool | Example arguments |
 | --- | --- |
@@ -37,7 +28,20 @@ Try asking “Give me a bordered USWDS accordion I can paste into a page.” The
 
 Example IDs are `default`, `bordered` and `multiselectable`. The build renders [upstream Twig and fixtures](https://github.com/uswds/uswds/tree/v3.14.0/packages/usa-accordion/src) from the locked npm package. See [USWDS notices](https://github.com/uswds/uswds/blob/v3.14.0/LICENSE.md) when using its assets.
 
-Run `pnpm test` after building. The test suite exercises both transports with the official MCP client and uses installed Google Chrome offline to check markup and keyboard behavior. Set `CHROME_CHANNEL` to another installed Playwright Chromium channel if needed.
+## Develop and verify
+
+Use Node.js 24.22+ on the 24.x line and pnpm 12. Run `pnpm install --frozen-lockfile` once.
+
+- `pnpm dev` runs the Worker locally at `http://127.0.0.1:8787/mcp` via `cf dev`.
+- `pnpm build` generates the examples and Worker types, type-checks the project and builds the Worker.
+- `pnpm test` starts a temporary local Worker using the Cloudflare Vite plugin. The official MCP client exercises all three tools. Installed Google Chrome tests the returned markup and keyboard behavior offline. Set `CHROME_CHANNEL` to another installed Playwright Chromium channel if needed.
+- `pnpm deploy` publishes the current checkout to the configured Cloudflare Worker via `cf deploy`. Use the intended Cloudflare account.
+
+To repeat the same test against the live deployment, run
+
+```sh
+MCP_URL=https://uswds-mcp.jbhutch01.workers.dev/mcp pnpm test
+```
 
 ## The job
 
@@ -90,12 +94,12 @@ A schema match only establishes that the input is supported. A successful compil
 - **Source of truth.** Pin the [USWDS release](https://github.com/uswds/uswds/tree/v3.14.0). Render official Twig fixtures at build time. Keep generated output reproducible and record the upstream revision, fixture and template. Preserve applicable notices. Treat combined examples as adaptations.
 - **Component anatomy.** Review the existing Zag experiment against the pinned USWDS templates and JavaScript. Use the actual heading, button and controlled panel. Describe keyboard behavior and the CSS icon separately. Test unique IDs when an example is repeated.
 - **One schema per setting.** Adapt the theme builder's Zod definitions into UI-independent code. Verify defaults and token choices against the pinned Sass. Use the same definitions for guidance, validation and generation. Keep form-only sentinel values out of MCP inputs.
-- **Thin server.** Define tools once with `h3-mcp`. The stdio adapter dispatches JSON-RPC requests to the same handler in process without opening a port. The official SDK is only a test dependency. Put the registry, settings and compiler behind module boundaries. Bundle the small snapshot for offline use. A separate service or monorepo can wait until another consumer needs it.
+- **Thin server.** Define tools once with `h3-mcp`. Local and deployed Workers expose the same HTTP handler at `/mcp`. The official SDK is only a test dependency. Put the registry, settings and compiler behind module boundaries. Bundle the small snapshot for offline use. A separate service or monorepo can wait until another consumer needs it.
 - **Build evidence.** Evaluate the existing WASM compiler against a pinned reference Sass build. Compare relevant declarations instead of whole minified files. Constrain compilation to bundled sources and supported structured settings. Keep user code and telemetry out of the workflow.
 
 ## MVP release check
 
-Start a clean MCP client with the built package offline. Give the agent the prompt above without tool hints. Save a reproducible transcript, generated HTML, settings, CSS evidence and browser assertions. Require every check below in the same run.
+Connect a clean MCP client to the Worker endpoint. Give the agent the prompt above without tool hints. Save a reproducible transcript, generated HTML, settings, CSS evidence and browser assertions. Require every check below in the same run.
 
 - [ ] The returned source references resolve to the pinned release. The agent distinguishes official examples from its adaptations.
 - [ ] Both panels stay open after keyboard activation. Controls resolve to unique panels and expanded state agrees with visibility.
@@ -107,6 +111,6 @@ Start a clean MCP client with the built package offline. Give the agent the prom
 
 [Modal](https://github.com/IHIutch/uswds-mcp/issues/5) can start after slice 2 if we want to test the anatomy model in parallel. [Consumer utility inspection](https://github.com/IHIutch/uswds-mcp/issues/6) follows the compiler. Both are outside the MVP.
 
-Defer full catalog coverage, documentation search, framework adapters, page generation, hosting, public package publishing and broad markup audits. Revisit these after observing where an agent still needs developer intervention.
+Defer full catalog coverage, documentation search, framework adapters, page generation, public package publishing and broad markup audits. Revisit these after observing where an agent still needs developer intervention.
 
 The interaction design draws on [Ark UI's discovery tools](https://github.com/chakra-ui/ark/tree/b3bdce611ce7b192399315d20b07d9c41d7b509b/packages/mcp) and [Chakra UI's theme tools](https://chakra-ui.com/docs/get-started/ai/mcp-server). This project is independent of GSA and the USWDS team.

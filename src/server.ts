@@ -58,8 +58,10 @@ const getExample = defineTool({
   },
 })
 
-export const app = new H3().all('/mcp', defineMcpHandler({
+const app = new H3().all('/mcp', defineMcpHandler({
   name: 'uswds-mcp',
   version: '0.1.0',
   tools: [listComponents, listExamples, getExample],
 }))
+
+export default { fetch: app.fetch } satisfies ExportedHandler
