@@ -1,6 +1,6 @@
 node_modules/
 dist/
-src/accordion.json
+src/catalog.json
 .cloudflare/
 .wrangler/
 .dev.vars*

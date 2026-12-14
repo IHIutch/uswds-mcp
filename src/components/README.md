@@ -1,0 +1,38 @@
+# Component specifications
+
+Use [Accordion](accordion.ts), [Alert](alert.ts) and [Checkbox](checkbox.ts) as examples. Each file exports plain data. The [identity helper](define-component.ts) infers valid part names for parents, references and variants. There is no runtime schema library for these definitions.
+
+## Reading a part
+
+- Match by `selector` before checking `elements`. An anchor carrying the accordion button class should be identifiable as a trigger with the wrong element.
+- `parent` names the owning part. Check required parts per owner. An accordion can repeat headings and content, with one trigger per heading. Nested roots own their own descendants.
+- `required` means expected in the supported USWDS pattern. Omitted constraints make no claim. An optional part may be absent, as in the alert without a title.
+- `value` and `values` constrain a supplied attribute. `type: 'presence'` means even a literal "false" counts as present. `references` names a target part and its ID. Resolve IDs across the document, then check that the target belongs to the correct instance.
+- Variants describe a class or attribute on a named part. The checkbox tile belongs to the input. Bordered and multiselectable accordions can coexist. The inventory covers the supported examples and is not an exhaustive class allowlist.
+- Descriptions explain conventions. Review notes identify contextual and browser checks. For example, a heading can use h3 instead of the example h4. Only check synchronized hidden state after accordion JS has run.
+
+## Evidence and future validation
+
+The [generator](../../scripts/generate.mjs) renders pinned Twig templates and extracts selected Sass defaults. The component files supply reviewed requirements, guidance and mappings. Resolve each path in `sources` against the returned `source` URL. Recheck these decisions on a version bump, including the JS and CSS. A template alone cannot establish every requirement.
+
+For a future validator, use the component name and path into the API response as a stable rule ID. For example, `accordion.parts.trigger.attributes.aria-controls.references` points to `content.id`. The pinned template shows the relationship and [toggle.js](https://github.com/uswds/uswds/blob/v3.14.0/packages/uswds-core/src/js/utils/toggle.js) shows the ID lookup.
+
+| Input | Expected interpretation |
+| --- | --- |
+| Two instances with distinct prefixes and matching targets | Valid even if both use h3 headings |
+| Two panels with the same ID on a complete page | Ambiguous target. Report both locations and update each ID and matching control together. |
+| A trigger alone with a target outside the supplied fragment | Insufficient context. Request the surrounding rendered markup. |
+
+Illustrative finding for a control pointing to a missing panel on a complete page
+
+```json
+{
+  "rule": "accordion.parts.trigger.attributes.aria-controls.references",
+  "location": "button[aria-controls='faq-1']",
+  "severity": "error",
+  "source": "packages/uswds-core/src/js/utils/toggle.js",
+  "fix": "Use the ID of exactly one panel in this accordion, without #."
+}
+```
+
+This is a reference contract. The current tools do not accept or validate submitted HTML.

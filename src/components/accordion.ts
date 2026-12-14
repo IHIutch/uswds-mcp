@@ -1,0 +1,71 @@
+import { defineComponent } from './define-component.js'
+
+export const accordion = defineComponent({
+  name: 'accordion',
+  title: 'Accordion',
+  package: 'usa-accordion',
+  description: 'Show and hide sections of content.',
+  parts: {
+    root: {
+      selector: '.usa-accordion',
+      required: true,
+      attributes: {
+        'data-allow-multiple': { type: 'presence' },
+      },
+    },
+    heading: {
+      selector: '.usa-accordion__heading',
+      elements: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
+      parent: 'root',
+      required: true,
+      multiple: true,
+      description: 'Choose the level from the page outline. The example h4 is illustrative.',
+    },
+    trigger: {
+      selector: '.usa-accordion__button',
+      elements: ['button'],
+      parent: 'heading',
+      required: true,
+      description: 'Give the button an accessible name. CSS supplies the plus/minus icon.',
+      attributes: {
+        type: { required: true, value: 'button' },
+        'aria-expanded': { required: true, values: ['true', 'false'] },
+        'aria-controls': {
+          required: true,
+          references: 'content.id',
+          description: 'Use the ID of exactly one panel in this accordion, without #.',
+        },
+      },
+    },
+    content: {
+      selector: '.usa-accordion__content',
+      parent: 'root',
+      required: true,
+      multiple: true,
+      description: 'Follows its heading as a sibling. The example adds usa-prose for typography.',
+      attributes: { id: { required: true, unique: true } },
+    },
+  },
+  variants: {
+    bordered: { part: 'root', class: 'usa-accordion--bordered' },
+    multiselectable: { part: 'root', attribute: 'data-allow-multiple' },
+    iconStart: { part: 'root', class: 'usa-accordion--icon-start' },
+    iconEnd: { part: 'root', class: 'usa-accordion--icon-end' },
+  },
+  javascript: { required: true },
+  behavior: {
+    initialization: 'Load USWDS JS once. It reads aria-expanded and sets hidden on collapsed panels. Keep content available without JS.',
+    activation: 'Click, Enter or Space toggles a native button. Expanded means aria-expanded="true" and no hidden attribute on the panel.',
+    single: 'By default opening a panel closes its open siblings in the same accordion. All panels can close.',
+    multiple: 'Add data-allow-multiple to the root to keep panels open, including on bordered accordions. Presence enables it even with value "false". Omit it for single-open behavior. A modifier class alone does not enable it.',
+  },
+  setup: ['Match heading levels to the page. When repeating markup, change panel IDs and matching aria-controls together.'],
+  styling: { icon: 'USWDS styles the button with CSS background icons for expanded and collapsed states. No separate indicator element is required.' },
+  review: [
+    'Compare the template locally. Distinguish defects visible in source from checks needing rendered HTML or a browser.',
+    'For PHP loops, combine a page-unique accordion prefix with a unique row key. Escape the same ID for both attributes. Check two instances on one page for collisions.',
+    'Flag missing targets, duplicate IDs and booleans output as 1 or an empty string. Check each control against the rendered document.',
+    'Confirm USWDS styles and scripts are loaded. Use get_example for the canonical HTML and setup paths.',
+    'Tab to each button and test Enter and Space. Verify visibility, hidden and aria-expanded together and check whether opening a second panel closes the first.',
+  ],
+})

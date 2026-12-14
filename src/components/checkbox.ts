@@ -1,0 +1,50 @@
+import { defineComponent } from './define-component.js'
+
+export const checkbox = defineComponent({
+  name: 'checkbox',
+  title: 'Checkbox',
+  package: 'usa-checkbox',
+  description: 'Select one or more independent options.',
+  parts: {
+    root: {
+      selector: '.usa-checkbox',
+      required: true,
+      description: 'One root per option. The examples group related options in a fieldset with a legend.',
+    },
+    input: {
+      selector: '.usa-checkbox__input',
+      elements: ['input'],
+      parent: 'root',
+      required: true,
+      attributes: {
+        type: { required: true, value: 'checkbox' },
+        id: { required: true, unique: true },
+        checked: { type: 'presence' },
+        disabled: { type: 'presence' },
+      },
+    },
+    label: {
+      selector: '.usa-checkbox__label',
+      elements: ['label'],
+      parent: 'root',
+      required: true,
+      attributes: {
+        for: { required: true, references: 'input.id', description: 'Match the input ID in this option.' },
+      },
+    },
+    description: {
+      selector: '.usa-checkbox__label-description',
+      parent: 'label',
+      required: false,
+    },
+  },
+  variants: {
+    tile: { part: 'input', class: 'usa-checkbox__input--tile' },
+  },
+  javascript: { required: false },
+  setup: ['When reusing these examples, update input IDs and label for values together.'],
+  review: [
+    'Place the label immediately after the input. Use a distinct ID for each option across the entire page.',
+    'Check that clicking the label and pressing Space on a focused, enabled checkbox toggle only its input.',
+  ],
+})

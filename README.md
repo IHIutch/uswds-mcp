@@ -1,6 +1,6 @@
 # USWDS MCP
 
-An independent reference for developers using coding agents with the U.S. Web Design System. The Worker serves three USWDS 3.14.0 accordion examples, implementation review guidance and Sass settings over Streamable HTTP. The next slice adds baseline checks for rendered HTML.
+An independent reference for developers using coding agents with the U.S. Web Design System. The Worker serves 16 USWDS 3.14.0 examples across Accordion, Alert and Checkbox, implementation review guidance and Sass settings over Streamable HTTP. The next slice adds baseline checks for rendered HTML.
 
 [Private project](https://github.com/users/IHIutch/projects/10) · [MVP milestone](https://github.com/IHIutch/uswds-mcp/milestone/1) · [Roadmap and release checks](ROADMAP.md)
 
@@ -28,7 +28,15 @@ Try asking “Give me a bordered USWDS accordion I can paste into a page.”
 | `get_component_api` | `{"component":"accordion"}` |
 | `styling_guide` | `{"component":"accordion"}` |
 
-Example IDs are `default`, `bordered` and `multiselectable`. The build renders [upstream Twig and fixtures](https://github.com/uswds/uswds/tree/v3.14.0/packages/usa-accordion/src) from the locked npm package. See [USWDS notices](https://github.com/uswds/uswds/blob/v3.14.0/LICENSE.md) when using its assets.
+| Specification | Examples | What to look for |
+| --- | ---: | --- |
+| [Accordion](src/components/accordion.ts) | 5 | Repeated headings, trigger-to-content references and presence-based multiple mode |
+| [Alert](src/components/alert.ts) | 9 | Optional title, status modifiers and contextual use of the alert role |
+| [Checkbox](src/components/checkbox.ts) | 2 | Label-to-input references, native state and a tile modifier on the input |
+
+Use `list_examples` for IDs. Examples come from [USWDS 3.14.0](https://github.com/uswds/uswds/tree/v3.14.0/packages). Checkbox stories use standalone Twig templates, so their JSON fixture path is null. See [USWDS notices](https://github.com/uswds/uswds/blob/v3.14.0/LICENSE.md) when using assets.
+
+**Prototype API change.** Accordion parts previously called `button` and `panel` are now `trigger` and `content`. Attribute definitions are structured objects. See the [component specification](src/components/README.md) for semantics and examples.
 
 ## Review a PHP template or HTML snippet
 

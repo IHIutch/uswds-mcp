@@ -50,6 +50,9 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
       }
     }
   }
+  for (const component of ['alert', 'checkbox']) {
+    await t.test(component + ' examples match their parts without JavaScript', () => checkStatic(client, page, component))
+  }
   await t.test('review a repeated PHP accordion against the component API', () => checkTemplate(client, page))
   await t.test('check styling guidance against pinned Sass', () => checkStyling(client))
 })
@@ -69,10 +72,10 @@ async function checkTools(client) {
   const { tools } = await client.listTools()
   assert.deepEqual(tools.map(tool => tool.name).sort(), ['get_component_api', 'get_example', 'list_components', 'list_examples', 'styling_guide'])
   const list = await call('list_components', {})
-  assert.equal(list.structuredContent.components[0].id, component)
+  assert.deepEqual(list.structuredContent.components.map(c => c.id), ['accordion', 'alert', 'checkbox'])
   const variants = await call('list_examples', { component })
   const choices = variants.structuredContent.examples
-  assert.deepEqual(choices.map(item => item.id), ['default', 'bordered', 'multiselectable'])
+  assert.deepEqual(choices.map(item => item.id), ['default', 'bordered', 'multiselectable', 'icon-start', 'icon-end'])
 
   const bad = await call('get_example', { component, exampleId: 'invented' })
   assert.equal(bad.isError, true)
@@ -102,15 +105,17 @@ async function reference(client, name) {
 
 async function checkTemplate(client, page) {
   const { parts, behavior } = await reference(client, 'get_component_api')
-  assert.deepEqual(Object.keys(parts).sort(), ['button', 'heading', 'panel', 'root'])
+  assert.deepEqual(Object.keys(parts).sort(), ['content', 'heading', 'root', 'trigger'])
+  assert.equal(parts.trigger.attributes['aria-controls'].references, 'content.id')
+  assert.equal(parts.content.attributes.id.unique, true)
   assert.match(behavior.multiple, /data-allow-multiple/)
   const html = readFileSync('test/fixtures/benefits.html', 'utf8')
   await render(page, html)
   const roots = page.locator(parts.root.selector)
   assert.equal(await roots.count(), 2)
-  const buttons = page.locator(parts.heading.selector).locator(parts.button.selector)
+  const buttons = page.locator(parts.heading.selector).locator(parts.trigger.selector)
   assert.equal(await buttons.count(), 4)
-  const panels = page.locator(parts.panel.selector)
+  const panels = page.locator(parts.content.selector)
   for (const [i, button] of (await buttons.all()).entries()) {
     const id = await button.getAttribute('aria-controls')
     assert.equal(await page.locator(`[id="${id}"]`).count(), 1)
@@ -147,4 +152,56 @@ async function checkStyling(client) {
   assert.equal(button.type, 'color-token')
   assert.deepEqual(button.tokenFamilies, ['theme color (primary)', 'system color (blue-60v)'])
   assert.deepEqual(unsupported, ['$theme-accordion-font-family', '$theme-accordion-icon-position'])
+}
+
+async function checkStatic(client, page, component) {
+  const call = async (name, args) => {
+    const result = await client.callTool({ name, arguments: { component, ...args } })
+    assert.equal(result.isError, false)
+    return result.structuredContent
+  }
+  const { parts, variants, javascript, examples, sources } = await call('get_component_api')
+  assert.equal(javascript.required, false)
+  assert.deepEqual(examples, (await call('list_examples')).examples.map(item => item.id))
+  assert.equal(examples.length, component === 'alert' ? 9 : 2)
+  const guide = await call('styling_guide')
+  assert.equal(guide.component, component)
+  assert.ok(guide.settings.some(item => item.name.startsWith('$theme-' + component + '-')))
+  const seen = new Set()
+  for (const exampleId of examples) {
+    const { html, setup, template } = await call('get_example', { exampleId })
+    assert.doesNotMatch(setup.join(' '), /uswds.min.js/)
+    assert.ok(readFileSync('node_modules/@uswds/uswds/' + template, 'utf8').length)
+    await page.goto('about:blank')
+    await page.setContent(html)
+    await page.addStyleTag({ path: 'node_modules/@uswds/uswds/dist/css/uswds.min.css' })
+    for (const part of Object.values(parts)) {
+      const parent = part.parent ? parts[part.parent].selector + ' > ' : ''
+      if (part.required) assert.ok(await page.locator(parent + part.selector).count() > 0)
+    }
+    for (const [key, variant] of Object.entries(variants)) {
+      if (await page.locator(parts[variant.part].selector + '.' + variant.class).count()) seen.add(key)
+    }
+    if (component === 'alert') {
+      assert.equal(parts.title.required, false)
+      if (exampleId === 'no-header') assert.equal(await page.locator(parts.title.selector).count(), 0)
+      if (exampleId === 'error') assert.equal(await page.locator(parts.root.selector).getAttribute('role'), 'alert')
+    } else {
+      assert.equal(parts.label.attributes.for.references, 'input.id')
+      const inputs = page.locator(parts.input.selector)
+      const labels = page.locator(parts.label.selector)
+      assert.equal(await labels.count(), await inputs.count())
+      for (const [i, label] of (await labels.all()).entries()) {
+        assert.equal(await label.getAttribute('for'), await inputs.nth(i).getAttribute('id'))
+      }
+      assert.equal(await inputs.first().isChecked(), true)
+      await labels.first().click()
+      assert.equal(await inputs.first().isChecked(), false)
+      await inputs.first().press('Space')
+      assert.equal(await inputs.first().isChecked(), true)
+      if (exampleId === 'tile') assert.ok(await page.locator(parts.description.selector).count())
+    }
+  }
+  assert.deepEqual([...seen].sort(), Object.keys(variants).sort())
+  assert.ok(sources.template.includes('usa-' + component))
 }
