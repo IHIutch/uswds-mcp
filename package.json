@@ -1,0 +1,25 @@
+{
+  "name": "uswds-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "node scripts/generate.mjs && tsc",
+    "start": "node dist/stdio.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@uswds/uswds": "3.14.0",
+    "playwright-core": "1.66.0",
+    "twig": "3.0.0",
+    "typescript": "^6.0.3"
+  }
+}

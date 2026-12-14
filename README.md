@@ -1,8 +1,41 @@
 # USWDS MCP
 
-An independent, local reference for developers using coding agents with the U.S. Web Design System. **Planning stage.** This repository contains the product spec. There is no installable server yet.
+An independent, local reference for developers using coding agents with the U.S. Web Design System. The first slice runs locally over stdio. It serves three accordion examples from USWDS 3.14.0. The remaining slices below are planned.
 
 [Private project](https://github.com/users/IHIutch/projects/10) · [MVP milestone](https://github.com/IHIutch/uswds-mcp/milestone/1) · [Start with the first example](https://github.com/IHIutch/uswds-mcp/issues/1)
+
+## Run locally
+
+Use Node.js 22.12+ and pnpm 12. From the repository root, install and build once.
+
+```sh
+pnpm install --frozen-lockfile && pnpm build
+```
+
+Launch with `node dist/stdio.js`. The server waits for MCP messages on stdin. In a client that accepts JSON configuration, replace the path with the absolute path to your build.
+
+```json
+{
+  "mcpServers": {
+    "uswds": {
+      "command": "node",
+      "args": ["/absolute/path/to/uswds-mcp/dist/stdio.js"]
+    }
+  }
+}
+```
+
+Try asking “Give me a bordered USWDS accordion I can paste into a page.” The server supports these calls offline after the build.
+
+| Tool | Example arguments |
+| --- | --- |
+| `list_components` | `{}` |
+| `list_examples` | `{"component":"accordion"}` |
+| `get_example` | `{"component":"accordion","exampleId":"bordered"}` |
+
+Example IDs are `default`, `bordered` and `multiselectable`. The build renders [upstream Twig and fixtures](https://github.com/uswds/uswds/tree/v3.14.0/packages/usa-accordion/src) from the locked npm package. See [USWDS notices](https://github.com/uswds/uswds/blob/v3.14.0/LICENSE.md) when using its assets.
+
+Run `pnpm test` after building. The test starts a real stdio client and uses installed Google Chrome offline to check markup and keyboard behavior. Set `CHROME_CHANNEL` to another installed Playwright Chromium channel if needed.
 
 ## The job
 
