@@ -21,7 +21,7 @@
     "test": "pnpm generate && node --test",
     "docs:dev": "vitepress dev docs --host 127.0.0.1",
     "docs:build": "vitepress build docs",
-    "docs:test": "pnpm docs:build && pnpm generate && node scripts/check-docs.mjs",
+    "docs:test": "pnpm build && node scripts/check-docs.mjs",
     "docs:preview": "vitepress preview docs --host 127.0.0.1"
   },
   "dependencies": {

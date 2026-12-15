@@ -11,6 +11,11 @@ export default defineConfig({
     workersDev: true,
     compatibilityDate: '2026-12-08',
     entrypoint,
+    assets: {
+      htmlHandling: 'drop-trailing-slash',
+      notFoundHandling: '404-page',
+      runWorkerFirst: ['/mcp', '/mcp/'],
+    },
     env: { MCP_SERVER_BUILD: commit ? bindings.text(commit) : undefined },
     observability: { enabled: true, traces: { enabled: true } },
   },

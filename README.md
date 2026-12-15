@@ -114,18 +114,18 @@ The standalone function returns the checks and diagnostics. The Worker adds upst
 
 ## Documentation site
 
-Run `pnpm docs:dev` to read the [server guide](docs/guide.md) locally. The six Markdown pages use the default VitePress theme and build independently of the Worker.
+The [documentation](https://uswds-mcp.com/) uses VitePress. Run `pnpm docs:dev` to edit the [server guide](docs/guide.md) locally. Worker builds regenerate the static site before packaging it. Only the generated files in `docs/.vitepress/dist` are served as static assets. The Worker handles `/mcp` and `/mcp/` directly.
 
 - `pnpm docs:build` writes the static site to `docs/.vitepress/dist`.
 - `pnpm docs:preview` serves that build locally.
-- `pnpm docs:test` checks the build, the tool examples and the coverage table against the MCP registry.
+- `pnpm docs:test` builds the Worker and verifies the packaged pages, metadata, sitemap, internal links, 404 behavior and MCP routes. It also checks the tool examples and coverage table against the MCP registry.
 
 ## Develop and verify
 
 Use Node.js 24.22+ on the 24.x line and pnpm 12. Run `pnpm install --frozen-lockfile` once.
 
 - `pnpm dev` runs the Worker locally at `http://127.0.0.1:8787/mcp` via `cf dev`.
-- `pnpm build` generates the examples and Worker types, type-checks the project and builds the Worker.
+- `pnpm build` generates the examples and Worker types, type-checks the project and builds the Worker and documentation.
 - `pnpm test` starts a temporary local Worker using the Cloudflare Vite plugin. The official MCP client exercises all seven tools locally. Installed Google Chrome tests the returned markup and keyboard behavior offline. Set `CHROME_CHANNEL` to another installed Playwright Chromium channel if needed.
 - `pnpm deploy` publishes the current checkout to the configured Cloudflare Worker via `cf deploy`. Use the intended Cloudflare account.
 
@@ -135,7 +135,7 @@ Run `pnpm check` before submitting a pull request to typecheck and run the offli
 
 ### GitHub deployments
 
-Cloudflare Workers Builds runs `pnpm typecheck` before deploying. Pushes to `main`, including merged pull requests, publish to `https://uswds-mcp.com/mcp`. Existing clients can continue to use `https://uswds-mcp.jbhutch01.workers.dev/mcp`.
+Cloudflare Workers Builds runs `pnpm typecheck` before deploying. Pushes to `main`, including merged pull requests, publish the docs at `https://uswds-mcp.com/` and the server at `https://uswds-mcp.com/mcp`. Existing clients can continue to use `https://uswds-mcp.jbhutch01.workers.dev/mcp`.
 
 Pushes to other branches in this repository update an isolated Worker Preview. Append `/mcp` to the branch preview URL to test it in an MCP client. Keep the production PostHog token out of the Previews Base configuration.
 

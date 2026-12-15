@@ -1,3 +1,8 @@
+---
+title: Privacy, data handling and validation limits
+description: Learn what the USWDS MCP server receives, how analytics and feedback work, and what a passing HTML validation result means for accessibility.
+---
+
 # Privacy and limitations
 
 ## What the server receives

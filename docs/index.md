@@ -1,4 +1,7 @@
 ---
+title: USWDS MCP server for component examples and HTML validation
+titleTemplate: false
+description: Connect your coding agent to the USWDS MCP server for U.S. Web Design System examples, component requirements, Sass settings and HTML validation.
 layout: home
 hero:
   name: USWDS MCP

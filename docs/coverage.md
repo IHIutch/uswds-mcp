@@ -1,3 +1,8 @@
+---
+title: Component validation coverage and manual checks
+description: See which USWDS components the server validates, which markup errors it detects and what still needs browser or accessibility testing.
+---
+
 # Validation coverage
 
 Use `list_components` to check the connected server’s version and supported IDs. The table summarizes the checks for USWDS 3.14.0. For design guidance, see the [official USWDS component documentation](https://designsystem.digital.gov/components/).
