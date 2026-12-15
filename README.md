@@ -106,6 +106,16 @@ JS
 
 The standalone function returns the checks and diagnostics. The Worker adds upstream source paths and the pinned version.
 
+## Documentation site
+
+Run `pnpm docs:dev` for the local VitePress site. The [page generator](scripts/docs-pages.ts) reads the same registry as the Worker. Only pinned upstream examples are written to preview frames. The [playground](docs/.vitepress/theme/Playground.vue) uses the shared parser in the browser without sending or executing submitted markup.
+
+- `pnpm docs:build` generates static files under `docs/.vitepress/dist`.
+- `pnpm docs:preview` serves the most recent build locally.
+- `pnpm docs:test` rebuilds and checks the site in Chrome, including all example frames, mobile layouts and local validation.
+
+The documentation build is independent of the Worker deployment. Re-run the docs build after changing the pinned release or example catalog.
+
 ## Develop and verify
 
 Use Node.js 24.22+ on the 24.x line and pnpm 12. Run `pnpm install --frozen-lockfile` once.

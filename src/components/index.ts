@@ -1,14 +1,14 @@
 import catalog from '../catalog.json' with { type: 'json' }
-import { accordion } from './accordion.js'
-import { alert } from './alert.js'
-import { checkbox } from './checkbox.js'
-import { button } from './button.js'
-import { breadcrumb } from './breadcrumb.js'
-import { textInput } from './text-input.js'
-import { radio } from './radio.js'
-import { banner } from './banner.js'
-import { modal } from './modal.js'
-import { card } from './card.js'
+import { accordion } from './accordion.ts'
+import { alert } from './alert.ts'
+import { checkbox } from './checkbox.ts'
+import { button } from './button.ts'
+import { breadcrumb } from './breadcrumb.ts'
+import { textInput } from './text-input.ts'
+import { radio } from './radio.ts'
+import { banner } from './banner.ts'
+import { modal } from './modal.ts'
+import { card } from './card.ts'
 
 export const version = catalog.version
 export const source = `https://github.com/uswds/uswds/blob/v${version}/`

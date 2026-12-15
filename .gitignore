@@ -5,3 +5,9 @@ src/catalog.json
 .wrangler/
 .dev.vars*
 .env*
+
+docs/.vitepress/cache/
+docs/public/uswds/
+docs/components/*.md
+!docs/components/index.md
+docs/.vitepress/components.json
