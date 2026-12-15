@@ -82,14 +82,17 @@ export type ToolOutcome = { markupBytes?: number } & (
   | { findingRules: string[], findingsTruncated: boolean }
 )
 
-type ToolUsage = {
-  toolName: string
+export type ToolArguments = {
   component?: string
   exampleId?: string
   scope?: 'fragment' | 'document'
+  html?: string
+}
+
+type ToolUsage = ToolArguments & {
+  toolName: string
   isError: boolean
   outcome?: ToolOutcome
-  html?: string
   structuredContent?: Record<string, unknown>
 }
 

@@ -1,6 +1,9 @@
 import { env, waitUntil } from 'cloudflare:workers'
 import { withMcpSessionHeader } from '@posthog/mcp'
-import { capture, optedOut, withLegacyCallCheck, type AnalyticsEnv, type AnalyticsInput, type CallMetadata, type ToolOutcome } from './analytics.ts'
+import {
+  capture, optedOut, withLegacyCallCheck,
+  type AnalyticsEnv, type AnalyticsInput, type CallMetadata, type ToolArguments, type ToolOutcome,
+} from './analytics.ts'
 import { H3, type H3Event } from 'h3'
 import { defineMcpHandler, defineTool } from 'h3-mcp'
 import { z } from 'zod'
@@ -147,9 +150,7 @@ function track(event: Parameters<typeof capture>[1], metadata?: CallMetadata) {
   waitUntil(capture(env as AnalyticsEnv, event, metadata).catch(() => console.warn('Analytics unavailable')))
 }
 
-function trackTool<Input extends AnalyticsInput & {
-  component?: string, exampleId?: string, scope?: 'fragment' | 'document', html?: string
-}>(
+function trackTool<Input extends AnalyticsInput & ToolArguments>(
   name: string, handler: (input: Omit<Input, keyof AnalyticsInput>) => ReturnType<typeof reply>,
 ) {
   return ({ context, llm_model, ...input }: Input, event: H3Event) => {

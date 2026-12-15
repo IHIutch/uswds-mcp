@@ -17,7 +17,7 @@ The hosted server records [tool calls, including submitted HTML](/about), in Pos
 Run these commands to add the server and confirm that `uswds` appears in your MCP server list. See the [Codex MCP setup docs](https://developers.openai.com/learn/docs-mcp#quickstart).
 
 ```sh
-codex mcp add uswds --url https://uswds-mcp.com/mcp
+codex mcp add uswds --url 'https://uswds-mcp.com/mcp'
 codex mcp list
 ```
 
@@ -26,7 +26,7 @@ codex mcp list
 Run these commands from the project where you want to use the server. See the [Claude Code MCP setup docs](https://code.claude.com/docs/en/mcp#option-1-add-a-remote-http-server).
 
 ```sh
-claude mcp add --transport http uswds https://uswds-mcp.com/mcp
+claude mcp add --transport http uswds 'https://uswds-mcp.com/mcp'
 claude mcp list
 ```
 
@@ -74,7 +74,7 @@ Reconnect the client and ask your agent to list the components in a new conversa
 
 > Call list_components on the uswds server. Which USWDS version and component IDs does it return?
 
-The response should include `accordion` and `modal`. If the tools are missing, check that the server is enabled and that the URL ends in `/mcp`. Opening the endpoint in a browser does not test an MCP connection.
+The response should include `accordion` and `modal`. If the tools are missing, check that the server is enabled and the URL path is `/mcp`. Keep `?analytics=off` if you opted out. Opening the endpoint in a browser does not test an MCP connection.
 
 ## Run locally
 

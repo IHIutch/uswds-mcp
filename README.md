@@ -31,7 +31,7 @@ Add or update tests for behavior changes and run `pnpm check` before opening a p
 
 ### PostHog MCP Analytics
 
-Set `POSTHOG_PROJECT_TOKEN` to send tool calls and feedback to PostHog. See [what gets recorded](src/analytics.ts) and [how I use it](docs/about.md).
+Set `POSTHOG_PROJECT_TOKEN` to send tool calls and feedback to PostHog. Tracking starts in the tool handler, so calls that H3 rejects during input validation are missing from analytics. See [what gets recorded](src/analytics.ts) and [how I use it](docs/about.md).
 
 ### Langfuse experiments
 
