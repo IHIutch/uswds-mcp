@@ -40,6 +40,8 @@ export default defineConfig({
       src: 'https://cdn.usefathom.com/script.js',
       'data-site': 'YSJHQDJK',
       'data-spa': 'auto',
+      // VitePress updates the canonical after changing the browser URL.
+      'data-canonical': 'false',
       defer: '',
     }]]
   },
