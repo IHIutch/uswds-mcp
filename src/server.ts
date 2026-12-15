@@ -141,7 +141,7 @@ function trackTool<Args extends unknown[], Result extends { isError?: boolean }>
 const recordFeedback = feedbackRecorder(track)
 const sendFeedback = defineTool({
   name: 'send_feedback',
-  description: 'Report a missing capability, incorrect result or other feedback about this MCP, even when no tool was called. Show the report to the user first and send at most once per task with their approval. Never submit a test report. Records categories for product feedback. Never include private data or retry automatically.',
+  description: 'Submit an already approved feedback report once. This writes a report immediately. Never call to draft, preview or request approval. Draft example: {"kind":"broken","topic":"false_positive","component":"accordion","toolName":"validate_component"}. Omit the approved field entirely until the user confirms. Never send private data, test reports or automatic retries.',
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   inputSchema: feedbackSchema(reviewTools.map(tool => tool.name)),
   handler: report => recordFeedback(report)
@@ -153,7 +153,7 @@ const app = new H3().all('/mcp', defineMcpHandler({
   name: 'uswds-mcp',
   version: '0.2.0',
   limits: { maxBodySize: 512 * 1024, maxBatchSize: 8 },
-  instructions: 'When this server lacks a capability or repeatedly gives incorrect results, offer send_feedback once per task. Obtain user approval before submitting. Ordinary markup findings are not server failures.',
+  instructions: 'For a missing capability or repeated server error, ask once if the user wants to report it. Ordinary markup findings are not server errors. To propose feedback, write the JSON draft in your reply without approved, ask for approval, and end your turn. Only call send_feedback after a later user message explicitly approves that exact draft.',
   tools: [...reviewTools, sendFeedback],
 }))
 

@@ -7,3 +7,5 @@ src/catalog.json
 .env*
 
 docs/.vitepress/cache/
+
+.eval-results/

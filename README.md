@@ -140,3 +140,19 @@ To repeat the same test against the live deployment, run
 ```sh
 MCP_URL=https://uswds-mcp.com/mcp pnpm test
 ```
+
+### Agent evaluations
+
+Run `pnpm eval` when changing tool descriptions, schemas, instructions or coverage. It requires `OPENAI_API_KEY` in your environment and uses paid OpenAI API requests. The default model is `gpt-5.4-mini`. The [evaluation cases](evals/cases.mjs) contain synthetic input. TanStack AI sends the model the prompt, server instructions, tool definitions and any results it requests. Keep private markup out of these fixtures.
+
+```sh
+pnpm eval
+EVAL_CASE=private-template pnpm eval
+EVAL_MODEL=gpt-5.4-mini EVAL_MCP_URL=https://your-preview.example.com/mcp pnpm eval
+```
+
+By default the suite starts a temporary local Worker with analytics disabled. Set `EVAL_MCP_URL` only for a trusted test endpoint. A remote server can log calls. The runner shows the model the entire catalog but only executes explicitly allowlisted read-only tools. Attempted feedback fails the case and never reaches the server.
+
+Each case starts a fresh conversation with up to four model steps. Checks cover tool choice, required arguments, ordered calls, unnecessary calls and selected answer phrases. A passing score does not prove technical correctness. `pnpm test` exercises the runner offline with scripted model responses and never requires a model key.
+
+The [first baseline](evals/baseline.md) records a consent failure that was invisible in the final answer. Live runs save a timestamped JSON report under `.eval-results/` after each case. Review the failed prompts, calls and answers before changing a tool. Turn recurring feedback into a sanitized case, run it before and after the change with the same model, then repeat the full suite. A failed check exits nonzero. A provider error stops the run and leaves any completed cases in the report.

@@ -72,7 +72,7 @@ The result includes the instance count, findings with locations, potential impac
 
 Use this tool when a capability is missing, a result is wrong or instructions are unclear. A report can describe a gap even when there was no tool to call. Ordinary validation findings are expected behavior.
 
-Show the proposed fields to the user and obtain approval before setting `approved` to `true`. Submit at most once per task. Never add a prompt, source, URL, error text or identifying details.
+Show a JSON draft without `approved`. Add `approved: true` only after the user approves those fields. For a false positive, use `kind: "broken"` and `topic: "false_positive"`. Submit at most once per task. Never add a prompt, source, URL, error text or identifying details.
 
 | Field | Accepted values |
 | --- | --- |

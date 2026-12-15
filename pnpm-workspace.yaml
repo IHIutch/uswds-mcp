@@ -1,3 +1,7 @@
 allowBuilds:
   workerd: true
   esbuild: false
+
+# ai-mcp 1.4.0 targets TanStack AI 1.13. The newer OpenAI base requires 1.14.
+overrides:
+  '@tanstack/ai-openai>@tanstack/openai-base': 1.2.0
