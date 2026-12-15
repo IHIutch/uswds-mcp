@@ -1,4 +1,5 @@
-import { PostHogMCP, type PostHogMCPOptions } from '@posthog/mcp'
+import { decodeSessionId, MCP_SESSION_HEADER, PostHogMCP, type PostHogMCPOptions } from '@posthog/mcp'
+import type { H3Event } from 'h3'
 import type { FeedbackEvent } from './feedback.ts'
 import catalog from './catalog.json' with { type: 'json' }
 
@@ -17,14 +18,42 @@ const feedbackTypes = {
 } as const
 
 export type AnalyticsInput = { context?: string, llm_model?: string }
-export type CallMetadata = AnalyticsInput & { clientModel?: unknown }
+export type CallMetadata = AnalyticsInput & { request?: Pick<H3Event, 'req' | 'context'> }
 
-// h3-mcp shares metadata across concurrent legacy batch entries. Only the
-// modern transport guarantees one RPC message per event.
-export function clientModel(request?: { era?: string, meta?: Record<string, unknown> }) {
-  if (request?.era !== 'modern') return
-  const turn = request.meta?.['x-codex-turn-metadata']
-  return turn && typeof turn === 'object' && 'model' in turn ? turn.model : undefined
+declare module 'h3' {
+  interface H3EventContext {
+    isSingleLegacyCall?: () => Promise<boolean>
+  }
+}
+
+function metadataModel(meta?: Record<string, unknown>) {
+  const turn = meta?.['x-codex-turn-metadata']
+  return turn && typeof turn === 'object' && 'model' in turn ? modelId(turn.model) : undefined
+}
+
+async function clientModel(request: CallMetadata['request']) {
+  const mcp = request?.context.mcp
+  const reported = metadataModel(mcp?.meta)
+  if (mcp?.era !== 'legacy' || !reported || !request) return reported
+
+  // H3 shares context across legacy batch entries. Use metadata only when
+  // the body belongs to a single call. H3 has already enforced the body limit.
+  return await request.context.isSingleLegacyCall?.() ? reported : undefined
+}
+
+function clientFields(request: CallMetadata['request']) {
+  const headers = request?.req.headers
+  const mcp = request?.context.mcp
+  const legacy = mcp?.era === 'legacy' ? decodeSessionId(headers?.get(MCP_SESSION_HEADER) ?? undefined) : null
+  return {
+    clientUserAgent: headers?.get('user-agent') ?? undefined,
+    vendorClient: headers?.get('x-anthropic-client') ?? undefined,
+    properties: {
+      // PostHogMCP 1.15 accepts clientName and clientVersion directly only on initialize events.
+      $mcp_client_name: (mcp?.clientInfo?.name ?? legacy?.clientName)?.trim().slice(0, 128) || undefined,
+      $mcp_client_version: (mcp?.clientInfo?.version ?? legacy?.clientVersion)?.trim().slice(0, 128) || undefined,
+    },
+  }
 }
 
 // Accept short task descriptions only. The SDK also scrubs free text before dispatch.
@@ -66,15 +95,16 @@ export async function capture(config: AnalyticsEnv, event: FeedbackEvent | {
     fetchRetryCount: 0, requestTimeout: 2000,
   }
   const client = new PostHogMCP(token, options)
-  const reported = modelId(metadata.clientModel)
+  const { properties: identity, ...transport } = clientFields(metadata.request)
+  const reported = await clientModel(metadata.request)
   const model = {
     llmModel: reported ?? modelId(metadata.llm_model),
     llmModelSource: reported ? 'client_metadata' as const : 'self_reported' as const,
   }
-  const properties = { uswdsVersion: catalog.version }
+  const properties = { ...identity, uswdsVersion: catalog.version }
   if ('kind' in event) {
     const { kind, topic, toolName, component, impact } = event
-    client.captureFeedback({ ...model, properties, report: {
+    client.captureFeedback({ ...transport, ...model, properties, report: {
       feedbackType: feedbackTypes[kind],
       summary: [kind, topic, component, impact].filter(value => value !== 'unspecified').join(' / '),
       toolName: toolName === 'unspecified' ? undefined : toolName,
@@ -82,7 +112,7 @@ export async function capture(config: AnalyticsEnv, event: FeedbackEvent | {
     } })
   } else {
     const { toolName, isError, component } = event
-    client.captureToolCall({ ...model, intent: safeIntent(metadata.context), toolName, isError, properties: {
+    client.captureToolCall({ ...transport, ...model, intent: safeIntent(metadata.context), toolName, isError, properties: {
       ...properties, component: component && catalog.feedbackComponents.includes(component) ? component : undefined,
     } })
   }
