@@ -52,7 +52,7 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
       }
     }
   }
-  for (const component of ['alert', 'checkbox', 'button', 'breadcrumb', 'card']) {
+  for (const component of ['alert', 'checkbox', 'button', 'breadcrumb', 'card', 'text-input', 'radio']) {
     await t.test(component + ' examples match their parts without JavaScript', () => checkStatic(client, page, component))
   }
   await t.test('review a repeated PHP accordion against the component API', () => checkTemplate(client, page))
@@ -74,7 +74,7 @@ async function checkTools(client) {
   const { tools } = await client.listTools()
   assert.deepEqual(tools.map(tool => tool.name).sort(), ['get_component_api', 'get_example', 'list_components', 'list_examples', 'styling_guide', 'validate_component'])
   const list = await call('list_components', {})
-  assert.deepEqual(list.structuredContent.components.map(c => c.id), ['accordion', 'alert', 'checkbox', 'button', 'breadcrumb', 'card'])
+  assert.deepEqual(list.structuredContent.components.map(c => c.id), ['accordion', 'alert', 'checkbox', 'button', 'breadcrumb', 'card', 'text-input', 'radio'])
   const variants = await call('list_examples', { component })
   const choices = variants.structuredContent.examples
   assert.deepEqual(choices.map(item => item.id), ['default', 'bordered', 'multiselectable', 'icon-start', 'icon-end'])
@@ -162,13 +162,14 @@ async function checkStatic(client, page, component) {
     assert.equal(result.isError, false)
     return result.structuredContent
   }
-  const { parts, variants, javascript, examples, sources } = await call('get_component_api')
+  const { parts, variants, javascript, examples, sources, package: pkg } = await call('get_component_api')
   assert.equal(javascript.required, false)
   assert.deepEqual(examples, (await call('list_examples')).examples.map(item => item.id))
-  assert.equal(examples.length, { alert: 9, checkbox: 2, button: 10, breadcrumb: 2, card: 3 }[component])
+  assert.equal(examples.length, { alert: 9, checkbox: 2, button: 10, breadcrumb: 2, card: 3, radio: 2, 'text-input': 5 }[component])
   const guide = await call('styling_guide')
   assert.equal(guide.component, component)
-  assert.ok(guide.settings.some(item => item.name.startsWith('$theme-' + component + '-')))
+  const prefix = ['radio', 'text-input'].includes(component) ? 'input' : component
+  assert.ok(guide.settings.some(item => item.name.startsWith('$theme-' + prefix + '-')))
   const seen = new Set()
   for (const exampleId of examples) {
     const { html, setup, template } = await call('get_example', { exampleId })
@@ -207,6 +208,22 @@ async function checkStatic(client, page, component) {
     } else if (component === 'card') {
       assert.ok(await page.locator(parts.root.selector).count() > 1)
       if (exampleId !== 'default') assert.ok(await page.locator('.usa-card__img > img[alt]').count())
+    } else if (component === 'text-input') {
+      const field = page.getByRole('textbox', { name: 'Text input label' })
+      assert.equal(await field.count(), 1)
+      assert.equal(await page.locator('textarea').count(), 0)
+      assert.equal(await field.evaluate(el => el.disabled), exampleId === 'disabled')
+      assert.equal(await field.getAttribute('aria-disabled'), exampleId === 'aria-disabled' ? 'true' : null)
+      if (exampleId === 'error') assert.equal(await field.getAttribute('aria-describedby'), await page.getByRole('alert').getAttribute('id'))
+    } else if (component === 'radio') {
+      const inputs = page.getByRole('radio')
+      assert.equal(await inputs.first().isChecked(), true)
+      await page.locator(parts.label.selector).nth(1).click()
+      assert.equal(await inputs.first().isChecked(), false)
+      assert.equal(await inputs.nth(1).isChecked(), true)
+      await inputs.nth(1).press('ArrowLeft')
+      assert.equal(await inputs.first().isChecked(), true)
+      assert.equal(await inputs.nth(1).isChecked(), false)
     } else {
       assert.equal(parts.label.attributes.for.references, 'input.id')
       const inputs = page.locator(parts.input.selector)
@@ -224,5 +241,5 @@ async function checkStatic(client, page, component) {
     }
   }
   assert.deepEqual([...seen].sort(), Object.keys(variants).sort())
-  assert.ok(sources.template.includes('usa-' + component))
+  assert.ok(sources.template.includes(pkg))
 }

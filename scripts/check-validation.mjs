@@ -23,6 +23,17 @@ const card = `<article class="usa-card"><div class="usa-card__container">
   <footer class="usa-card__footer">${button}</footer>
 </div></article>`
 
+const textInput = `<label class="usa-label" for="zip">ZIP code</label>
+  <span class="usa-hint" id="format">Five digits</span>
+  <span class="usa-error-message" id="issue">Enter your ZIP code</span>
+  <input class="usa-input usa-input--error" id="zip" aria-describedby="format issue">`
+const radio = `<fieldset><legend>Delivery</legend>
+  <div class="usa-radio"><input class="usa-radio__input" type="radio" id="post" name="delivery" value="post" checked>
+    <label class="usa-radio__label" for="post">Post</label></div>
+  <div class="usa-radio"><input class="usa-radio__input" type="radio" id="email" name="delivery" value="email">
+    <label class="usa-radio__label" for="email">Email</label></div>
+</fieldset>`
+
 export async function checkValidation(t, client) {
   const call = args => client.callTool({ name: 'validate_component', arguments: args })
   async function validate(component, html, scope) {
@@ -46,6 +57,17 @@ export async function checkValidation(t, client) {
 
   await t.test('find defects by specification path and verify the corrections', async () => {
     for (const [component, fixed, from, to, path] of [
+      ['text-input', textInput, 'for="zip"', 'for="other"', 'root.attributes.id.labelledBy'],
+      ['text-input', textInput, 'aria-describedby="format issue"', '', 'root.attributes.aria-describedby.requiredTarget'],
+      ['text-input', textInput, 'format issue', 'format', 'root.attributes.aria-describedby.requiredTarget'],
+      ['text-input', textInput, 'format issue', 'missing issue', 'root.attributes.aria-describedby.references'],
+      ['text-input', textInput, 'id="format"', 'id="issue"', 'root.attributes.aria-describedby.references'],
+      ['radio', radio, 'for="post"', 'for="email"', 'label.attributes.for.references'],
+      ['radio', radio, 'type="radio"', 'type="checkbox"', 'input.attributes.type.value'],
+      ['radio', radio, 'name="delivery"', '', 'input.attributes.name.required'],
+      ['radio', radio, 'name="delivery"', 'name="method"', 'input.group.shared'],
+      ['radio', radio, 'value="email"', 'value="email" checked', 'input.group.exclusive'],
+      ['radio', radio, '<legend>Delivery</legend>', '', 'input.group.caption'],
       ['button', button, 'type="submit"', '', 'root.attributes.type.required'],
       ['button', button, 'type="submit"', 'type="link"', 'root.attributes.type.values'],
       ['button', button, 'href="/help"', '', 'root.attributes.href.required'],
@@ -78,17 +100,21 @@ export async function checkValidation(t, client) {
       assert.equal(finding.severity, 'error')
       assert.ok(Object.values(bad.sources).includes(finding.source))
     }
-    for (const [component, html] of Object.entries({ accordion, alert, checkbox, button, breadcrumb, card })) {
+    for (const [component, html] of Object.entries({ accordion, alert, checkbox, button, breadcrumb, card, radio, 'text-input': textInput })) {
       assert.equal((await validate(component, html)).valid, true)
     }
   })
 
   await t.test('scope rules to each component and each list on a mixed page', async () => {
     const second = breadcrumb.replace('aria-label="Location"', 'aria-labelledby="trail"')
-    const html = breadcrumb + alert + accordion + checkbox + card + '<h2 id="trail">Location</h2>' + second
-    for (const component of ['accordion', 'alert', 'checkbox', 'button', 'breadcrumb', 'card']) {
+    const tile = JSON.parse(readFileSync('src/catalog.json', 'utf8')).components.radio.examples.find(e => e.id === 'tile')
+    const textarea = '<label class="usa-label" for="details">Details</label><textarea id="details" class="usa-textarea usa-input--error"></textarea>'
+    const html = textarea + textInput + radio + tile.html + breadcrumb + alert + accordion + checkbox + card + '<h2 id="trail">Location</h2>' + second
+    for (const component of ['accordion', 'alert', 'checkbox', 'button', 'breadcrumb', 'card', 'text-input', 'radio']) {
       const result = await validate(component, html, 'document')
       assert.deepEqual(result.findings, [], component)
+      if (component === 'text-input') assert.equal(result.instances, 1)
+      if (component === 'radio') assert.equal(result.instances, 6)
       if (component === 'button' || component === 'breadcrumb') assert.equal(result.instances, 2)
     }
     const broken = html.replace('href="/help"', '')
@@ -97,6 +123,11 @@ export async function checkValidation(t, client) {
   })
 
   await t.test('separate unknowns, warnings and errors', async () => {
+    const partialGroup = radio.slice(radio.indexOf('<div'), radio.indexOf('</fieldset>'))
+    assert.equal((await validate('radio', partialGroup)).valid, null)
+    assert.equal((await validate('radio', partialGroup, 'document')).valid, false)
+    assert.equal((await validate('text-input', textInput.replace('format issue', 'format outside'))).valid, null)
+    assert.equal((await validate('text-input', '<input class="usa-input" id="local">')).valid, null)
     const missing = checkbox.replace('for="a"', 'for="missing"')
     const fragment = await validate('checkbox', missing)
     assert.equal(fragment.scope, 'fragment')

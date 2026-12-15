@@ -10,6 +10,10 @@ Use [Accordion](accordion.ts), [Alert](alert.ts) and [Checkbox](checkbox.ts) as 
 - `on` limits an attribute to specific HTML elements. For [Button](button.ts), check `type` on buttons and `href` on links. An `alternative` names another nonempty attribute that satisfies the requirement.
 - `position: 'last'` reserves an attribute for the final matching sibling. A child marked `requiredExceptLast` is required on each earlier parent. Each [Breadcrumb](breadcrumb.ts) list is checked independently.
 - `value` and `values` constrain a supplied attribute. `type: 'presence'` means even a literal "false" counts as present. `references` names a target part and its ID. Resolve IDs across the document, then check that the target belongs to the correct instance.
+- `external` describes related elements outside a root. [Text Input](text-input.ts) uses `labelledBy` on the ID to find an explicit label by its `for` value. Unrelated labels on the page are ignored.
+- `idrefs` checks every whitespace-separated ID against the document. A `requiredTarget` adds a class-dependent part requirement, such as an error message. Missing targets in fragments are unknown.
+- `group` checks options in their nearest fieldset for a caption, shared attribute and exclusive initial state. [Radio](radio.ts) assumes one question per fieldset. Cross-fieldset name collisions remain a manual check.
+- `withinRoot` limits a shared part class to its component. The upstream radio tile reuses the checkbox description class. A modifier's `sharedWith` names another selector that also uses that modifier, such as a textarea.
 - Variants describe a class or attribute on a named part. The checkbox tile belongs to the input. Bordered and multiselectable accordions can coexist. The inventory covers the supported examples and is not an exhaustive class allowlist.
 - Descriptions explain conventions. Review notes identify contextual and browser checks. For example, a heading can use h3 instead of the example h4. Only check synchronized hidden state after accordion JS has run.
 

@@ -4,12 +4,14 @@ import { alert } from './alert.js'
 import { checkbox } from './checkbox.js'
 import { button } from './button.js'
 import { breadcrumb } from './breadcrumb.js'
+import { textInput } from './text-input.js'
+import { radio } from './radio.js'
 import { card } from './card.js'
 
 export const version = catalog.version
 export const source = `https://github.com/uswds/uswds/blob/v${version}/`
 
-const specs = { accordion, alert, checkbox, button, breadcrumb, card }
+const specs = { accordion, alert, checkbox, button, breadcrumb, card, 'text-input': textInput, radio }
 export const components = Object.values(specs).map(({ name, description }) => ({ id: name, description }))
 
 export function lookup(name: string) {

@@ -4,7 +4,9 @@ type Attribute<Part extends string> = {
   on?: readonly string[]
   alternative?: string
   position?: 'last'
-  type?: 'presence'
+  type?: 'presence' | 'idrefs'
+  labelledBy?: Part
+  requiredTarget?: { whenClass: string, part: Part }
   value?: string
   values?: readonly string[]
   references?: `${Part}.id`
@@ -13,6 +15,9 @@ type Attribute<Part extends string> = {
 
 type PartSpec<Part extends string> = {
   selector: string
+  external?: boolean
+  withinRoot?: boolean
+  group?: { ancestor: 'fieldset', caption: string, shared: string, exclusive: string }
   description?: string
   elements?: readonly string[]
   parent?: Part
@@ -28,7 +33,7 @@ export type ComponentSpec<Part extends string = string> = {
   package: string
   description: string
   parts: Record<Part, PartSpec<NoInfer<Part>>> & { root: PartSpec<NoInfer<Part>> }
-  variants: Record<string, { part: NoInfer<Part>, description?: string } & (
+  variants: Record<string, { part: NoInfer<Part>, description?: string, sharedWith?: string } & (
     | { class: string, attribute?: never }
     | { attribute: string, class?: never }
   )>

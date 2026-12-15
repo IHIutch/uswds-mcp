@@ -1,6 +1,6 @@
 # USWDS MCP
 
-An independent reference for developers using coding agents with the U.S. Web Design System. The Worker serves 31 USWDS 3.14.0 examples across six components, implementation review guidance and Sass settings over Streamable HTTP. It also checks rendered markup against the same component specifications.
+An independent reference for developers using coding agents with the U.S. Web Design System. The Worker serves 38 USWDS 3.14.0 examples across eight components, implementation review guidance and Sass settings over Streamable HTTP. It also checks rendered markup against the same component specifications.
 
 [Private project](https://github.com/users/IHIutch/projects/10) · [MVP milestone](https://github.com/IHIutch/uswds-mcp/milestone/1) · [Roadmap and release checks](ROADMAP.md)
 
@@ -41,8 +41,12 @@ Run `validate_component` once per component ID on a mixed page. For example, che
 | [Button](src/components/button.ts) | 10 | Explicit native button type or nonempty link destination | Accessible names, activation and form intent |
 | [Breadcrumb](src/components/breadcrumb.ts) | 2 | Navigation label attribute, ordered list, ancestor links and final item's `aria-current="page"` | Label resolution, hierarchy, current styling and truncation |
 | [Card](src/components/card.ts) | 3 | Container, header and media structure, heading elements and modifiers | Reading order, image alternatives and nested actions |
+| [Text input](src/components/text-input.ts) | 5 | Explicit label, unique ID, description IDs and error message association | Input type, hint content, announcements and disabled behavior |
+| [Radio buttons](src/components/radio.ts) | 2 | Option labels, fieldset and legend, shared name and at most one initial selection | Form ownership, distinct submitted values and keyboard interaction |
 
-Use `list_examples` for IDs. The generator renders [USWDS 3.14.0](https://github.com/uswds/uswds/tree/v3.14.0/packages) templates. Checkbox and Button links use standalone templates with a null JSON fixture path. Button variants inherit Storybook defaults. Breadcrumb demos use a normalized navigation label and placeholder destinations. See [USWDS notices](https://github.com/uswds/uswds/blob/v3.14.0/LICENSE.md) when using assets.
+Use `text-input` and `radio` as the form component IDs. Text Input covers single-line fields with explicit USWDS labels. Radio assumes one question per fieldset and counts individual options. Include the surrounding fieldset and referenced labels or messages when checking fragments.
+
+Use `list_examples` for IDs. The generator renders [USWDS 3.14.0](https://github.com/uswds/uswds/tree/v3.14.0/packages) templates. Checkbox, Radio, Text Input and Button links use Twig arguments with a null JSON fixture path. Text Input extracts the single-line field from a paired input and textarea demo. Button variants inherit Storybook defaults. Breadcrumb demos use a normalized navigation label and placeholder destinations. See [USWDS notices](https://github.com/uswds/uswds/blob/v3.14.0/LICENSE.md) when using assets.
 
 **Prototype API change.** Accordion parts previously called `button` and `panel` are now `trigger` and `content`. Attribute definitions are structured objects. See the [component specification](src/components/README.md) for semantics and examples.
 

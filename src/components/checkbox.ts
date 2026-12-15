@@ -37,6 +37,7 @@ export const checkbox = defineComponent({
     description: {
       selector: '.usa-checkbox__label-description',
       parent: 'label',
+      withinRoot: true,
       required: false,
     },
   },

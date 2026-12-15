@@ -47,6 +47,17 @@ const examples = {
     flag: 'Place media beside the content.',
     media: 'Cards with images and different media treatments.',
   },
+  'text-input': {
+    default: 'Single-line text field with an explicit label.',
+    error: 'Field linked to its error message.',
+    success: 'Field with success styling.',
+    disabled: 'Natively disabled field.',
+    'aria-disabled': 'Field marked aria-disabled.',
+  },
+  radio: {
+    default: 'Single-choice fieldset.',
+    tile: 'Larger selectable tiles with an optional description.',
+  },
   checkbox: {
     default: 'Group of native checkboxes.',
     tile: 'Tile inputs with an optional label description.',
@@ -57,6 +68,8 @@ const spacing = { type: 'spacing-unit', tokenFamilies: ['USWDS spacing units'] }
 const color = { type: 'color-token', tokenFamilies: ['theme color (primary)', 'system color (blue-60v)'] }
 const radius = { type: 'radius', tokenFamilies: ['USWDS radius tokens'] }
 const definitions = {
+  '$theme-input-state-border-width': { ...spacing, target: 'error and success border' },
+  '$theme-input-tile-border-radius': { ...radius, target: 'radio tile corners' },
   '$theme-button-border-radius': { ...radius, target: 'button corners' },
   '$theme-button-icon-gap': { ...spacing, target: 'space between icon and label' },
   '$theme-breadcrumb-padding-top': { ...spacing, target: 'top padding' },
@@ -74,9 +87,10 @@ const definitions = {
 }
 
 function generate(name, variants) {
-  const base = `packages/usa-${name}/src`
-  const template = `${base}/usa-${name}.twig`
-  const styles = `${base}/styles/_usa-${name}.scss`
+  const pkg = name === 'text-input' ? 'input' : name
+  const base = `packages/usa-${pkg}/src`
+  const template = `${base}/usa-${pkg}.twig`
+  const styles = `${base}/styles/_usa-${pkg}.scss`
   const sources = { template, styles, defaults }
   if (name === 'button') sources.behavior = `${base}/index.js`
   if (name === 'accordion') {
@@ -88,8 +102,10 @@ function generate(name, variants) {
     let path = template
     let fixture = null
     let args
-    if (name === 'checkbox') {
-      if (id === 'tile') path = `${base}/usa-checkbox--tile.twig`
+    if (name === 'text-input') {
+      args = { state: id }
+    } else if (name === 'checkbox' || name === 'radio') {
+      if (id === 'tile') path = `${base}/usa-${pkg}--tile.twig`
       args = { disabled_state: 'none', indeterminate_state: false }
     } else if (name === 'button' && id === 'links') {
       path = `${base}/usa-button--links/usa-button--links.twig`
@@ -102,7 +118,13 @@ function generate(name, variants) {
       if (name === 'button') args = { type: 'button', is_demo: true, ...args }
       if (name === 'breadcrumb') Object.assign(args, { placeholder_link: '#', aria_label: 'Breadcrumbs' })
     }
-    const html = Twig.twig({ data: read(path), rethrow: true }).render(args)
+    let html = Twig.twig({ data: read(path), rethrow: true }).render(args)
+    if (name === 'text-input') {
+      // The pinned template pairs each input with a separate textarea demo.
+      const field = html.match(/^[\s\S]*?<input\b[^>]*>(?:<\/div>)?/)
+      if (!field || !html.slice(field[0].length).includes('<textarea')) throw new Error('Unexpected input template')
+      html = field[0]
+    }
     return { id, description, template: path, fixture, html }
   })
 
@@ -110,7 +132,9 @@ function generate(name, variants) {
   const unsupported = []
   const stylesheet = read(styles)
   for (const [, key, value] of sass.matchAll(/^(\$theme-[\w-]+):\s*(.+?)\s+!default;/gm)) {
-    if (!key.startsWith(`$theme-${name}-`)) continue
+    if (pkg === 'input' || pkg === 'radio') {
+      if (!key.startsWith('$theme-input-') || !stylesheet.includes(key)) continue
+    } else if (!key.startsWith(`$theme-${name}-`)) continue
     if (!definitions[key]) unsupported.push(key)
     else {
       if (!stylesheet.includes(key)) throw new Error(`Missing style for ${key}`)

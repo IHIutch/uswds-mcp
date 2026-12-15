@@ -42,6 +42,8 @@ function index(html: string, scope: Scope, spec: ComponentSpec) {
   const nodes: Element[] = []
   const owners = new Map<Element, Element>()
   const ids = new Map<string, Element[]>()
+  const labels = new Map<string, Element[]>()
+  const fieldsets = new Map<Element, Element>()
   let instances = 0
   while (stack.length) {
     const node = stack.pop()!
@@ -55,6 +57,14 @@ function index(html: string, scope: Scope, spec: ComponentSpec) {
       const owner = owners.get(parent)
       if (owner) owners.set(node, owner)
     }
+    const fieldset = node.tagName === 'fieldset' ? node
+      : parent && 'tagName' in parent ? fieldsets.get(parent) : undefined
+    if (fieldset) fieldsets.set(node, fieldset)
+    const target = attr(node, 'for')
+    if (node.tagName === 'label' && target) {
+      if (!labels.has(target)) labels.set(target, [])
+      labels.get(target)!.push(node)
+    }
     const id = attr(node, 'id')
     if (id) {
       if (!ids.has(id)) ids.set(id, [])
@@ -62,14 +72,15 @@ function index(html: string, scope: Scope, spec: ComponentSpec) {
     }
     for (let i = node.childNodes.length - 1; i >= 0; i--) stack.push(node.childNodes[i])
   }
-  return { nodes, owners, ids, instances }
+  return { nodes, owners, ids, labels, fieldsets, instances }
 }
 
 export function validateComponent(spec: ComponentSpec, html: string, scope: Scope = 'fragment') {
   if (!html.trim() || new TextEncoder().encode(html).length > maxHtmlBytes) {
     return { error: 'Supply 1–65536 bytes of nonblank rendered HTML.' }
   }
-  const { nodes, owners, ids, instances } = index(html, scope, spec)
+  const { nodes, owners, ids, labels, fieldsets, instances } = index(html, scope, spec)
+  const groups = new Map<Element, { shared?: string, selected?: Element }>()
   const findings: Finding[] = []
   let truncated = false
   let valid: boolean | null = true
@@ -106,6 +117,7 @@ export function validateComponent(spec: ComponentSpec, html: string, scope: Scop
       const present = modifier.attribute !== undefined
         ? attr(node, modifier.attribute) !== undefined
         : tokens.includes(modifier.class)
+      if (modifier.sharedWith && tokens.includes(modifier.sharedWith.slice(1))) continue
       if (present && !matches(node, modifier.part)) {
         report(node, modifier.part, `variants.${variant}.part`, 'Modifier is on the wrong element.',
           `Apply ${modifier.class ?? modifier.attribute} to ${spec.parts[modifier.part].selector}.`)
@@ -113,6 +125,7 @@ export function validateComponent(spec: ComponentSpec, html: string, scope: Scop
     }
 
     for (const [part, definition] of parts) {
+      if (definition.external || (definition.withinRoot && !owners.has(node))) continue
       if (!tokens.includes(definition.selector.slice(1))) continue
       const path = `parts.${part}`
       const isLast = positions.get(node)?.get(part)
@@ -145,10 +158,37 @@ export function validateComponent(spec: ComponentSpec, html: string, scope: Scop
         }
       }
 
+      if (definition.group) checkGroup(node, part, definition.group)
       checkAttributes(node, part, isLast)
     }
   }
   return { component: spec.name, scope, instances, valid, findings, truncated, manualChecks: spec.review }
+
+  function checkGroup(node: Element, part: string, group: NonNullable<ComponentSpec['parts'][string]['group']>) {
+    const fieldset = fieldsets.get(node)
+    const path = `parts.${part}.group`
+    if (!fieldset) {
+      report(node, part, path + '.ancestor', `Missing ${group.ancestor}.`, `Include the ${group.ancestor} around this question.`, incomplete)
+      return
+    }
+    if (!groups.has(fieldset)) {
+      groups.set(fieldset, {})
+      if (!fieldset.childNodes.some(el => 'tagName' in el && el.tagName === group.caption)) {
+        report(fieldset, part, path + '.caption', 'Missing group caption.', `Add a ${group.caption} describing the question.`)
+      }
+    }
+    const state = groups.get(fieldset)!
+    const value = attr(node, group.shared)
+    if (value && state.shared && value !== state.shared) {
+      report(node, part, path + '.shared', 'Options use different names.', 'Use one name per question.', 'error', group.shared)
+    }
+    if (value) state.shared ??= value
+    if (attr(node, group.exclusive) !== undefined) {
+      if (state.selected) report(node, part, path + '.exclusive', 'Multiple initial selections.',
+        `Keep ${group.exclusive} on at most one option.`, 'error', group.exclusive, state.selected)
+      state.selected ??= node
+    }
+  }
 
   function checkAttributes(node: Element, part: string, isLast?: boolean) {
     const definition = spec.parts[part]
@@ -162,6 +202,24 @@ export function validateComponent(spec: ComponentSpec, html: string, scope: Scop
       if (requirement.position === 'last' && !isLast) {
         if (isLast === false && value && value !== 'false') {
           finding('position', 'Attribute marks an earlier item.', `Move ${name} to the final ${definition.selector}.`)
+        }
+        continue
+      }
+      if (requirement.type === 'idrefs') {
+        const target = requirement.requiredTarget
+        const required = target && classes(node).includes(target.whenClass)
+        let found = false
+        let unresolved = false
+        for (const id of (value ?? '').split(/[\t\n\f\r ]+/).filter(Boolean)) {
+          const matchesId = ids.get(id) ?? []
+          if (matchesId.length !== 1) {
+            unresolved = true
+            finding('references', matchesId.length ? 'Ambiguous description ID.' : 'Missing description ID.',
+              'Reference a unique description ID for each token.', matchesId.length ? 'error' : incomplete)
+          } else if (target && matches(matchesId[0], target.part)) found = true
+        }
+        if (required && !found && !unresolved) {
+          finding('requiredTarget', 'Missing error association.', `Include the ID of ${spec.parts[target.part].selector} in ${name}.`)
         }
         continue
       }
@@ -186,6 +244,10 @@ export function validateComponent(spec: ComponentSpec, html: string, scope: Scop
       if (requirement.unique && targets.length > 1) {
         const other = targets[0] === node ? targets[1] : targets[0]
         finding('unique', 'Duplicate ID.', 'Give each instance a distinct ID and update the matching reference.', 'error', other)
+      }
+      const label = requirement.labelledBy
+      if (label && !labels.get(value)?.some(el => matches(el, label))) {
+        finding('labelledBy', 'No matching label.', `Add a label with ${spec.parts[label].selector} and match its for to this ID.`, incomplete)
       }
       if (!requirement.references) continue
       const targetPart = requirement.references.split('.')[0]
