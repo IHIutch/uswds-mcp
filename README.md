@@ -6,13 +6,13 @@ An independent reference for developers using coding agents with the U.S. Web De
 
 ## Connect to the prototype
 
-Use `https://uswds-mcp.jbhutch01.workers.dev/mcp` as a Streamable HTTP endpoint in an MCP client. This public prototype requires no credentials. Reference tools accept IDs. The optional validator receives the HTML you supply. The endpoint is intended for MCP requests, not browser navigation.
+Use `https://uswds-mcp.com/mcp` as a Streamable HTTP endpoint in an MCP client. This public prototype requires no credentials. Reference tools accept IDs. The optional validator receives the HTML you supply. The endpoint is intended for MCP requests, not browser navigation.
 
 ```json
 {
   "mcpServers": {
     "uswds": {
-      "url": "https://uswds-mcp.jbhutch01.workers.dev/mcp"
+      "url": "https://uswds-mcp.com/mcp"
     }
   }
 }
@@ -129,8 +129,14 @@ Use Node.js 24.22+ on the 24.x line and pnpm 12. Run `pnpm install --frozen-lock
 
 The [Chrome tests](test/server.test.mjs) open and collapse all four banners with Enter. They check focus entering each dialog, Escape closing default and large dialogs, and forced-action dialogs staying open until an explicit choice. A second opener exercises focus restoration to the activating control. These tests run on the examples with pinned scripts. Static validation cannot establish keyboard or screen reader behavior on a consumer page.
 
+### GitHub deployments
+
+Cloudflare Workers Builds runs `pnpm typecheck` before deploying. Pushes to `main`, including merged pull requests, publish to `https://uswds-mcp.com/mcp`. Existing clients can continue to use `https://uswds-mcp.jbhutch01.workers.dev/mcp`.
+
+Pushes to other branches in this repository update an isolated Worker Preview. Append `/mcp` to the branch preview URL to test it in an MCP client. Keep the production PostHog token out of the Previews Base configuration.
+
 To repeat the same test against the live deployment, run
 
 ```sh
-MCP_URL=https://uswds-mcp.jbhutch01.workers.dev/mcp pnpm test
+MCP_URL=https://uswds-mcp.com/mcp pnpm test
 ```

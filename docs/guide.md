@@ -7,7 +7,7 @@ If your coding client supports remote MCP servers over Streamable HTTP, you can 
 Add a remote server named `uswds`. Select Streamable HTTP and enter the following URL in the client's MCP settings.
 
 ```text
-https://uswds-mcp.jbhutch01.workers.dev/mcp
+https://uswds-mcp.com/mcp
 ```
 
 If your client uses an `mcpServers` JSON configuration, merge the `uswds` entry into its existing list.
@@ -16,7 +16,7 @@ If your client uses an `mcpServers` JSON configuration, merge the `uswds` entry 
 {
   "mcpServers": {
     "uswds": {
-      "url": "https://uswds-mcp.jbhutch01.workers.dev/mcp"
+      "url": "https://uswds-mcp.com/mcp"
     }
   }
 }
