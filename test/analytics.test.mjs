@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { gunzipSync } from 'node:zlib'
-import { encodeSessionId } from '@posthog/mcp'
-import { capture } from '../src/analytics.ts'
+import { decodeSessionId, withMcpSessionHeader } from '@posthog/mcp'
+import { H3 } from 'h3'
+import { defineMcpHandler, defineTool } from 'h3-mcp'
+import { z } from 'zod'
+import { capture, withLegacyCallCheck } from '../src/analytics.ts'
 
 function requestWithModel(model, mcp = {}, headers = {}) {
   return {
@@ -60,7 +63,7 @@ test('analytics labels builds and prefers client model without sending raw conte
     { llm_model: 'gpt-5.4-mini', context: 'PRIVATE' })
   for (const context of ['<button>PRIVATE</button>', 'password is PRIVATE', 'access token PRIVATE', 'sk-lf-PRIVATE', 'PRIVATE@example.com',
     'https://PRIVATE', '<?php echo $PRIVATE ?>', 'PRIVATE 123-45-6789', 'PRIVATE'.repeat(30)]) {
-    await capture(config, tool, { context, request: requestWithModel('sk-lf-PRIVATE'), llm_model: 'PRIVATE@example.com' })
+    await capture(config, tool, { context, request: requestWithModel('sk-lf-PRIVATE'), llm_model: 'provider/sk-lf-PRIVATE' })
   }
   assert.ok(events.every(event => event.$mcp_server_build === config.MCP_SERVER_BUILD))
   assert.equal(events[0].$mcp_intent, 'Review PHP accordion accessibility')
@@ -87,21 +90,44 @@ test('legacy tool calls recover handshake identity and batch entries use their o
     return Response.json({ results: {} })
   })
   const config = { POSTHOG_PROJECT_TOKEN: 'phc_test' }
-  const sessionId = 'ses_PRIVATE'
-  const request = requestWithModel('gpt-5.4', { era: 'legacy' }, {
-    'mcp-session-id': encodeSessionId({ sessionId, clientName: 'legacy-client', clientVersion: '2.0' }),
-    'x-anthropic-client': 'claude-code',
+  const pending = []
+  const tool = defineTool({
+    name: 'test_tool',
+    inputSchema: z.object({ llm_model: z.string() }),
+    handler: ({ llm_model }, request) => {
+      pending.push(capture(config, { toolName: 'test_tool', isError: false }, { request, llm_model }))
+      return { content: [] }
+    },
   })
-  const tool = { toolName: 'list_components', isError: false }
-  request.context.isSingleLegacyCall = async () => true
-  await capture(config, tool, { request, llm_model: 'ignored' })
-  request.context.isSingleLegacyCall = async () => false
-  await capture(config, tool, { request, llm_model: 'claude-sonnet-4-6' })
+  const handler = defineMcpHandler({ name: 'analytics-test', version: '1', tools: [tool] })
+  const app = new H3().all('/mcp', event => withLegacyCallCheck(event, handler))
+  const fetchMcp = withMcpSessionHeader(app.fetch)
+  const rpc = (id, method, params) => ({ jsonrpc: '2.0', id, method, params })
+  const post = (body, headers) => fetchMcp(new Request('https://example.com/%6dcp', {
+    method: 'POST', body: JSON.stringify(body),
+    headers: { 'content-type': 'application/json', 'x-anthropic-client': 'claude-code', ...headers },
+  }))
+  const handshake = await post(rpc(1, 'initialize', {
+    protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'legacy-client', version: '2.0' },
+  }))
+  const sessionToken = handshake.headers.get('mcp-session-id')
+  assert.equal(decodeSessionId(sessionToken)?.clientName, 'legacy-client')
+  assert.ok((await handshake.json()).result)
+  const headers = { 'mcp-session-id': sessionToken, 'mcp-protocol-version': '2025-03-26' }
+  const call = (id, llm_model, _meta) => rpc(id, 'tools/call', { name: tool.name, arguments: { llm_model }, _meta })
+  const meta = { 'x-codex-turn-metadata': { model: 'gpt-5.4' } }
+  assert.ok((await (await post(call(2, 'ignored', meta), headers)).json()).result)
+  const batch = await post([call(3, 'anthropic/claude-sonnet-4-6', meta), call(4, 'gpt-5.4-mini')], headers)
+  assert.ok((await batch.json()).every(reply => reply.result))
+  await Promise.all(pending)
   assert.ok(events.every(e => e.$mcp_client_name === 'legacy-client' && e.$mcp_client_version === '2.0'))
   assert.ok(events.every(e => e.$mcp_vendor_client === 'claude-code'))
-  assert.deepEqual(events.map(e => [e.$mcp_llm_model, e.$mcp_llm_model_source]), [
-    ['gpt-5.4', 'client_metadata'], ['claude-sonnet-4-6', 'self_reported'],
-  ])
+  assert.deepEqual(Object.fromEntries(events.map(e => [e.$mcp_llm_model, e.$mcp_llm_model_source])), {
+    'gpt-5.4': 'client_metadata',
+    'anthropic/claude-sonnet-4-6': 'self_reported',
+    'gpt-5.4-mini': 'self_reported',
+  })
   assert.ok(events.every(e => e.$session_id === undefined))
+  assert.ok(events.every(e => !JSON.stringify(e).includes(sessionToken)))
   assert.doesNotMatch(JSON.stringify(events), /PRIVATE|ignored/)
 })

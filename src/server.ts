@@ -1,6 +1,6 @@
 import { env, waitUntil } from 'cloudflare:workers'
 import { withMcpSessionHeader } from '@posthog/mcp'
-import { capture, type AnalyticsEnv, type AnalyticsInput, type CallMetadata } from './analytics.ts'
+import { capture, withLegacyCallCheck, type AnalyticsEnv, type AnalyticsInput, type CallMetadata } from './analytics.ts'
 import { H3, type H3Event } from 'h3'
 import { defineMcpHandler, defineTool } from 'h3-mcp'
 import { z } from 'zod'
@@ -176,29 +176,10 @@ const handleMcp = defineMcpHandler({
   tools: [...reviewTools, sendFeedback],
 })
 
-const app = new H3().all('/mcp', async (event) => {
-  // Legacy dispatch consumes the body before calling tools. Keep a copy only
-  // while analytics may need to check whether a tool call was batched.
-  if (import.meta.env.MODE === 'test' || !(env as AnalyticsEnv).POSTHOG_PROJECT_TOKEN ||
-      event.req.method !== 'POST' || event.req.headers.has('mcp-method')) return handleMcp(event)
-  const request = event.req.clone()
-  let singleCall: Promise<boolean> | undefined
-  event.context.isSingleLegacyCall = () => singleCall ??= request.json().then(
-    body => !Array.isArray(body),
-    () => false,
-  )
-  try {
-    return await handleMcp(event)
-  } finally {
-    if (!request.bodyUsed) void request.body?.cancel().catch(() => undefined)
-  }
+const app = new H3().all('/mcp', (event) => {
+  if (import.meta.env.MODE === 'test' || !(env as AnalyticsEnv).POSTHOG_PROJECT_TOKEN) return handleMcp(event)
+  return withLegacyCallCheck(event, handleMcp)
 })
 
 // Legacy clients send clientInfo at initialize and replay this token on later requests.
-const fetchMcp = withMcpSessionHeader(app.fetch)
-export default {
-  fetch(request) {
-    const { pathname } = new URL(request.url)
-    return pathname === '/mcp' || pathname === '/mcp/' ? fetchMcp(request) : app.fetch(request)
-  },
-} satisfies ExportedHandler
+export default { fetch: withMcpSessionHeader(app.fetch) } satisfies ExportedHandler

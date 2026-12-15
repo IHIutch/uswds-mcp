@@ -26,6 +26,24 @@ declare module 'h3' {
   }
 }
 
+export async function withLegacyCallCheck<T>(event: H3Event, handle: (event: H3Event) => T) {
+  if (event.req.method !== 'POST' || event.req.headers.has('mcp-method')) return handle(event)
+
+  // Legacy dispatch consumes the body before calling tools. Keep a copy in
+  // case analytics needs to distinguish a single call from a batch.
+  const request = event.req.clone()
+  let singleCall: Promise<boolean> | undefined
+  event.context.isSingleLegacyCall = () => singleCall ??= request.json().then(
+    body => !Array.isArray(body),
+    () => false,
+  )
+  try {
+    return await handle(event)
+  } finally {
+    if (!request.bodyUsed) void request.body?.cancel().catch(() => undefined)
+  }
+}
+
 function metadataModel(meta?: Record<string, unknown>) {
   const turn = meta?.['x-codex-turn-metadata']
   return turn && typeof turn === 'object' && 'model' in turn ? modelId(turn.model) : undefined
@@ -69,7 +87,8 @@ function safeIntent(value?: string) {
 function modelId(value: unknown) {
   if (typeof value !== 'string') return
   const model = value.trim()
-  if (!/^[a-z][a-z0-9._-]{0,79}$/i.test(model) || /^(?:unknown$|sk-|gh[pousr]_|phc_|secret|token|password|AKIA)/i.test(model)) return
+  if (model.length > 80 || !/^[a-z][a-z0-9._-]*(?:\/[a-z0-9][a-z0-9._-]*)?$/i.test(model)) return
+  if (/(?:^|\/)(?:unknown$|sk-|gh[pousr]_|phc_|secret|token|password|AKIA)/i.test(model)) return
   return model
 }
 
