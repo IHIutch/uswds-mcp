@@ -35,6 +35,7 @@ export const checkbox = defineComponent({
       },
     },
     description: {
+      evidence: 'tile',
       selector: '.usa-checkbox__label-description',
       parent: 'label',
       withinRoot: true,

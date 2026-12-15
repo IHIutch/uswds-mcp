@@ -20,6 +20,7 @@ type Attribute<Part extends string> = {
 
 type PartSpec<Part extends string> = {
   selector: string
+  evidence?: Evidence
   classes?: readonly string[]
   composedBy?: string
   external?: boolean

@@ -36,6 +36,7 @@ export const radio = defineComponent({
       },
     },
     description: {
+      evidence: 'tile',
       selector: '.usa-radio__label-description',
       parent: 'label',
       description: 'The pinned tile example uses usa-checkbox__label-description here.',

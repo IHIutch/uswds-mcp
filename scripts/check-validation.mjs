@@ -159,6 +159,15 @@ export async function checkValidation(t, client) {
       assert.match(pairs[0].impact, /panel/)
       assert.doesNotMatch(JSON.stringify(result), /food-[01]/)
     }
+    const adjacent = accordion.replace(/<div id="food-0".*?<\/div>/, '').replace('aria-controls="food-0"', 'aria-controls="food-1"')
+    const inner = adjacent.replaceAll('food-', 'inside-').replaceAll('housing-', 'other-')
+    for (const html of [adjacent, accordion.replace('Check eligibility.', inner)]) {
+      for (const scope of ['fragment', 'document']) {
+        const result = await validate('accordion', html, scope)
+        assert.equal(result.valid, false)
+        assert.ok(result.findings.some(f => f.rule.endsWith('.pairing') && f.severity === 'error'))
+      }
+    }
     const reversed = await validate('accordion', accordion.replace('aria-controls="food-0"', 'aria-controls="food-1"'))
     assert.deepEqual(reversed.findings.filter(f => f.rule.endsWith('.pairing')).map(f => f.location.line), [3])
     const bad = await validate('accordion', reused)
@@ -184,6 +193,12 @@ export async function checkValidation(t, client) {
     assert.match(link.findings[0].source, /usa-button--links\.twig$/)
     const tile = await validate('checkbox', checkbox.replace('class="usa-checkbox"', 'class="usa-checkbox usa-checkbox__input--tile"'))
     assert.match(tile.findings[0].source, /usa-checkbox--tile\.twig$/)
+    for (const [name, html] of [['checkbox', checkbox], ['radio', radio]]) {
+      const misplaced = html.replace('<label ', `<span class="usa-${name}__label-description">Hint</span><label `)
+      const result = await validate(name, misplaced)
+      const finding = result.findings.find(f => f.rule.endsWith('description.parent'))
+      assert.equal(finding.source, `packages/usa-${name}/src/usa-${name}--tile.twig`)
+    }
     const anchor = modal.replace(/<button.*?Review<\/button>/, '<a data-open-modal aria-controls="confirm">Review</a>')
     const broken = await validate('modal', anchor)
     assert.equal(broken.valid, false)

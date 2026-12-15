@@ -135,16 +135,24 @@ export function validateComponent(spec: ComponentSpec, html: string, scope: Scop
   const requiredParts = parts.filter(([part, def]) => part !== 'root' && def.required && !def.parent)
   const presentParts = new Map<Element, Set<string>>()
   // Only specifications that opt in require a one-to-one sibling relationship.
-  const paired = parts.flatMap(([, part]) => Object.values(part.attributes ?? {})
-    .flatMap(rule => rule.pairedAfterParent && rule.references
-      ? [{ heading: part.parent, target: rule.references.split('.')[0] }] : []))
+  const paired = parts.flatMap(([trigger, part]) => Object.entries(part.attributes ?? {})
+    .flatMap(([attribute, rule]) => rule.pairedAfterParent && rule.references
+      ? [{ trigger, attribute, heading: part.parent, target: rule.references.split('.')[0] }] : []))
   const nextSibling = new Map<Element, Element>()
-  const controlled = new Set<Element>()
+  const controlCount = new Map<Element, number>()
   if (paired.length) {
-    for (const [root, owner] of owners) {
-      if (root !== owner) continue
+    // Count references before diagnosing order. The correctly paired trigger can
+    // appear after another heading targeting the same panel.
+    for (const [node, owner] of owners) {
+      for (const pair of paired) {
+        if (!matches(node, pair.trigger)) continue
+        const targets = ids.get(attr(node, pair.attribute) ?? '')
+        if (targets?.length !== 1 || owners.get(targets[0]) !== owner) continue
+        controlCount.set(targets[0], (controlCount.get(targets[0]) ?? 0) + 1)
+      }
+      if (node !== owner) continue
       let previous: Element | undefined
-      for (const child of root.childNodes) {
+      for (const child of owner.childNodes) {
         if (!('tagName' in child)) continue
         if (previous) nextSibling.set(previous, child)
         previous = child
@@ -164,7 +172,7 @@ export function validateComponent(spec: ComponentSpec, html: string, scope: Scop
     const evidence = rule.startsWith('variants.') ? spec.variants[rule.split('.')[1]].evidence
       : rule.endsWith('.pairing') ? 'template' : requirement?.evidence
     findings.push({
-      evidence: evidence ?? 'template',
+      evidence: evidence ?? spec.parts[part].evidence ?? 'template',
       impact: severity === 'unknown' ? 'The supplied fragment is insufficient to verify this relationship.'
         : requirement?.impact ?? impactOf(rule, part, attribute),
       rule: `${spec.name}.${rule}`, severity, part, attribute,
@@ -242,7 +250,7 @@ export function validateComponent(spec: ComponentSpec, html: string, scope: Scop
   }
   for (const { target } of paired) {
     for (const node of nodes) {
-      if (!matches(node, target) || !owners.has(node) || controlled.has(node)) continue
+      if (!matches(node, target) || !owners.has(node) || controlCount.has(node)) continue
       report(node, target, `parts.${target}.orphan`, 'No matching trigger controls this panel. It may be unreachable.',
         'Include the preceding heading and set its trigger to control this panel ID.', incomplete, 'id')
     }
@@ -370,8 +378,7 @@ export function validateComponent(spec: ComponentSpec, html: string, scope: Scop
       } else if (owners.get(node) !== owners.get(targets[0])) {
         finding('references', 'Target belongs to a different component instance.', fix, 'error', targets[0])
       } else if (requirement.pairedAfterParent && owners.has(node)) {
-        const reused = controlled.has(targets[0])
-        controlled.add(targets[0])
+        const reused = (controlCount.get(targets[0]) ?? 0) > 1
         if (expected !== targets[0]) {
           finding('pairing', reused ? 'Two triggers control the same panel.' : 'The trigger does not control the panel following its heading.',
             fix, reused || expected ? 'error' : incomplete, expected ?? targets[0])
