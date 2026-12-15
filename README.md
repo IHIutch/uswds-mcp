@@ -175,7 +175,7 @@ pnpm eval:cloud
 
 Sync creates the `uswds-mcp` dataset if needed and updates its managed items by stable ID. Edit [cases.mjs](evals/cases.mjs) and sync again to change prompts or expectations. Matching items are skipped. Unrelated items stay untouched. The runner rejects stale cases before calling the model and never runs arbitrary prompts added through the dashboard.
 
-Cloud runs use the same paid OpenAI calls, read-only tool restrictions and local reports as `pnpm eval`. Langfuse receives the synthetic prompts, expected calls and answer patterns, attempted calls and arguments, final answers, failures, timing, token counts, model, endpoint origin and tool names. Each case gets a `case_passed` score. A passing exit status confirms local checks only. The SDK can log a rejected upload without failing the command. Verify the scores in the linked experiment before relying on a comparison. No production conversations are collected.
+Cloud runs use the same paid OpenAI calls, read-only tool restrictions and local reports as `pnpm eval`. Langfuse receives the synthetic prompts, expected calls and answer patterns, attempted calls and arguments, final answers, failures, timing, token counts, model, endpoint origin and tool names. Each case gets a `case_passed` score. Cloud commands fail if Langfuse rejects any score or fails to acknowledge the batch. Acceptance is asynchronous. Check the linked experiment for the final traces and scores. No production conversations are collected.
 
 ### Rescore a saved report
 

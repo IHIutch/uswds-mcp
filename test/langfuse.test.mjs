@@ -13,6 +13,7 @@ test('Langfuse sync and experiments use the SDK against a local HTTP stand-in', 
   const scores = []
   let dataset
   let traces = 0
+  let scoreStatus = 202
   const server = createServer(async (req, res) => {
     const path = new URL(req.url, 'http://localhost').pathname
     const chunks = []
@@ -34,8 +35,11 @@ test('Langfuse sync and experiments use the SDK against a local HTTP stand-in', 
     } else if (path.endsWith('/projects')) {
       res.end(JSON.stringify({ data: [{ id: 'project' }] }))
     } else if (path.endsWith('/scores')) {
+      res.statusCode = scoreStatus
+      if (scoreStatus === 400) return res.end('{"message":"Invalid score"}')
+      if (scoreStatus === 207) return res.end('{"accepted":1,"rejected":1,"errors":[{"message":"Rejected"}]}')
       scores.push(...json())
-      res.end('{"successes":[],"errors":[]}')
+      res.end('{"message":"Accepted"}')
     } else if (path.endsWith('/traces')) {
       traces++
       res.end('{}')
@@ -67,8 +71,16 @@ test('Langfuse sync and experiments use the SDK against a local HTTP stand-in', 
     assert.match(url, /project/)
     await runExperiment(lf, selected.slice(0, 1), { ...metadata, rescoredFrom: 'prior run' },
       () => ({ failures: [] }))
+    scoreStatus = 400
+    await assert.rejects(runExperiment(lf, selected, metadata, () => ({ failures: [] })), { statusCode: 400 })
+    scoreStatus = 207
+    await assert.rejects(runExperiment(lf, selected, metadata, () => ({ failures: [] })), /did not accept all/)
   })
   assert.ok(traces > 0)
+  for (const score of scores) {
+    assert.match(score.traceId, /^[a-f0-9]{32}$/)
+    assert.match(score.observationId, /^[a-f0-9]{16}$/)
+  }
   assert.deepEqual(scores.map(s => [s.name, s.value]), [
     ['case_passed', 1], ['case_passed', 0], ['calls_and_answer_passed', 1],
   ])

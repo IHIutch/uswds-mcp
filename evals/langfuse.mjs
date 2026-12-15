@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from 'node:util'
 import { LangfuseClient } from '@langfuse/client'
 import { LangfuseSpanProcessor } from '@langfuse/otel'
+import { trace } from '@opentelemetry/api'
 import { NodeTracerProvider } from '@opentelemetry/sdk-trace-node'
 import { cases } from './cases.mjs'
 
@@ -57,26 +58,41 @@ export async function runExperiment(lf, selected, metadata, run) {
     return item
   })
   // The SDK skips failed items. Stop spending after the first provider error.
+  const scores = []
   let failure
   const result = await lf.experiment.run({
     name, runName: `${metadata.model} ${metadata.started}`, metadata, data, maxConcurrency: 1,
     async task(item) {
       if (failure) throw failure
       try {
-        return await run(fixtures.get(item.id))
+        const context = trace.getActiveSpan()?.spanContext()
+        if (!context) throw new Error('Missing Langfuse experiment span')
+        const output = await run(fixtures.get(item.id))
+        scores.push({
+          traceId: context.traceId, observationId: context.spanId,
+          name: metadata.rescoredFrom ? 'calls_and_answer_passed' : 'case_passed',
+          value: output.failures.length ? 0 : 1,
+          dataType: 'BOOLEAN', comment: output.failures.join('; ') || 'Passed',
+        })
+        return output
       } catch (error) {
         failure = error
         throw error
       }
     },
-    evaluators: [async ({ output }) => ({
-      name: metadata.rescoredFrom ? 'calls_and_answer_passed' : 'case_passed',
-      value: output.failures.length ? 0 : 1,
-      dataType: 'BOOLEAN', comment: output.failures.join('; ') || 'Passed',
-    })],
+    // SDK evaluators log rejected uploads and still return local scores.
+    evaluators: [],
   })
+  // Await the public API response, including partial acceptance (HTTP 207).
+  for (let i = 0; i < scores.length; i += 100) {
+    const batch = scores.slice(i, i + 100)
+    const receipt = await lf.api.scores.create(batch)
+    if (receipt?.message !== 'Accepted' && !(receipt?.rejected === 0 && receipt.accepted === batch.length)) {
+      throw new Error(`Langfuse did not accept all ${batch.length} scores`)
+    }
+  }
   if (failure) throw failure
-  if (result.itemResults.length !== data.length || result.itemResults.some(r => !r.evaluations.length)) {
+  if (result.itemResults.length !== data.length || scores.length !== data.length) {
     throw new Error('Langfuse skipped a case or score')
   }
   return result.experimentUrl
