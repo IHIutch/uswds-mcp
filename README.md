@@ -175,7 +175,7 @@ pnpm eval:cloud
 
 Sync creates the `uswds-mcp` dataset if needed and updates its managed items by stable ID. Edit [cases.mjs](evals/cases.mjs) and sync again to change prompts or expectations. Matching items are skipped. Unrelated items stay untouched. The runner rejects stale cases before calling the model and never runs arbitrary prompts added through the dashboard.
 
-Cloud runs use the same paid OpenAI calls, read-only tool restrictions and local reports as `pnpm eval`. Langfuse receives the synthetic prompts, expected calls and answer patterns, attempted calls and arguments, final answers, failures, timing, token counts, model, endpoint origin and tool names. Each case gets a `case_passed` score. Check the experiment link and SDK logs for delivery errors. No production conversations are collected.
+Cloud runs use the same paid OpenAI calls, read-only tool restrictions and local reports as `pnpm eval`. Langfuse receives the synthetic prompts, expected calls and answer patterns, attempted calls and arguments, final answers, failures, timing, token counts, model, endpoint origin and tool names. Each case gets a `case_passed` score. A passing exit status confirms local checks only. The SDK can log a rejected upload without failing the command. Verify the scores in the linked experiment before relying on a comparison. No production conversations are collected.
 
 ### Rescore a saved report
 
@@ -186,4 +186,4 @@ pnpm eval:rescore .eval-results/2026-12-15T03-42-22.138Z.json
 EVAL_CASE=validate pnpm eval:rescore .eval-results/2026-12-15T03-42-22.138Z.json --cloud
 ```
 
-Rescoring requires the same case ID and prompt. Use `EVAL_CASE` to isolate an unchanged case in an older report. The `calls_and_answer_passed` score covers only observable calls and answers. It cannot reconstruct missing tool results, execution errors or provider state. The original report and failures are preserved.
+Rescoring requires the same case ID and prompt. Cloud publication also requires the original model and start timestamp. Use `EVAL_CASE` to isolate an unchanged case in an older report. The `calls_and_answer_passed` score covers only observable calls and answers. It cannot reconstruct missing tool results, execution errors or provider state. The original report and failures are preserved.

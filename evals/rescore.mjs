@@ -24,6 +24,10 @@ function rescore(fixture) {
 }
 
 if (values.cloud) {
+  if (typeof report.model !== 'string' || !report.model.trim()
+      || typeof report.started !== 'string' || !Number.isFinite(Date.parse(report.started))) {
+    throw new Error('Cloud rescoring requires the original model and start timestamp')
+  }
   const { withTracing, runExperiment } = await import('./langfuse.mjs')
   const metadata = {
     started: new Date().toISOString(), model: report.model, rescoredFrom: report.started,

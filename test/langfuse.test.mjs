@@ -79,13 +79,16 @@ test('rescore applies current checks offline and refuses a changed prompt', t =>
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   const file = join(dir, 'report.json')
   const { id, prompt } = cases.find(item => item.id === 'wait')
-  const run = result => {
+  const run = (result, ...args) => {
     writeFileSync(file, JSON.stringify({ results: [{ id, prompt, calls: [], ...result }] }))
-    return spawnSync(process.execPath, ['evals/rescore.mjs', file], {
+    return spawnSync(process.execPath, ['evals/rescore.mjs', file, ...args], {
       env: { ...process.env, EVAL_CASE: id }, encoding: 'utf8',
     })
   }
   assert.equal(run({ answer: 'No', failures: ['Old rule'] }).status, 0)
+  const incomplete = run({ answer: 'No', failures: [] }, '--cloud')
+  assert.equal(incomplete.status, 1)
+  assert.match(incomplete.stderr, /original model and start timestamp/)
   const failed = run({ answer: 'Yes', failures: [] })
   assert.equal(failed.status, 1)
   assert.match(failed.stdout, /Answer missing/)
