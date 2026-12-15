@@ -19,7 +19,7 @@ export const banner = defineComponent({
       attributes: {
         type: { required: true, value: 'button' },
         'aria-expanded': { required: true, values: ['true', 'false'] },
-        'aria-controls': { required: true, references: 'content.id', description: 'Match the guidance panel ID in this banner.' },
+        'aria-controls': { required: true, references: 'content.id', evidence: 'toggle', impact: 'The disclosure may leave the banner guidance inaccessible.', description: 'Match the guidance panel ID in this banner.' },
       },
     },
     content: {

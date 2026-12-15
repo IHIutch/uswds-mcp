@@ -1,5 +1,5 @@
 import { parse, parseFragment, type DefaultTreeAdapterTypes } from 'parse5'
-import type { ComponentSpec } from './components/define-component.ts'
+import type { ComponentSpec, Evidence } from './components/define-component.ts'
 
 type Element = DefaultTreeAdapterTypes.Element
 type Scope = 'fragment' | 'document'
@@ -13,6 +13,8 @@ type Finding = {
   relatedGuidance: 'accessibility' | 'usage'
   location: Location
   related?: Location
+  evidence: Evidence
+  impact: string
   message: string
   fix: string
 }
@@ -32,6 +34,32 @@ function location(node?: Element, attribute?: string): Location {
 
 function classes(node: Element) {
   return (attr(node, 'class') ?? '').split(/[\t\n\f\r ]+/)
+}
+
+// Attribute-specific consequences take priority over shared structural ones.
+function impactOf(rule: string, part: string, attribute?: string) {
+  if (rule.startsWith('variants.')) return 'The intended appearance or behavior may not apply to this part.'
+  if (rule.endsWith('.orphan')) return 'Users may have no way to reveal this panel.'
+  if (rule.endsWith('.labelledBy')) return 'The input may lack an accessible name and clicking the label may not focus it.'
+  if (rule.endsWith('.unique')) return 'Controls and labels may resolve to the wrong element.'
+  if (rule.endsWith('.exclusive')) return 'The browser can discard an initial selection.'
+  if (rule.endsWith('.shared')) return 'Users may be able to select more than one answer for the question.'
+  if (rule.includes('.group.')) return 'Users may miss which question these options answer.'
+  if (attribute === 'aria-describedby') return 'Assistive technology may miss instructions or an error message.'
+  if (attribute === 'aria-current') return 'The current page may be misidentified in the navigation trail.'
+  if (attribute === 'aria-expanded') return 'The announced disclosure state may disagree with the visible content.'
+  if (attribute === 'aria-label' || attribute === 'aria-labelledby') return 'The accessible name may be missing or incorrect.'
+  if (attribute === 'href') return 'The destination may be unreachable by keyboard.'
+  if (attribute === 'id') return 'An associated control or label may not find its target.'
+  if (attribute === 'type') return 'The browser may give the control different keyboard or form behavior.'
+  if (attribute === 'name' || attribute === 'value') return 'The form may submit an unintended answer.'
+  if (attribute) return `The browser may apply an unintended state for ${attribute}.`
+  if (part === 'root') return 'The component cannot be identified for a complete check.'
+  if (part === 'trigger') return 'Users may be unable to open the associated content.'
+  if (part === 'close') return 'Users may have no keyboard-accessible way to dismiss the dialog.'
+  if (part === 'heading' || part === 'title') return 'The heading hierarchy used for page navigation may be incomplete.'
+  if (rule.endsWith('.elements')) return `The ${part} may lose its expected native semantics or keyboard behavior.`
+  return `USWDS styles or scripts may not find the expected ${part} in this structure.`
 }
 
 // Index the entire input before resolving references, including IDs outside the
@@ -106,6 +134,23 @@ export function validateComponent(spec: ComponentSpec, html: string, scope: Scop
   // Required parts without a direct parent can be descendants or external openers.
   const requiredParts = parts.filter(([part, def]) => part !== 'root' && def.required && !def.parent)
   const presentParts = new Map<Element, Set<string>>()
+  // Only specifications that opt in require a one-to-one sibling relationship.
+  const paired = parts.flatMap(([, part]) => Object.values(part.attributes ?? {})
+    .flatMap(rule => rule.pairedAfterParent && rule.references
+      ? [{ heading: part.parent, target: rule.references.split('.')[0] }] : []))
+  const nextSibling = new Map<Element, Element>()
+  const controlled = new Set<Element>()
+  if (paired.length) {
+    for (const [root, owner] of owners) {
+      if (root !== owner) continue
+      let previous: Element | undefined
+      for (const child of root.childNodes) {
+        if (!('tagName' in child)) continue
+        if (previous) nextSibling.set(previous, child)
+        previous = child
+      }
+    }
+  }
 
   function report(node: Element | undefined, part: string, rule: string, message: string, fix: string,
     severity: Severity = 'error', attribute?: string, related?: Element) {
@@ -115,7 +160,13 @@ export function validateComponent(spec: ComponentSpec, html: string, scope: Scop
       truncated = true
       return
     }
+    const requirement = attribute ? spec.parts[part].attributes?.[attribute] : undefined
+    const evidence = rule.startsWith('variants.') ? spec.variants[rule.split('.')[1]].evidence
+      : rule.endsWith('.pairing') ? 'template' : requirement?.evidence
     findings.push({
+      evidence: evidence ?? 'template',
+      impact: severity === 'unknown' ? 'The supplied fragment is insufficient to verify this relationship.'
+        : requirement?.impact ?? impactOf(rule, part, attribute),
       rule: `${spec.name}.${rule}`, severity, part, attribute,
       relatedGuidance: attribute?.startsWith('aria-') || attribute === 'id' || attribute === 'for'
         ? 'accessibility' : 'usage',
@@ -176,7 +227,8 @@ export function validateComponent(spec: ComponentSpec, html: string, scope: Scop
         const required = child.required || (child.requiredExceptLast && isLast === false)
         if (required && !children.length) {
           report(node, childName, `parts.${childName}.required`, 'Missing required child.',
-            `Add ${child.selector} inside ${definition.selector}.`)
+            `Add ${child.selector} inside ${definition.selector}.`,
+            paired.some(pair => pair.target === childName || pair.heading === childName) ? incomplete : 'error')
         }
         if (child.multiple === false && children.length > 1) {
           report(node, childName, `parts.${childName}.multiple`, 'Unexpected repeated child.',
@@ -186,6 +238,13 @@ export function validateComponent(spec: ComponentSpec, html: string, scope: Scop
 
       if (definition.group) checkGroup(node, part, definition.group)
       checkAttributes(node, part, isLast)
+    }
+  }
+  for (const { target } of paired) {
+    for (const node of nodes) {
+      if (!matches(node, target) || !owners.has(node) || controlled.has(node)) continue
+      report(node, target, `parts.${target}.orphan`, 'No matching trigger controls this panel. It may be unreachable.',
+        'Include the preceding heading and set its trigger to control this panel ID.', incomplete, 'id')
     }
   }
   if (requiredParts.length) {
@@ -293,7 +352,12 @@ export function validateComponent(spec: ComponentSpec, html: string, scope: Scop
       }
       if (!requirement.references) continue
       const targetPart = requirement.references.split('.')[0]
-      const fix = requirement.description ?? `Reference one ${spec.parts[targetPart].selector} by ID.`
+      const parent = node.parentNode
+      const sibling = requirement.pairedAfterParent && parent && 'tagName' in parent ? nextSibling.get(parent) : undefined
+      const expected = sibling && matches(sibling, targetPart) ? sibling : undefined
+      const fix = expected && ids.get(attr(expected, 'id') ?? '')?.length === 1
+        ? `Set ${name} to the ID of the panel on line ${location(expected, 'id').line}, without #.`
+        : requirement.description ?? `Reference one ${spec.parts[targetPart].selector} by ID.`
       if (!targets.length) {
         finding('references', 'No matching ID in the supplied HTML.',
           scope === 'fragment' ? 'Include the target or check the full document.' : fix, incomplete)
@@ -305,6 +369,13 @@ export function validateComponent(spec: ComponentSpec, html: string, scope: Scop
         markPresent(targets[0], part)
       } else if (owners.get(node) !== owners.get(targets[0])) {
         finding('references', 'Target belongs to a different component instance.', fix, 'error', targets[0])
+      } else if (requirement.pairedAfterParent && owners.has(node)) {
+        const reused = controlled.has(targets[0])
+        controlled.add(targets[0])
+        if (expected !== targets[0]) {
+          finding('pairing', reused ? 'Two triggers control the same panel.' : 'The trigger does not control the panel following its heading.',
+            fix, reused || expected ? 'error' : incomplete, expected ?? targets[0])
+        }
       }
     }
   }

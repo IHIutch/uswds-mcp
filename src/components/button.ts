@@ -11,9 +11,9 @@ export const button = defineComponent({
       required: true,
       elements: ['button', 'a'],
       attributes: {
-        type: { on: ['button'], required: true, values: ['button', 'submit', 'reset'] },
+        type: { on: ['button'], required: true, impact: 'A button in a form may submit it unexpectedly.', values: ['button', 'submit', 'reset'] },
         disabled: { on: ['button'], type: 'presence' },
-        href: { on: ['a'], required: true, description: 'Provide the link destination.' },
+        href: { on: ['a'], required: true, evidence: 'links', impact: 'Keyboard users may skip this link and cannot follow it.', description: 'Provide the link destination.' },
         'aria-disabled': { values: ['true', 'false'] },
       },
     },

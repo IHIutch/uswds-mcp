@@ -134,6 +134,7 @@ function generate(name, variants) {
       if (name === 'button') args = { type: 'button', is_demo: true, ...args }
       if (name === 'breadcrumb') Object.assign(args, { placeholder_link: '#', aria_label: 'Breadcrumbs' })
     }
+    if (path !== template) sources[id] = path
     let html = Twig.twig({ data: read(path), rethrow: true }).render(args)
     if (name === 'text-input') {
       // The pinned template pairs each input with a separate textarea demo.

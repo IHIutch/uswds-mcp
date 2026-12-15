@@ -56,7 +56,7 @@ The hosted tool receives the supplied HTML. Use shareable markup only. For priva
 
 This example triggers `button.parts.root.attributes.type.required`. Add `type="button"` for a non-submitting action or `type="submit"` to submit a form.
 
-The result includes the instance count, findings with locations and fixes, and `manualChecks` with steps and expected outcomes. The default scope is `fragment`. See [how to interpret results](/about#validation).
+The result includes the instance count, findings with locations, potential impact and fixes, and `manualChecks` with steps and expected outcomes. The default scope is `fragment`. See [how to interpret results](/about#validation).
 
 ## Reading the evidence
 
@@ -65,6 +65,6 @@ Both `get_component_api` and `validate_component` return two kinds of evidence.
 - `version`, `source` and `sources` point to the pinned USWDS release. Append a path such as `sources.template` to `source` to inspect the exact example template.
 - `guidance.usage`, `guidance.accessibility` and `guidance.tests` link to current official pages. They can change independently of the pinned release.
 
-For a finding, use `source` on the finding as the pinned relative path and look up its `relatedGuidance` key in the response’s `guidance` object. The link gives context for the review. The rule ID identifies the check implemented by this server.
+Each finding’s `evidence` selects a path in `sources`. Use the finding’s `source` as that pinned relative path and look up its `relatedGuidance` key in the response’s `guidance` object. The link gives context for the review. The rule ID identifies the check implemented by this server.
 
 The server never runs the manual steps. See the [Accordion and Modal reviews](/workflows) for examples.

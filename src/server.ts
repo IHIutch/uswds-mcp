@@ -101,11 +101,10 @@ const validate = defineTool({
     if (!record) return reply({ error: 'Unknown component', components }, true)
     const result = validateComponent(record.spec, html, scope)
     if ('error' in result) return reply(result, true)
-    const { template } = record.sources
-    const toggle = 'toggle' in record.sources ? record.sources.toggle : undefined
+    const sources: Record<string, string> = record.sources
     const findings = result.findings.map(finding => ({
       ...finding,
-      source: finding.rule.endsWith('.references') && toggle ? toggle : template,
+      source: sources[finding.evidence],
     }))
     return reply({ ...result, findings, source, sources: record.sources })
   },

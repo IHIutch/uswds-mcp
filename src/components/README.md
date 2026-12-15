@@ -38,7 +38,7 @@ Selected fields from a finding for a control pointing to a missing panel on a co
   "attribute": "aria-controls",
   "severity": "error",
   "source": "packages/uswds-core/src/js/utils/toggle.js",
-  "fix": "Use the ID of exactly one panel in this accordion, without #."
+  "fix": "Set aria-controls to the unique ID of the panel following this heading, without #."
 }
 ```
 
@@ -47,3 +47,9 @@ The validator matches class selectors and attribute presence selectors such as `
 `classes` requires companion classes on the same element. A root with `composedBy` directly inside the named host uses the host specification. For example, [Banner](banner.ts) owns its embedded accordion and uses a header in place of a standalone accordion heading. Its IDs still participate in document-wide checks.
 
 The validator checks direct parent relationships in the parsed DOM. Declare `multiple: false` for a single child per parent. Undeclared modifiers are outside the checks. See [validation scope and privacy](../../README.md#validate-rendered-html).
+
+`pairedAfterParent` adds one-to-one pairing to an ID reference. In the supported accordion pattern the next element after each heading is its panel. Comments and whitespace are ignored. A mismatched trigger points to the expected panel location when available. Unreferenced panels remain inconclusive in incomplete fragments. Modal triggers deliberately allow many openers for the same dialog.
+
+`evidence` names a key in the pinned `sources` map. Attribute and variant rules can select a behavior script or a dedicated example template. Pairing comes from the rendered structure in the component template. The MCP adds the corresponding relative `source` to the finding. `impact` describes the potential user consequence without echoing input.
+
+For Button, `button.parts.root.attributes.href.required` applies to anchors. Its `links` evidence key identifies the standalone link template, while native button type checks use the default template. Treat existence in a template as evidence of a supported pattern. It does not establish that every alternative is inaccessible. When changing the pinned version, verify each selected source contains the relevant markup or behavior. If evidence is missing, remove the automated requirement or keep it as a manual review item until verified.

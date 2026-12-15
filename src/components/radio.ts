@@ -32,7 +32,7 @@ export const radio = defineComponent({
       required: true,
       multiple: false,
       attributes: {
-        for: { required: true, references: 'input.id', description: 'Match the input ID in this option.' },
+        for: { required: true, references: 'input.id', impact: 'The label may select a different option or fail to activate this input.', description: 'Match the input ID in this option.' },
       },
     },
     description: {
@@ -41,7 +41,7 @@ export const radio = defineComponent({
       description: 'The pinned tile example uses usa-checkbox__label-description here.',
     },
   },
-  variants: { tile: { part: 'input', class: 'usa-radio__input--tile' } },
+  variants: { tile: { part: 'input', evidence: 'tile', class: 'usa-radio__input--tile' } },
   javascript: { required: false },
   setup: ['Use one fieldset and legend per question. Give each question a distinct name and each option a distinct ID and value.'],
   review: [

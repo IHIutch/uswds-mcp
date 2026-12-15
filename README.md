@@ -59,7 +59,7 @@ For the button background, `styling_guide` reports `$theme-accordion-button-back
 
 ## Validate rendered HTML
 
-**Calling the hosted `validate_component` sends markup to a public endpoint.** Use only shareable, sanitized HTML. The validator uses an inert HTML parser. It does not execute scripts, load resources, log the submitted markup or echo it in findings. For private pages, use the local function below or connect your client to the local Worker.
+**Calling the hosted `validate_component` sends markup to a public endpoint.** Use only shareable, sanitized HTML. The validator uses an inert HTML parser. It does not execute scripts or load resources. The validator does not intentionally log HTML or copy it into findings. [Cloudflare logs and traces](docs/about.md) can retain request metadata, including URLs. For private pages, use the local function below or connect your client to the local Worker.
 
 For example, this checkbox label points to a missing ID.
 

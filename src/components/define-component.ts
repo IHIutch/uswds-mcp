@@ -1,3 +1,5 @@
+export type Evidence = 'template' | 'behavior' | 'toggle' | 'links' | 'tile'
+
 type Attribute<Part extends string> = {
   description?: string
   required?: boolean
@@ -11,6 +13,9 @@ type Attribute<Part extends string> = {
   values?: readonly string[]
   references?: `${Part}.id`
   unique?: boolean
+  pairedAfterParent?: boolean
+  evidence?: Evidence
+  impact?: string
 }
 
 type PartSpec<Part extends string> = {
@@ -35,7 +40,7 @@ export type ComponentSpec<Part extends string = string> = {
   package: string
   description: string
   parts: Record<Part, PartSpec<NoInfer<Part>>> & { root: PartSpec<NoInfer<Part>> }
-  variants: Record<string, { part: NoInfer<Part>, description?: string, sharedWith?: string } & (
+  variants: Record<string, { part: NoInfer<Part>, description?: string, sharedWith?: string, evidence?: Evidence } & (
     | { class: string, attribute?: never }
     | { attribute: string, class?: never }
   )>

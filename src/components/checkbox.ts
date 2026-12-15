@@ -31,7 +31,7 @@ export const checkbox = defineComponent({
       multiple: false,
       required: true,
       attributes: {
-        for: { required: true, references: 'input.id', description: 'Match the input ID in this option.' },
+        for: { required: true, references: 'input.id', impact: 'The label may select a different option or fail to activate this input.', description: 'Match the input ID in this option.' },
       },
     },
     description: {
@@ -42,7 +42,7 @@ export const checkbox = defineComponent({
     },
   },
   variants: {
-    tile: { part: 'input', class: 'usa-checkbox__input--tile' },
+    tile: { part: 'input', evidence: 'tile', class: 'usa-checkbox__input--tile' },
   },
   javascript: { required: false },
   setup: ['When reusing these examples, update input IDs and label for values together.'],

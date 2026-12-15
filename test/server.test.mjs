@@ -58,6 +58,26 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
   for (const component of ['banner', 'modal']) {
     await t.test(component + ' examples with pinned USWDS JavaScript', () => checkInteractive(client, page, component))
   }
+  await t.test('reproduce incorrect panel activation and unreachable modal links', async () => {
+    const html = readFileSync('test/fixtures/benefits.html', 'utf8')
+    for (const broken of [true, false]) {
+      await render(page, broken ? html.replace('aria-controls="food-1"', 'aria-controls="food-0"') : html)
+      const first = page.locator('#food-0')
+      const second = page.locator('#food-1')
+      const before = [await first.isVisible(), await second.isVisible()]
+      await page.locator('.usa-accordion__button').nth(1).press('Enter')
+      assert.equal((await first.isVisible()) !== before[0], broken)
+      assert.equal((await second.isVisible()) !== before[1], !broken)
+    }
+    const response = await client.callTool({ name: 'get_example', arguments: { component: 'modal', exampleId: 'default' } })
+    for (const broken of [true, false]) {
+      const original = response.structuredContent.html
+      const sample = broken ? original.replace(/href="[^"]*"/, '') : original
+      await render(page, '<button id="before">Before</button>' + sample + '<button id="after">After</button>')
+      await page.locator('#before').press('Tab')
+      assert.ok(await page.locator(broken ? '#after' : '[data-open-modal]').evaluate(el => el === document.activeElement))
+    }
+  })
   await t.test('review a repeated PHP accordion against the component API', () => checkTemplate(client, page))
   await t.test('check styling guidance against pinned Sass', () => checkStyling(client))
 })

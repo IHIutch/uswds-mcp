@@ -132,15 +132,64 @@ export async function checkValidation(t, client) {
       assert.equal(bad.valid, false)
       const rule = component + '.' + (path.startsWith('variants.') ? path : 'parts.' + path)
       const finding = bad.findings.find(f => f.rule === rule)
-      assert.ok(finding?.fix && finding.message && finding.location.line > 0 && finding.location.column > 0, rule)
+      assert.ok(finding?.fix && finding.message && finding.impact && finding.location.line > 0 && finding.location.column > 0, rule)
       assert.equal(finding.severity, 'error')
       assert.ok(['usage', 'accessibility'].includes(finding.relatedGuidance))
       assert.ok(bad.guidance[finding.relatedGuidance])
-      assert.ok(Object.values(bad.sources).includes(finding.source))
+      assert.ok(finding.source)
+      assert.equal(bad.sources[finding.evidence], finding.source)
+      assert.ok(readFileSync('node_modules/@uswds/uswds/' + finding.source, 'utf8').length)
     }
     for (const [component, html] of Object.entries({ accordion, alert, checkbox, button, breadcrumb, card, radio, 'text-input': textInput, banner, modal })) {
       assert.equal((await validate(component, html)).valid, true)
     }
+  })
+
+  await t.test('pair each accordion trigger with its own panel without echoing IDs', async () => {
+    const reused = accordion.replace('aria-controls="food-1"', 'aria-controls="food-0"')
+    const swapped = reused.replace('aria-controls="food-0"', 'aria-controls="food-1"')
+    for (const [html, expected] of [[reused, 1], [swapped, 2]]) {
+      const result = await validate('accordion', html, 'document')
+      assert.equal(result.valid, false)
+      const pairs = result.findings.filter(f => f.rule.endsWith('aria-controls.pairing'))
+      assert.equal(pairs.length, expected)
+      assert.equal(pairs.at(-1).location.line, 7)
+      assert.equal(pairs.at(-1).related.line, 9)
+      assert.match(pairs[0].fix, /line/)
+      assert.match(pairs[0].impact, /panel/)
+      assert.doesNotMatch(JSON.stringify(result), /food-[01]/)
+    }
+    const reversed = await validate('accordion', accordion.replace('aria-controls="food-0"', 'aria-controls="food-1"'))
+    assert.deepEqual(reversed.findings.filter(f => f.rule.endsWith('.pairing')).map(f => f.location.line), [3])
+    const bad = await validate('accordion', reused)
+    assert.ok(bad.findings.some(f => f.rule.endsWith('content.orphan')))
+    const nested = accordion.replace('Check eligibility.', reused.replaceAll('food-', 'nested-').replaceAll('housing-', 'inner-'))
+    assert.equal((await validate('accordion', nested)).valid, false)
+    assert.equal((await validate('accordion', accordion, 'document')).valid, true)
+    const partial = accordion.slice(0, accordion.indexOf('<div id="food-0"')) + '</div>'
+    assert.equal((await validate('accordion', partial)).valid, null)
+    assert.equal((await validate('accordion', partial, 'document')).valid, false)
+    const panelOnly = '<div class="usa-accordion"><div class="usa-accordion__content" id="p"></div></div>'
+    assert.equal((await validate('accordion', panelOnly)).valid, null)
+    assert.equal((await validate('accordion', panelOnly, 'document')).valid, false)
+    const crossed = await validate('accordion', accordion.replace('aria-controls="food-0"', 'aria-controls="housing-0"'))
+    const ref = crossed.findings.find(f => f.rule.endsWith('aria-controls.references'))
+    assert.match(ref.impact, /another accordion/)
+    assert.match(ref.source, /toggle\.js$/)
+    assert.match(ref.fix, /line 5/)
+  })
+
+  await t.test('cite the relevant pinned templates and check modal anchor access', async () => {
+    const link = await validate('button', '<a class="usa-button">Read</a>')
+    assert.match(link.findings[0].source, /usa-button--links\.twig$/)
+    const tile = await validate('checkbox', checkbox.replace('class="usa-checkbox"', 'class="usa-checkbox usa-checkbox__input--tile"'))
+    assert.match(tile.findings[0].source, /usa-checkbox--tile\.twig$/)
+    const anchor = modal.replace(/<button.*?Review<\/button>/, '<a data-open-modal aria-controls="confirm">Review</a>')
+    const broken = await validate('modal', anchor)
+    assert.equal(broken.valid, false)
+    assert.match(broken.findings[0].impact, /keyboard/i)
+    assert.equal((await validate('modal', anchor.replace('<a ', '<a href="#confirm" '))).valid, true)
+    assert.equal((await validate('modal', modal)).valid, true)
   })
 
   await t.test('scope rules to each component and each list on a mixed page', async () => {

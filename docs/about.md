@@ -6,6 +6,8 @@ The five reference tools take IDs or empty arguments. For private templates, ask
 
 `validate_component` sends the supplied HTML to the configured server. The hosted endpoint is public. Share only sanitized markup you have permission to send. For private HTML, [run the server locally](/guide#run-locally). Your coding client and model provider have their own data policies.
 
+The Worker has [invocation logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/) and [traces](https://developers.cloudflare.com/workers/observability/traces/) enabled. Cloudflare can retain request metadata, including URLs and query strings. Keep markup and private data out of URLs. The validator does not intentionally log submitted HTML or copy it into findings. This is not a zero-retention service.
+
 ## Validation
 
 Supply rendered HTML before USWDS JavaScript initializes. The validator parses up to 64 KiB per call and returns at most 50 findings. It does not run template code, execute scripts or fetch assets.

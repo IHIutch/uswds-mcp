@@ -30,12 +30,15 @@ export const accordion = defineComponent({
       required: true,
       description: 'Give the button an accessible name. CSS supplies the plus/minus icon.',
       attributes: {
-        type: { required: true, value: 'button' },
-        'aria-expanded': { required: true, values: ['true', 'false'] },
+        type: { required: true, value: 'button', impact: 'A trigger inside a form could submit it unexpectedly.' },
+        'aria-expanded': { required: true, values: ['true', 'false'], evidence: 'behavior', impact: 'The initial panel visibility and announced state may disagree.' },
         'aria-controls': {
           required: true,
           references: 'content.id',
-          description: 'Use the ID of exactly one panel in this accordion, without #.',
+          pairedAfterParent: true,
+          evidence: 'toggle',
+          impact: 'The trigger may toggle the wrong panel, operate another accordion or leave content unreachable.',
+          description: 'Set aria-controls to the unique ID of the panel following this heading, without #.',
         },
       },
     },

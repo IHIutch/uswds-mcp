@@ -18,7 +18,12 @@ export const modal = defineComponent({
     trigger: {
       selector: '[data-open-modal]', required: true, multiple: true, elements: ['a', 'button'],
       attributes: {
-        'aria-controls': { required: true, references: 'root.id', description: 'Reference the modal ID without #.' },
+        'aria-controls': { required: true, references: 'root.id', evidence: 'behavior', impact: 'The opener may not activate the intended dialog.', description: 'Reference the modal ID without #.' },
+        href: {
+          on: ['a'], required: true,
+          impact: 'A keyboard user may Tab past the opener and be unable to open the dialog.',
+          description: 'Set href to # followed by the dialog ID, or use a native button with type="button".',
+        },
         type: { on: ['button'], required: true, value: 'button' },
       },
     },
