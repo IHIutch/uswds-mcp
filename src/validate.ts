@@ -112,8 +112,11 @@ function index(html: string, scope: Scope, spec: ComponentSpec) {
 }
 
 export function validateComponent(spec: ComponentSpec, html: string, scope: Scope = 'fragment') {
-  if (!html.trim() || new TextEncoder().encode(html).length > maxHtmlBytes) {
-    return { error: 'Supply 1–65536 bytes of nonblank rendered HTML.' }
+  const markupBytes = new TextEncoder().encode(html).length
+  const failureReason = !html.trim() ? 'blank_markup' as const
+    : markupBytes > maxHtmlBytes ? 'markup_too_large' as const : undefined
+  if (failureReason) {
+    return { error: 'Supply 1–65536 bytes of nonblank rendered HTML.', markupBytes, failureReason }
   }
   const { nodes, owners, ids, labels, fieldsets, instances } = index(html, scope, spec)
   const groups = new Map<Element, { shared?: string, selected?: Element }>()
@@ -266,7 +269,7 @@ export function validateComponent(spec: ComponentSpec, html: string, scope: Scop
       }
     }
   }
-  return { component: spec.name, scope, instances, valid, findings, truncated, guidance: spec.guidance, manualChecks: spec.review }
+  return { component: spec.name, scope, instances, valid, findings, truncated, guidance: spec.guidance, manualChecks: spec.review, markupBytes }
 
   function markPresent(owner: Element, part: string) {
     if (!presentParts.has(owner)) presentParts.set(owner, new Set())

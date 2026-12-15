@@ -21,9 +21,11 @@ The five reference tools take IDs or empty arguments. For private templates, ask
 
 When configured, [PostHog MCP Analytics](https://posthog.com/docs/mcp-analytics) receives submitted feedback and automatic tool usage events. Usage includes tool name, known component ID, USWDS version and error status. Events can also include the deployment commit, the MCP client software name and version, the `User-Agent` and `X-Anthropic-Client` headers, and an unverified model ID from client metadata or the optional `llm_model` argument.
 
+Tool diagnostics include attempted component and example IDs that pass format and credential checks, including IDs outside the catalog. Validation diagnostics include scope, markup size in UTF-8 bytes, component instance count, validation status, and finding rule codes. Failed tool calls can include a fixed reason such as `unknown_example`, `blank_markup`, or `markup_too_large`. Only use component and example IDs in those input fields.
+
 The server can send the short `context` summary from a read-only call to PostHog. Omit it for sensitive work. The Worker drops summaries over 160 characters and filters for markup, credential terms, and long runs of digits. The SDK also filters free text. Filters can miss personal information. Keep names, source code, credentials, and the original prompt out of analytics fields.
 
-Cloudflare provides Worker performance metrics. Legacy MCP clients can echo a session token to carry software name and version from the handshake. PostHog generates a fresh identifier per event. We exclude the session token, submitted HTML, raw tool payloads, results and exception text from analytics. Without a PostHog token, submitted feedback goes to Worker logs and tool usage events are disabled.
+Cloudflare provides Worker performance metrics. Legacy MCP clients can echo a session token to carry software name and version from the handshake. PostHog generates a fresh identifier per event. We exclude the session token, submitted HTML, rendered examples, full tool results and exception text from analytics. Without a PostHog token, submitted feedback goes to Worker logs and tool usage events are disabled.
 
 ## Retention and choices
 

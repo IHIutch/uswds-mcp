@@ -1,6 +1,6 @@
 import { env, waitUntil } from 'cloudflare:workers'
 import { withMcpSessionHeader } from '@posthog/mcp'
-import { capture, withLegacyCallCheck, type AnalyticsEnv, type AnalyticsInput, type CallMetadata } from './analytics.ts'
+import { capture, withLegacyCallCheck, type AnalyticsEnv, type AnalyticsInput, type CallMetadata, type ToolOutcome } from './analytics.ts'
 import { H3, type H3Event } from 'h3'
 import { defineMcpHandler, defineTool } from 'h3-mcp'
 import { z } from 'zod'
@@ -21,12 +21,13 @@ const analyticsFields = {
 }
 const component = z.string().describe('Component ID from list_components')
 
-function reply(data: Record<string, unknown>, isError = false) {
+function reply(data: Record<string, unknown>, status?: ToolOutcome | true) {
   const result = { version, ...data }
   return {
     content: [{ type: 'text' as const, text: JSON.stringify(result) }],
     structuredContent: result,
-    isError,
+    isError: status === true || (status !== undefined && 'failureReason' in status),
+    outcome: status === true ? undefined : status,
   }
 }
 
@@ -54,7 +55,7 @@ function referenceTool(
     inputSchema: z.strictObject({ ...analyticsFields, component }),
     handler: trackTool(name, ({ component }) => {
       const record = lookup(component)
-      return record ? reply(select(record)) : reply({ error: 'Unknown component', components, feedbackHint }, true)
+      return record ? reply(select(record)) : reply({ error: 'Unknown component', components, feedbackHint }, { failureReason: 'unknown_component' })
     }),
   })
 }
@@ -73,9 +74,9 @@ const getExample = defineTool({
   inputSchema: z.strictObject({ ...analyticsFields, component, exampleId: z.string() }),
   handler: trackTool('get_example', ({ component, exampleId }) => {
     const record = lookup(component)
-    if (!record) return reply({ error: 'Unknown component', components, feedbackHint }, true)
+    if (!record) return reply({ error: 'Unknown component', components, feedbackHint }, { failureReason: 'unknown_component' })
     const example = record.examples.find(item => item.id === exampleId)
-    if (!example) return reply({ error: 'Unknown example', examples: record.choices, feedbackHint }, true)
+    if (!example) return reply({ error: 'Unknown example', examples: record.choices, feedbackHint }, { failureReason: 'unknown_example' })
     const setup = [
       'Load dist/css/uswds.min.css. Keep dist/img and dist/fonts alongside dist/css.',
       ...record.spec.setup,
@@ -121,15 +122,23 @@ const validate = defineTool({
   }),
   handler: trackTool('validate_component', ({ component, html, scope }) => {
     const record = lookup(component)
-    if (!record) return reply({ error: 'Unknown component', components, feedbackHint }, true)
-    const result = validateComponent(record.spec, html, scope)
-    if ('error' in result) return reply(result, true)
+    if (!record) return reply({ error: 'Unknown component', components, feedbackHint }, { failureReason: 'unknown_component' })
+    const { markupBytes, ...result } = validateComponent(record.spec, html, scope)
+    if (result.failureReason) {
+      return reply({ error: result.error }, { failureReason: result.failureReason, markupBytes })
+    }
     const sources: Record<string, string> = record.sources
     const findings = result.findings.map(finding => ({
       ...finding,
       source: sources[finding.evidence],
     }))
-    return reply({ ...result, findings, source, sources: record.sources })
+    return reply({ ...result, findings, source, sources: record.sources }, {
+      valid: result.valid,
+      instances: result.instances,
+      markupBytes,
+      findingRules: [...new Set(findings.map(finding => finding.rule))],
+      findingsTruncated: result.truncated,
+    })
   }),
 })
 
@@ -140,17 +149,24 @@ function track(event: Parameters<typeof capture>[1], metadata?: CallMetadata) {
   waitUntil(capture(env as AnalyticsEnv, event, metadata).catch(() => console.warn('Analytics unavailable')))
 }
 
-function trackTool<Input extends AnalyticsInput & { component?: string }, Result extends { isError?: boolean }>(
-  name: string, handler: (input: Omit<Input, keyof AnalyticsInput>) => Result,
+function trackTool<Input extends AnalyticsInput & {
+  component?: string, exampleId?: string, scope?: 'fragment' | 'document', html?: string
+}>(
+  name: string, handler: (input: Omit<Input, keyof AnalyticsInput>) => ReturnType<typeof reply>,
 ) {
   return ({ context, llm_model, ...input }: Input, event: H3Event) => {
     let isError = true
+    let outcome: ToolOutcome | undefined = { failureReason: 'internal_error' }
     try {
-      const result = handler(input)
-      isError = !!result.isError
+      const { outcome: toolOutcome, ...result } = handler(input)
+      isError = result.isError
+      outcome = toolOutcome
       return result
     } finally {
-      track({ toolName: name, component: input.component, isError }, { context, llm_model, request: event })
+      track({
+        toolName: name, component: input.component, exampleId: input.exampleId, isError, outcome,
+        scope: input.html === undefined ? undefined : input.scope ?? 'fragment',
+      }, { context, llm_model, request: event })
     }
   }
 }

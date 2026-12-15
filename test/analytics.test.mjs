@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { registerHooks } from 'node:module'
 import test from 'node:test'
 import { gunzipSync } from 'node:zlib'
 import { decodeSessionId, withMcpSessionHeader } from '@posthog/mcp'
@@ -30,20 +32,31 @@ test('PostHog receives native MCP events without private inputs or persistent id
     html: 'PRIVATE', response: 'PRIVATE', sessionId: 'PRIVATE', error: 'PRIVATE' }
   await capture({}, call)
   assert.equal(hosts.length, 0)
-  await capture(config, call)
-  await capture(config, { ...call, component: 'PRIVATE', isError: true })
+  await capture(config, { ...call, scope: 'fragment',
+    outcome: { valid: null, instances: 1, markupBytes: 42, findingRules: ['parts.trigger.required'], findingsTruncated: false } })
+  await capture(config, { ...call, toolName: 'get_example', exampleId: 'invoice-accordion', isError: true,
+    outcome: { failureReason: 'unknown_example' } })
+  await capture(config, { ...call, component: 'PRIVATE@example.com', isError: true,
+    outcome: { failureReason: 'unknown_component' } })
   await capture(config, { kind: 'missing', topic: 'component', impact: 'blocked',
     component: 'date-picker', toolName: 'unspecified', summary: 'PRIVATE' })
-  assert.deepEqual(hosts, Array(3).fill('eu.i.posthog.com'))
-  assert.deepEqual(events.map(e => e.event), ['$mcp_tool_call', '$mcp_tool_call', '$mcp_feedback'])
+  assert.deepEqual(hosts, Array(4).fill('eu.i.posthog.com'))
+  assert.deepEqual(events.map(e => e.event), ['$mcp_tool_call', '$mcp_tool_call', '$mcp_tool_call', '$mcp_feedback'])
   assert.ok(events.every(e => !('$mcp_duration_ms' in e.properties)))
   assert.equal(events[0].properties.component, 'accordion')
+  assert.deepEqual(events[0].properties.$mcp_parameters, { component: 'accordion', scope: 'fragment', markupBytes: 42 })
+  assert.deepEqual(events[0].properties.$mcp_response,
+    { valid: null, instances: 1, findingRules: ['parts.trigger.required'], findingsTruncated: false })
   assert.equal(events[1].properties.$mcp_is_error, true)
-  assert.equal(events[2].properties.$mcp_feedback_type, 'missing_capability')
-  assert.equal(events[2].properties.$mcp_feedback_component, 'date-picker')
-  assert.equal(new Set(events.map(e => e.distinct_id)).size, 3)
+  assert.equal(events[1].properties.$mcp_error_type, 'unknown_example')
+  assert.deepEqual(events[1].properties.$mcp_parameters, { component: 'accordion', exampleId: 'invoice-accordion' })
+  assert.deepEqual(events[1].properties.$mcp_response, { failureReason: 'unknown_example' })
+  assert.deepEqual(events[2].properties.$mcp_parameters, { component: '[redacted]' })
+  assert.equal(events[3].properties.$mcp_feedback_type, 'missing_capability')
+  assert.equal(events[3].properties.$mcp_feedback_component, 'date-picker')
+  assert.equal(new Set(events.map(e => e.distinct_id)).size, 4)
   assert.ok(events.every(e => e.options.process_person_profile === false && e.properties.$geoip_disable))
-  assert.doesNotMatch(JSON.stringify(events), /PRIVATE|\$mcp_parameters|\$mcp_response/)
+  assert.doesNotMatch(JSON.stringify(events), /PRIVATE/)
 })
 
 test('analytics labels builds and prefers client model without sending raw context or requests', async t => {
@@ -79,7 +92,8 @@ test('analytics labels builds and prefers client model without sending raw conte
   assert.equal(events[1].$mcp_llm_model_source, 'self_reported')
   assert.equal(events[2].$mcp_llm_model, 'gpt-5.4-mini')
   assert.ok(events.slice(3).every(e => !e.$mcp_intent && !e.$mcp_llm_model))
-  assert.doesNotMatch(JSON.stringify(events), /PRIVATE|ignored|\$mcp_parameters|\$mcp_response/)
+  assert.ok(events.filter(e => e.$mcp_parameters).every(e => Object.keys(e.$mcp_parameters).join() === 'component'))
+  assert.doesNotMatch(JSON.stringify(events), /PRIVATE|ignored|\$mcp_response/)
 })
 
 test('legacy tool calls recover handshake identity and batch entries use their own model argument', async t => {
@@ -130,4 +144,63 @@ test('legacy tool calls recover handshake identity and batch entries use their o
   assert.ok(events.every(e => e.$session_id === undefined))
   assert.ok(events.every(e => !JSON.stringify(e).includes(sessionToken)))
   assert.doesNotMatch(JSON.stringify(events), /PRIVATE|ignored/)
+})
+
+test('Worker sends lookup and validation diagnostics without exposing them in MCP replies', async t => {
+  const events = []
+  t.mock.method(globalThis, 'fetch', async (_, { body, headers }) => {
+    const json = headers['Content-Encoding'] === 'gzip' ? gunzipSync(body) : body
+    events.push(...JSON.parse(json).batch.map(e => e.properties))
+    return Response.json({ results: {} })
+  })
+  const pending = []
+  globalThis.analyticsWorkerTestBindings = {
+    env: { POSTHOG_PROJECT_TOKEN: 'phc_test' },
+    waitUntil: promise => pending.push(promise),
+  }
+  t.after(() => { delete globalThis.analyticsWorkerTestBindings })
+  const entry = new URL('../src/server.ts', import.meta.url).href
+  const sourceRoot = new URL('../src/', import.meta.url).href
+  // Supply the bindings and import resolution normally provided by Vite and Workers.
+  const hooks = registerHooks({
+    resolve(specifier, context, next) {
+      if (specifier === 'cloudflare:workers') {
+        return { url: 'data:text/javascript,export const {env,waitUntil}=globalThis.analyticsWorkerTestBindings', shortCircuit: true }
+      }
+      if (context.parentURL?.startsWith(sourceRoot) && specifier.startsWith('.') && specifier.endsWith('.js')) {
+        specifier = specifier.replace(/\.js$/, '.ts')
+      }
+      return next(specifier, context)
+    },
+    load(url, context, next) {
+      if (url !== entry) return next(url, context)
+      const source = 'import.meta.env = { MODE: "production" }\n' + readFileSync(new URL(url), 'utf8')
+      return { format: 'module-typescript', shortCircuit: true, source }
+    },
+  })
+  const { default: worker } = await import(entry).finally(() => hooks.deregister())
+  async function call(name, args) {
+    const response = await worker.fetch(new Request('https://example.com/mcp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }),
+    }))
+    const { result } = await response.json()
+    assert.equal(result.isError, true)
+    assert.equal(result.outcome, undefined)
+    assert.equal(result.structuredContent.markupBytes, undefined)
+    assert.equal(result.structuredContent.failureReason, undefined)
+    await Promise.all(pending.splice(0))
+    return events.at(-1)
+  }
+  const lookup = await call('get_example', { component: 'accordion', exampleId: 'invoice-accordion' })
+  assert.equal(lookup.$mcp_error_type, 'unknown_example')
+  assert.deepEqual(lookup.$mcp_parameters, { component: 'accordion', exampleId: 'invoice-accordion' })
+  const blank = await call('validate_component', { component: 'accordion', html: ' ' })
+  assert.equal(blank.$mcp_error_type, 'blank_markup')
+  assert.equal(blank.$mcp_parameters.markupBytes, 1)
+  const oversized = await call('validate_component', { component: 'accordion', html: 'é'.repeat(32_769) })
+  assert.equal(oversized.$mcp_error_type, 'markup_too_large')
+  assert.equal(oversized.$mcp_parameters.markupBytes, 65_538)
+  assert.doesNotMatch(JSON.stringify(events), /é/)
 })
