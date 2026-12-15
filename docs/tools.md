@@ -72,7 +72,7 @@ The result includes the instance count, findings with locations, potential impac
 
 Use this tool when a capability is missing, a result is wrong or instructions are unclear. A report can describe a gap even when there was no tool to call. Ordinary validation findings are expected behavior.
 
-Show the proposed fields to the user and obtain approval before setting `approved` to `true`. Submit once. Never add a prompt, source, URL, error text or identifying details.
+Show the proposed fields to the user and obtain approval before setting `approved` to `true`. Submit at most once per task. Never add a prompt, source, URL, error text or identifying details.
 
 | Field | Accepted values |
 | --- | --- |
@@ -83,7 +83,7 @@ Show the proposed fields to the user and obtain approval before setting `approve
 | `toolName` | Optional. One of the six other tools. Omit if no tool applies. |
 | `impact` | Optional. `blocked`, `worked_around` or `friction`. |
 
-`accepted: true` means the server emitted a structured log event. It does not guarantee retention or create an issue. If the report is declined, do not retry automatically. See [data handling](/about).
+`accepted: true` means the server accepted the report for background delivery or local logging. It does not guarantee retention or create an issue. If the report is declined, do not retry automatically. See [data handling](/about).
 
 ## Reading the evidence
 

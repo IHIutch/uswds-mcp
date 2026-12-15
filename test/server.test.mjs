@@ -117,6 +117,7 @@ async function checkTools(client) {
   const feedback = tools.find(tool => tool.name === 'send_feedback')
   assert.equal(feedback.annotations.readOnlyHint, false)
   assert.equal(feedback.annotations.idempotentHint, false)
+  assert.equal(feedback.annotations.openWorldHint, true)
   assert.ok(tools.filter(tool => tool !== feedback).every(tool => tool.annotations.readOnlyHint))
   assert.deepEqual(feedback.inputSchema.properties.toolName.enum.sort(), tools.map(t => t.name).filter(n => n !== feedback.name).sort())
   const list = await call('list_components', {})

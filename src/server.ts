@@ -1,3 +1,5 @@
+import { env, waitUntil } from 'cloudflare:workers'
+import { capture, type AnalyticsEnv } from './analytics.ts'
 import { H3 } from 'h3'
 import { defineMcpHandler, defineTool } from 'h3-mcp'
 import { z } from 'zod'
@@ -21,7 +23,7 @@ const listComponents = defineTool({
   name: 'list_components',
   annotations,
   description: 'List components covered by this USWDS snapshot.',
-  handler: () => reply({ components }),
+  handler: measure('list_components', () => reply({ components })),
 })
 
 function referenceTool(
@@ -34,10 +36,10 @@ function referenceTool(
     annotations,
     description,
     inputSchema: z.strictObject({ component }),
-    handler: ({ component }) => {
+    handler: measure(name, ({ component }) => {
       const record = lookup(component)
       return record ? reply(select(record)) : reply({ error: 'Unknown component', components, feedbackHint }, true)
-    },
+    }),
   })
 }
 
@@ -52,7 +54,7 @@ const getExample = defineTool({
   annotations,
   description: 'Return rendered USWDS HTML, source paths and setup for an ID from list_examples.',
   inputSchema: z.strictObject({ component, exampleId: z.string() }),
-  handler: ({ component, exampleId }) => {
+  handler: measure('get_example', ({ component, exampleId }) => {
     const record = lookup(component)
     if (!record) return reply({ error: 'Unknown component', components, feedbackHint }, true)
     const example = record.examples.find(item => item.id === exampleId)
@@ -65,7 +67,7 @@ const getExample = defineTool({
       setup.unshift('Load dist/js/uswds-init.min.js in the head before CSS and dist/js/uswds.min.js before closing body.')
     }
     return reply({ ...example, source, setup })
-  },
+  }),
 })
 
 const getComponentApi = referenceTool(
@@ -97,7 +99,7 @@ const validate = defineTool({
     html: z.string().describe('Rendered HTML, up to 64 KiB. Omit private data and template source.'),
     scope: z.enum(['fragment', 'document']).optional().describe('Default fragment. Use document only when all reference targets are included.'),
   }),
-  handler: ({ component, html, scope }) => {
+  handler: measure('validate_component', ({ component, html, scope }) => {
     const record = lookup(component)
     if (!record) return reply({ error: 'Unknown component', components, feedbackHint }, true)
     const result = validateComponent(record.spec, html, scope)
@@ -108,15 +110,39 @@ const validate = defineTool({
       source: sources[finding.evidence],
     }))
     return reply({ ...result, findings, source, sources: record.sources })
-  },
+  }),
 })
 
 const reviewTools = [listComponents, listExamples, getExample, getComponentApi, stylingGuide, validate]
-const recordFeedback = feedbackRecorder(event => console.info(event))
+
+function track(event: Parameters<typeof capture>[1]) {
+  waitUntil(capture(env as AnalyticsEnv, event).catch(() => console.warn('Analytics unavailable')))
+}
+
+function measure<Args extends unknown[], Result extends { isError?: boolean }>(
+  name: string, handler: (...args: Args) => Result,
+) {
+  return (...args: Args) => {
+    const start = performance.now()
+    let isError = true
+    try {
+      const result = handler(...args)
+      isError = !!result.isError
+      return result
+    } finally {
+      const input = args[0]
+      const component = input && typeof input === 'object' && 'component' in input && typeof input.component === 'string'
+        ? input.component : undefined
+      track({ toolName: name, component, isError, durationMs: performance.now() - start })
+    }
+  }
+}
+
+const recordFeedback = feedbackRecorder(track)
 const sendFeedback = defineTool({
   name: 'send_feedback',
-  description: 'Report a missing capability, incorrect result or other feedback about this MCP, even when no tool was called. Show the report to the user first and send once only with their approval. Records categories in Worker logs. Never include private data or retry automatically.',
-  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  description: 'Report a missing capability, incorrect result or other feedback about this MCP, even when no tool was called. Show the report to the user first and send at most once per task with their approval. Never submit a test report. Records categories for product feedback. Never include private data or retry automatically.',
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   inputSchema: feedbackSchema(reviewTools.map(tool => tool.name)),
   handler: report => recordFeedback(report)
     ? reply({ accepted: true })
@@ -127,7 +153,7 @@ const app = new H3().all('/mcp', defineMcpHandler({
   name: 'uswds-mcp',
   version: '0.2.0',
   limits: { maxBodySize: 512 * 1024, maxBatchSize: 8 },
-  instructions: 'When this server lacks a capability or repeatedly gives incorrect results, offer send_feedback once. Obtain user approval before submitting. Ordinary markup findings are not server failures.',
+  instructions: 'When this server lacks a capability or repeatedly gives incorrect results, offer send_feedback once per task. Obtain user approval before submitting. Ordinary markup findings are not server failures.',
   tools: [...reviewTools, sendFeedback],
 }))
 

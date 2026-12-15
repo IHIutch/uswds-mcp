@@ -17,7 +17,7 @@ export function feedbackSchema(toolNames: string[]) {
 }
 
 type Feedback = z.infer<ReturnType<typeof feedbackSchema>>
-type FeedbackEvent = Pick<Feedback, 'kind' | 'topic'> & {
+export type FeedbackEvent = Pick<Feedback, 'kind' | 'topic'> & {
   event: 'uswds_feedback'
   uswdsVersion: string
   component: string

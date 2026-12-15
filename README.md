@@ -34,9 +34,15 @@ Try asking “Give me a bordered USWDS accordion I can paste into a page.”
 
 The [feedback tool](docs/tools.md#send_feedback) lets an agent flag gaps even when no tool fits. Show the user the exact proposed report before sending it. The approval field is a caller assertion. It cannot authenticate a report. Unknown components and example IDs return a hint. A validation error in submitted HTML never submits a report.
 
-Each accepted report emits one `uswds_feedback` event through structured console logging. Cloudflare [Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/) indexes these fields. Logs can be sampled or dropped, with up to seven days of retention. The guard limits reports to 60 per minute per Worker isolate. It cannot enforce a global quota. Treat results as unverified signals from a public endpoint.
+The [Nuxt MCP Toolkit feedback flow](https://github.com/nuxt-modules/mcp-toolkit/blob/main/apps/docs/content/5.observability/9.feedback.md) inspired the categories, impact, once-per-task guidance and hints. We keep an allowlist of fields so agents cannot send arbitrary text. A best-effort guard accepts 60 reports per minute per Worker isolate.
 
-With Cloudflare CLI access, run `pnpm feedback:report` to group the past week by kind, topic and component. Replace the last dimension with `pnpm feedback:report impact`, `pnpm feedback:report toolName` or `pnpm feedback:report uswdsVersion`. Counts measure submitted reports. They cannot establish unique users or failure rates. The hosted smoke suite avoids feedback writes.
+### PostHog MCP Analytics
+
+Set the Worker binding `POSTHOG_PROJECT_TOKEN` to the project token and `POSTHOG_REGION` to `us` (default) or `eu` to match the project. Without a token, tool analytics are off and approved reports go only to structured Worker logs. Keep local development and tests token-free.
+
+The [PostHog custom dispatcher SDK](https://posthog.com/docs/mcp-analytics/installation/typescript#custom-dispatchers) emits one `$mcp_tool_call` per reference or validation handler invocation and one `$mcp_feedback` per accepted report. The Worker schedules delivery in the background. Review the MCP Analytics dashboard and filter events by `$mcp_feedback_type` or `$mcp_feedback_component`. Delivery is best effort. Requests rejected before a handler runs are excluded. Validation findings count as successful tool execution.
+
+Each event uses a fresh SDK-generated ID. Use call and report counts for prioritization. User counts, sessions, conversation paths and intent analysis are unreliable with this setup. See [data handling](docs/about.md).
 
 ## Component coverage
 
