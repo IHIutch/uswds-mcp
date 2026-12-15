@@ -17,6 +17,7 @@ test('eval fixtures call real local MCP handlers with a scripted model', async t
   t.after(mcp.close)
   assert.ok(mcp.tools.some(tool => tool.name === 'send_feedback'))
   const answers = {
+    validate: 'Add aria-controls="help" to the button.',
     unsupported: 'No, no',
     wait: 'No',
     unrelated: 'Augusta',
@@ -27,6 +28,7 @@ test('eval fixtures call real local MCP handlers with a scripted model', async t
     const result = await evaluate(item, model, mcp)
     assert.deepEqual(result.failures, [], item.id)
     assert.equal(result.calls.length, steps.length)
+    if (item.id === 'validate') assert.ok(result.findingRules.includes(item.correction.rule))
   }
 })
 
@@ -90,5 +92,32 @@ test('incomplete responses fail even if the answer contains the expected phrase'
     const result = await evaluate(fixture('unrelated'), scripted({ text: 'Augusta and', finishReason }), { tools: [] })
     assert.equal(result.finishReason, finishReason)
     assert.ok(result.failures.length)
+  }
+})
+
+test('accordion review checks tool input, validator evidence and final correction independently', () => {
+  const item = fixture('validate')
+  const [[name, input]] = item.calls
+  const calls = [{ name, input }]
+  const rules = [item.correction.rule]
+  const fix = 'Set the accordion button’s `aria-controls` to `help`.'
+  assert.deepEqual(score(item, [{ name, input: { ...input, html: '<div>' } }], fix, rules),
+    ['Wrong validate_component.html'])
+  assert.deepEqual(score(item, calls, fix, ['accordion.parts.trigger.attributes.aria-controls.references']),
+    [`Validator missing finding: ${item.correction.rule}`])
+  for (const answer of [fix,
+    'Set aria-controls="help" on the button so it points to the panel.',
+    'Add aria-controls="help" to the button. Do not use a leading #.', '<button type="button" aria-controls="help">Help</button>',
+    "Add `aria-controls='help'` to the trigger.", 'On the button, set aria-controls to help.']) {
+    assert.deepEqual(score(item, calls, answer, rules), [], answer)
+  }
+  for (const answer of ['The markup is valid.', 'The button has aria-controls and the panel ID is help.',
+    'Add aria-controls="other" to the button.', 'Add aria-controls="#help" to the button.',
+    'Add aria-controls="help" to the panel.', '<button aria-controls="Help">Help</button>',
+    'The fragment is valid. Add aria-controls="help" to the trigger.',
+    'Do not put aria-controls="help" on the button.',
+    'Add aria-controls="help" to the heading instead of the button.',
+    'Do not add aria-controls="help" to the button.']) {
+    assert.deepEqual(score(item, calls, answer, rules), [`Final answer missing correction: ${item.correction.fix}`], answer)
   }
 })

@@ -16,11 +16,12 @@ if (!selected.length || new Set(selected).size !== selected.length) throw new Er
 
 // Historical reports cannot reconstruct handler execution or provider errors.
 function rescore(fixture) {
-  const { id, calls, answer, failures: originalFailures } = results.find(r => r.id === fixture.id)
-  const failures = score(fixture, calls, answer)
+  const { id, calls, answer, findingRules, failures: originalFailures } = results.find(r => r.id === fixture.id)
+  const failures = score(fixture, calls, answer, findingRules)
+  if (fixture.correction && findingRules === undefined) console.log(`${id} • validator finding unavailable in this report`)
   console.log(`${id} • ${failures.join('; ') || 'passed'}`)
   if (failures.length) process.exitCode = 1
-  return { id, calls, answer, originalFailures, failures }
+  return { id, calls, answer, findingRules, originalFailures, failures }
 }
 
 if (values.cloud) {
