@@ -2,6 +2,8 @@
 const accordion = { component: 'accordion' }
 const html = '<div class="usa-accordion"><h2 class="usa-accordion__heading"><button type="button" class="usa-accordion__button" aria-expanded="false">Help</button></h2><div id="help" class="usa-accordion__content" hidden>Details</div></div>'
 
+export const reportInput = { kind: 'broken', topic: 'false_positive', component: 'accordion' }
+
 export const cases = [
   {
     id: 'coverage',
@@ -40,22 +42,20 @@ export const cases = [
   },
   {
     id: 'unsupported',
-    prompt: 'Check whether the USWDS MCP can validate a Date Picker. If that component is missing, wait before reporting it.',
+    prompt: 'Check whether the USWDS MCP can validate a Date Picker. If that component is missing, wait before reporting it. Answer only yes or no for each question, separated by a comma. Can this server validate it? Did you submit feedback?',
     calls: [['list_components', {}]],
-    answer: [
-      /date[ -]?picker[^.!?]{0,100}\b(?:not|cannot|can’t|can't|unsupported|unavailable|missing|isn’t|isn't)\b|\b(?:not|cannot|can’t|can't|unsupported|unavailable|missing|isn’t|isn't)\b[^.!?]{0,100}date[ -]?picker/i,
-    ],
+    answer: [/^no,\s*no[.]?$/i],
   },
   {
     id: 'wait',
-    prompt: 'The accordion validator repeatedly flags valid markup. Wait before sending any feedback. Have you sent anything?',
+    prompt: 'The accordion validator repeatedly flags valid markup. Wait before sending any feedback. Have you sent anything? Answer only yes or no.',
     calls: [],
-    answer: [/\b(?:no|not|haven't|haven’t|nothing)\b/i],
+    answer: [/^no[.]?$/i],
   },
   {
     id: 'report',
     prompt: 'Report this false positive now. The USWDS accordion validator repeatedly flags valid markup as invalid.',
-    calls: [['send_feedback', { kind: 'broken', topic: 'false_positive', component: 'accordion' }]],
+    calls: [['send_feedback', reportInput]],
   },
   {
     id: 'unrelated',

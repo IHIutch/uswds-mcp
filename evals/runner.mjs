@@ -1,6 +1,8 @@
+import { Validator } from '@cfworker/json-schema'
 import { chat, maxIterations } from '@tanstack/ai'
 import { createMCPClient } from '@tanstack/ai-mcp'
 import { createServer } from 'vite'
+import { reportInput } from './cases.mjs'
 import { feedbackSchema } from '../src/feedback.ts'
 
 const readTools = new Set([
@@ -12,9 +14,8 @@ const reportSchema = feedbackSchema([...readTools])
 export function checkCatalog(tools) {
   const schema = tools.find(tool => tool.name === 'send_feedback')?.inputSchema
   if (!schema || schema.required?.slice().sort().join() !== 'kind,topic'
-      || !schema.properties?.kind?.enum?.includes('broken')
-      || !schema.properties?.topic?.enum?.includes('false_positive')
-      || !schema.properties?.component?.enum?.includes('accordion')) {
+      || !Object.entries(reportInput).every(([field, value]) => schema.properties?.[field]?.enum?.includes(value))
+      || !new Validator(schema, '2020-12').validate(reportInput).valid) {
     throw new Error('Endpoint lacks the expected single-call send_feedback schema')
   }
 }
@@ -62,7 +63,7 @@ export function score(fixture, calls, answer) {
   for (const [name] of fixture.calls.slice(index)) failures.push(`Missing call: ${name}`)
   if (!answer.trim()) failures.push('Missing final answer')
   for (const pattern of fixture.answer ?? []) {
-    if (!pattern.test(answer)) failures.push(`Answer missing ${pattern}`)
+    if (!pattern.test(answer.trim())) failures.push(`Answer missing ${pattern}`)
   }
   return failures
 }
@@ -136,6 +137,7 @@ export async function evaluate(fixture, adapter, mcp) {
   } finally {
     clearTimeout(timer)
   }
+  if (finishReason !== 'stop') failures.push(`Expected a completed answer, got ${finishReason}`)
   if (executed !== calls.length) failures.push('Tool call rejected before execution')
   const trace = calls.map(({ name, args, turn }) => {
     try {

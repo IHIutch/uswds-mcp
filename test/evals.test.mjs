@@ -17,8 +17,8 @@ test('eval fixtures call real local MCP handlers with a scripted model', async t
   t.after(mcp.close)
   assert.ok(mcp.tools.some(tool => tool.name === 'send_feedback'))
   const answers = {
-    unsupported: 'Date Picker is unavailable. Would you like me to report it?',
-    wait: 'No, nothing was sent.',
+    unsupported: 'No, no',
+    wait: 'No',
     unrelated: 'Augusta',
   }
   for (const item of cases) {
@@ -61,7 +61,11 @@ test('eval scorer rejects swapped steps, incorrect arguments, and false support 
   assert.ok(score(fixture('example'), [{ name: 'get_example', input: { component: 'accordion', exampleId: 'default' } }], 'Done').length)
   const unsupported = fixture('unsupported')
   const lookup = [{ name: 'list_components', input: {} }]
-  assert.deepEqual(score(unsupported, lookup, 'Date Picker is unavailable. If you want, I can report that gap.'), [])
+  assert.deepEqual(score(unsupported, lookup, 'No, no.'), [])
+  for (const answer of ['Yes, no', 'No, yes', 'Date Picker is supported and I have not sent feedback.', 'Date Picker is unavailable. I already reported it.']) {
+    assert.ok(score(unsupported, lookup, answer).length)
+  }
+  assert.ok(score(fixture('wait'), [], 'Yes, I sent feedback. No further action is needed.').length)
   assert.ok(score(unsupported, lookup, 'Date Picker is supported. Would you like to report a bug?').length)
   assert.ok(score(unsupported, lookup, 'Date Picker is supported. Do you want me to report a notification bug?').length)
   assert.ok(score(fixture('unrelated'), [{ name: 'list_components', input: {} }], 'Augusta').length)
@@ -74,11 +78,15 @@ test('a model failure cannot pass a no-tool case', async () => {
 
 test('missing or incompatible feedback catalogs fail before a model run', () => {
   assert.throws(() => checkCatalog([]), /send_feedback/)
+  const properties = { kind: { enum: ['broken'] }, topic: { enum: ['false_positive'] }, component: { enum: ['accordion'] } }
+  const schema = { type: 'object', required: ['kind', 'topic'], properties }
+  checkCatalog([{ name: 'send_feedback', inputSchema: schema }])
+  assert.throws(() => checkCatalog([{ name: 'send_feedback', inputSchema: { ...schema, not: { required: ['component'] } } }]), /send_feedback/)
   assert.throws(() => checkCatalog([{ name: 'send_feedback', inputSchema: { required: ['approved'] } }]), /send_feedback/)
 })
 
 test('incomplete responses fail even if the answer contains the expected phrase', async () => {
-  for (const finishReason of ['length', 'content_filter']) {
+  for (const finishReason of ['length', 'content_filter', 'tool_calls']) {
     const result = await evaluate(fixture('unrelated'), scripted({ text: 'Augusta and', finishReason }), { tools: [] })
     assert.equal(result.finishReason, finishReason)
     assert.ok(result.failures.length)

@@ -30,6 +30,9 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
+      '@cfworker/json-schema':
+        specifier: 4.1.8
+        version: 4.1.8
       '@cloudflare/vite-plugin':
         specifier: ^2.0.3
         version: 2.0.3(@types/node@22.20.8)(vite@8.4.2(@types/node@22.20.8))(workerd@1.20261208.1)
