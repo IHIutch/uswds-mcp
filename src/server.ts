@@ -1,5 +1,6 @@
 import { env, waitUntil } from 'cloudflare:workers'
-import { capture, clientModel, type AnalyticsEnv, type AnalyticsInput, type CallMetadata } from './analytics.ts'
+import { withMcpSessionHeader } from '@posthog/mcp'
+import { capture, withLegacyCallCheck, type AnalyticsEnv, type AnalyticsInput, type CallMetadata } from './analytics.ts'
 import { H3, type H3Event } from 'h3'
 import { defineMcpHandler, defineTool } from 'h3-mcp'
 import { z } from 'zod'
@@ -149,7 +150,7 @@ function trackTool<Input extends AnalyticsInput & { component?: string }, Result
       isError = !!result.isError
       return result
     } finally {
-      track({ toolName: name, component: input.component, isError }, { context, llm_model, clientModel: clientModel(event.context.mcp) })
+      track({ toolName: name, component: input.component, isError }, { context, llm_model, request: event })
     }
   }
 }
@@ -162,17 +163,23 @@ const sendFeedback = defineTool({
   description: 'Report a missing capability, broken or confusing result, idea or praise to maintainers. This immediately records feedback. Call at most once per task. Never call for tests, previews or when asked to wait. Omit private information.',
   annotations: { title: feedbackTitle, readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   inputSchema: feedbackSchema(reviewTools.map(tool => tool.name)),
-  handler: ({ llm_model, ...report }, event) => recordFeedback(report, Date.now(), { llm_model, clientModel: clientModel(event.context.mcp) })
+  handler: ({ llm_model, ...report }, event) => recordFeedback(report, Date.now(), { llm_model, request: event })
     ? reply({ accepted: true, message: 'Feedback recorded. Continue the task with the available tools.' })
     : reply({ accepted: false, error: 'Feedback limit reached. Do not retry automatically.' }, true),
 })
 
-const app = new H3().all('/mcp', defineMcpHandler({
+const handleMcp = defineMcpHandler({
   name: 'uswds-mcp',
   version: '0.2.0',
   limits: { maxBodySize: 512 * 1024, maxBatchSize: 8 },
   instructions: 'Check list_components for validation coverage. The broader send_feedback component list includes unsupported packages for reporting gaps. Use send_feedback once per task for missing capabilities or persistent server problems. Ordinary markup findings are not server failures. If the user asks to wait or not to send, skip send_feedback and continue any requested read-only checks.',
   tools: [...reviewTools, sendFeedback],
-}))
+})
 
-export default { fetch: app.fetch } satisfies ExportedHandler
+const app = new H3().all('/mcp', (event) => {
+  if (import.meta.env.MODE === 'test' || !(env as AnalyticsEnv).POSTHOG_PROJECT_TOKEN) return handleMcp(event)
+  return withLegacyCallCheck(event, handleMcp)
+})
+
+// Legacy clients send clientInfo at initialize and replay this token on later requests.
+export default { fetch: withMcpSessionHeader(app.fetch) } satisfies ExportedHandler

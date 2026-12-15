@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { checkValidation } from '../scripts/check-validation.mjs'
 import { readFileSync } from 'node:fs'
+import { decodeSessionId } from '@posthog/mcp'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { chromium } from 'playwright-core'
@@ -17,8 +18,14 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
     endpoint = new URL('/mcp', server.resolvedUrls.local[0])
   }
   const client = new Client({ name: 'smoke', version: '1' })
-  await client.connect(new StreamableHTTPClientTransport(new URL(endpoint)))
+  const transport = new StreamableHTTPClientTransport(new URL(endpoint))
+  await client.connect(transport)
   t.after(() => client.close())
+  if (!process.env.MCP_URL) {
+    const identity = decodeSessionId(transport.sessionId)
+    assert.equal(identity?.clientName, 'smoke')
+    assert.equal(identity?.clientVersion, '1')
+  }
   const choices = await checkTools(client)
   // A hosted smoke run must never put a test report into production analytics.
   if (!process.env.MCP_URL) {

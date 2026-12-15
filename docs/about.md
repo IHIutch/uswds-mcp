@@ -19,11 +19,11 @@ The five reference tools take IDs or empty arguments. For private templates, ask
 
 `send_feedback` records one report per accepted call. To review submissions first, configure your MCP client to confirm writes. The event includes the report categories and USWDS version, plus the component, tool, and impact when supplied. The report has no free-text field. Tool failures do not trigger feedback.
 
-When configured, [PostHog MCP Analytics](https://posthog.com/docs/mcp-analytics) receives submitted feedback and automatic tool usage events. Usage includes tool name, known component ID, USWDS version and error status. Events can also include the deployment commit and an unverified model ID from client metadata or the optional `llm_model` argument.
+When configured, [PostHog MCP Analytics](https://posthog.com/docs/mcp-analytics) receives submitted feedback and automatic tool usage events. Usage includes tool name, known component ID, USWDS version and error status. Events can also include the deployment commit, the MCP client software name and version, the `User-Agent` and `X-Anthropic-Client` headers, and an unverified model ID from client metadata or the optional `llm_model` argument.
 
 The server can send the short `context` summary from a read-only call to PostHog. Omit it for sensitive work. The Worker drops summaries over 160 characters and filters for markup, credential terms, and long runs of digits. The SDK also filters free text. Filters can miss personal information. Keep names, source code, credentials, and the original prompt out of analytics fields.
 
-Cloudflare provides Worker performance metrics. The SDK generates a fresh identifier per event. We exclude client identifiers, submitted HTML, raw tool payloads, results and exception text from analytics. Without a PostHog token, submitted feedback goes to Worker logs and tool usage events are disabled.
+Cloudflare provides Worker performance metrics. Legacy MCP clients can echo a session token to carry software name and version from the handshake. PostHog generates a fresh identifier per event. We exclude the session token, submitted HTML, raw tool payloads, results and exception text from analytics. Without a PostHog token, submitted feedback goes to Worker logs and tool usage events are disabled.
 
 ## Retention and choices
 
