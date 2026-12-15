@@ -10,6 +10,7 @@ type Finding = {
   severity: Severity
   part: string
   attribute?: string
+  relatedGuidance: 'accessibility' | 'usage'
   location: Location
   related?: Location
   message: string
@@ -116,6 +117,8 @@ export function validateComponent(spec: ComponentSpec, html: string, scope: Scop
     }
     findings.push({
       rule: `${spec.name}.${rule}`, severity, part, attribute,
+      relatedGuidance: attribute?.startsWith('aria-') || attribute === 'id' || attribute === 'for'
+        ? 'accessibility' : 'usage',
       location: location(node, attribute), related: related && location(related, 'id'),
       message, fix,
     })
@@ -196,7 +199,7 @@ export function validateComponent(spec: ComponentSpec, html: string, scope: Scop
       }
     }
   }
-  return { component: spec.name, scope, instances, valid, findings, truncated, manualChecks: spec.review }
+  return { component: spec.name, scope, instances, valid, findings, truncated, guidance: spec.guidance, manualChecks: spec.review }
 
   function markPresent(owner: Element, part: string) {
     if (!presentParts.has(owner)) presentParts.set(owner, new Set())

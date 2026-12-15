@@ -48,7 +48,8 @@ export const breadcrumb = defineComponent({
   javascript: { required: false },
   setup: ['Replace placeholder links and labels. Mark the final list item with usa-current and aria-current="page".'],
   review: [
-    'Verify the navigation name and ancestor destinations against the actual site hierarchy.',
-    'Check the current page styling and truncation at narrow widths and high zoom.',
+    'Follow each ancestor link. Its destination should match the corresponding level in the site hierarchy.',
+    'Tab through the links at 200% zoom. Focus should remain visible and the current location should remain understandable even with truncation.',
+    'With a screen reader, find the breadcrumb navigation. Expect a named landmark and an ordered trail ending at the current page.',
   ],
 })

@@ -280,6 +280,13 @@ async function checkInteractive(client, page, component) {
     await trigger.press('Enter')
     assert.equal(await target.getAttribute('aria-modal'), 'true')
     assert.ok(await target.evaluate(el => el.contains(document.activeElement)))
+    for (const key of ['Tab', 'Shift+Tab']) {
+      const steps = await target.locator('[data-close-modal]').count() + 1
+      for (let i = 0; i < steps; i++) {
+        await page.keyboard.press(key)
+        assert.ok(await target.evaluate(el => el.contains(document.activeElement)), exampleId + ' ' + key)
+      }
+    }
     await page.keyboard.press('Escape')
     if (exampleId === 'forced-action') {
       assert.equal(await target.getAttribute('aria-modal'), 'true')

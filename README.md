@@ -37,6 +37,12 @@ Use `list_examples` for IDs. The generator renders [USWDS 3.14.0](https://github
 
 **Prototype API change.** Accordion parts previously called `button` and `panel` are now `trigger` and `content`. Attribute definitions are structured objects. See the [component specification](src/components/README.md) for semantics and examples.
 
+## Review evidence
+
+`get_component_api` and `validate_component` distinguish the pinned `source` and `sources` paths from current USWDS links in `guidance`. Each finding’s `relatedGuidance` key selects the usage or accessibility section. Use `guidance.tests` for the official checklist. The steps in `review` and `manualChecks` describe expected behavior. They are not results from a browser or assistive technology session.
+
+See the [Accordion and Modal review examples](docs/workflows.md).
+
 ## Review a PHP template or HTML snippet
 
 Try this prompt in a project with an accordion.

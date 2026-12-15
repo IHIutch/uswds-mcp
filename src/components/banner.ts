@@ -33,7 +33,8 @@ export const banner = defineComponent({
   behavior: { activation: 'USWDS initializes the banner collapsed. The button toggles aria-expanded and panel visibility.' },
   setup: ['Select the language and domain appropriate to the site. Resolve the flag and guidance image paths against dist/img.'],
   review: [
-    'Check that the site qualifies for this banner and the language and domain match the page.',
-    'Verify the images load and keyboard activation reveals and hides the guidance.',
+    'Confirm the site qualifies for the banner. The displayed domain, flag and language should match the intended official site and page.',
+    'Tab to the disclosure and press Enter, then Space. Focus should remain visible on the button as guidance appears and disappears.',
+    'With a screen reader, toggle the disclosure. Expect the button name and changed state. Decorative flag and guidance icons should stay silent.',
   ],
 })

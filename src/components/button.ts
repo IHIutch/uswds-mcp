@@ -32,7 +32,8 @@ export const button = defineComponent({
   behavior: { keyboard: 'USWDS JavaScript adds Space activation to links styled as buttons.' },
   setup: ['Keep only the intended state from the demo. Replace placeholder links and use a descriptive label.'],
   review: [
-    'Use a button for actions and a link for navigation. Confirm the intended form submission behavior.',
-    'Check the accessible name and keyboard activation. aria-disabled alone does not prevent activation.',
+    'Tab to each enabled control. Expect visible focus. Activate a native button with Enter and Space or a link with Enter. Each activation should perform the intended action once.',
+    'Try disabled controls with keyboard and pointer. Neither should activate the action. aria-disabled alone does not prevent activation.',
+    'With a screen reader, navigate to the control. Expect its name to match the visible action and its role to match the intended behavior.',
   ],
 })

@@ -44,9 +44,28 @@ export type ComponentSpec<Part extends string = string> = {
   setup: readonly string[]
   styling?: { icon: string }
   review: readonly string[]
+  guidance: {
+    usage: string
+    accessibility: string
+    tests: string
+    scope: string
+  }
 }
 
 // Infer part names from the keys alone so a typo in a reference is an error.
-export function defineComponent<const Part extends string>(spec: ComponentSpec<Part>) {
-  return spec
+export function defineComponent<const Part extends string>(
+  spec: Omit<ComponentSpec<Part>, 'guidance'>,
+): ComponentSpec<Part> {
+  const slug = spec.name === 'radio' ? 'radio-buttons' : spec.name
+  const section = slug === 'banner' ? 'default-banner' : slug
+  const page = `https://designsystem.digital.gov/components/${slug}/`
+  return {
+    ...spec,
+    guidance: {
+      usage: page + '#' + section + '-guidance',
+      accessibility: page + '#accessibility-' + section,
+      tests: page + 'accessibility-tests/',
+      scope: 'Current USWDS documentation may differ from the pinned release. Manual checks describe expected outcomes. Static checks cannot certify accessibility.',
+    },
+  }
 }

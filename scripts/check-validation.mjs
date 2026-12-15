@@ -61,11 +61,22 @@ export async function checkValidation(t, client) {
   await t.test('all pinned examples pass static validation', async () => {
     const catalog = JSON.parse(readFileSync('src/catalog.json', 'utf8'))
     for (const [component, record] of Object.entries(catalog.components)) {
+      const { structuredContent: api } = await client.callTool({ name: 'get_component_api', arguments: { component } })
+      const slug = component === 'radio' ? 'radio-buttons' : component
+      const section = component === 'banner' ? 'default-banner' : slug
+      const base = 'https://designsystem.digital.gov/components/' + slug + '/'
+      assert.equal(api.guidance.usage, base + '#' + section + '-guidance')
+      assert.equal(api.guidance.accessibility, base + '#accessibility-' + section)
+      assert.equal(api.guidance.tests, base + 'accessibility-tests/')
+      assert.match(api.guidance.scope, /cannot certify accessibility/)
+      assert.ok(api.source.endsWith('/v' + api.version + '/'))
+      assert.match(api.review.join(' '), /screen reader/i)
       for (const { html, id } of record.examples) {
         const result = await validate(component, html, 'document')
         assert.deepEqual(result.findings, [], component + '/' + id)
         assert.equal(result.valid, true)
-        assert.ok(result.manualChecks.length)
+        assert.deepEqual(result.guidance, api.guidance)
+        assert.deepEqual(result.manualChecks, api.review)
       }
     }
   })
@@ -123,6 +134,8 @@ export async function checkValidation(t, client) {
       const finding = bad.findings.find(f => f.rule === rule)
       assert.ok(finding?.fix && finding.message && finding.location.line > 0 && finding.location.column > 0, rule)
       assert.equal(finding.severity, 'error')
+      assert.ok(['usage', 'accessibility'].includes(finding.relatedGuidance))
+      assert.ok(bad.guidance[finding.relatedGuidance])
       assert.ok(Object.values(bad.sources).includes(finding.source))
     }
     for (const [component, html] of Object.entries({ accordion, alert, checkbox, button, breadcrumb, card, radio, 'text-input': textInput, banner, modal })) {
@@ -146,6 +159,29 @@ export async function checkValidation(t, client) {
     const broken = html.replace('href="/help"', '')
     assert.equal((await validate('button', broken)).valid, false)
     assert.equal((await validate('card', broken)).valid, true)
+  })
+
+  await t.test('separate missing context from defects and untested behavior in two reviews', async () => {
+    for (const [component, fixed, target, expected] of [
+      ['accordion', accordion, 'food-0', /Space.*aria-expanded/],
+      ['modal', modal, 'confirm', /Escape.*actual opener/],
+    ]) {
+      const broken = fixed.replace(`aria-controls="${target}"`, 'aria-controls="absent"')
+      const partial = await validate(component, broken)
+      assert.equal(partial.valid, null)
+      const full = await validate(component, broken, 'document')
+      assert.equal(full.valid, false)
+      for (const result of [partial, full]) {
+        const finding = result.findings.find(f => f.attribute === 'aria-controls')
+        assert.equal(finding.severity, result === partial ? 'unknown' : 'error')
+        assert.equal(finding.relatedGuidance, 'accessibility')
+        assert.match(result.manualChecks.join(' '), expected)
+      }
+      const corrected = await validate(component, fixed, 'document')
+      assert.equal(corrected.valid, true)
+      assert.deepEqual(corrected.manualChecks, full.manualChecks)
+      assert.deepEqual(corrected.guidance, full.guidance)
+    }
   })
 
   await t.test('resolve openers independently for each dialog', async () => {

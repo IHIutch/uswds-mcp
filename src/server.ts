@@ -69,7 +69,7 @@ const getExample = defineTool({
 
 const getComponentApi = referenceTool(
   'get_component_api',
-  'Get USWDS parts, attributes, variants and review guidance for HTML or PHP templates. Send only the component ID.',
+  'Get pinned USWDS requirements, current official guidance links and manual review steps for HTML or PHP templates. Send only the component ID.',
   ({ spec, sources, choices }) => ({ ...spec, component: spec.name, source, sources, examples: choices.map(item => item.id) }),
 )
 
@@ -89,7 +89,7 @@ const stylingGuide = referenceTool(
 
 const validate = defineTool({
   name: 'validate_component',
-  description: 'Check rendered USWDS HTML. This sends the supplied markup to the MCP server. Only send shareable HTML with user permission. For private templates use get_component_api and review locally.',
+  description: 'Check rendered USWDS HTML and return findings, official guidance links and manual checks. This sends the supplied markup to the MCP server. Only send shareable HTML with user permission. For private templates use get_component_api and review locally.',
   annotations,
   inputSchema: z.strictObject({
     component,

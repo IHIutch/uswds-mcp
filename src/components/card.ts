@@ -30,7 +30,8 @@ export const card = defineComponent({
   javascript: { required: false },
   setup: ['Use usa-card-group for a list of cards. Replace demo images, alternative text and destinations.'],
   review: [
-    'Check heading levels and reading order in context, including flag layouts.',
-    'Review image alternatives and link names. Validate nested buttons separately.',
+    'At narrow widths and 200% zoom, inspect the card. Text and actions should remain available without overlap, including in flag layouts.',
+    'Tab through the card actions. Focus should be visible in a logical order and each link should reach its intended destination.',
+    'With a screen reader, navigate by headings and links. The heading level should fit the page and link names should identify each action. Check that meaningful images have useful alternatives.',
   ],
 })

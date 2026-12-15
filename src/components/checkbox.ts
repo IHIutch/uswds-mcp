@@ -47,7 +47,7 @@ export const checkbox = defineComponent({
   javascript: { required: false },
   setup: ['When reusing these examples, update input IDs and label for values together.'],
   review: [
-    'Place the label immediately after the input. Use a distinct ID for each option across the entire page.',
-    'Check that clicking the label and pressing Space on a focused, enabled checkbox toggle only its input.',
+    'Click each label, then Tab to the enabled checkbox and press Space. Focus should be visible and only that option should toggle.',
+    'With a screen reader, move through related options. Expect the group question, individual labels and checked states to match what is displayed.',
   ],
 })

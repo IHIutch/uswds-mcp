@@ -32,7 +32,8 @@ export const textInput = defineComponent({
   javascript: { required: false },
   setup: ['Update the input ID, label for, description IDs and name when reusing this single-line example.'],
   review: [
-    'Choose a suitable input type, autocomplete value and submission name. Verify label and hint wording.',
-    'Check error announcements, aria-invalid and disabled behavior in context. aria-disabled alone does not block editing.',
+    'Activate the label and type into the field. Focus should be visible on the matching input. Confirm the intended input type, autocomplete and submitted name.',
+    'With a screen reader, focus the field and cause a validation error. Expect the label, relevant instructions and error to be available. After correction the stale error should clear.',
+    'Try editing disabled fields. Values should stay unchanged. aria-disabled alone does not block editing.',
   ],
 })

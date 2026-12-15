@@ -14,6 +14,16 @@ Your agent can use `list_examples` to find the variant, then `get_example` to re
 
 This lets your agent review the template without sending it to the USWDS server. Check your coding client's own privacy settings before sharing private files with it.
 
+### Example accordion review
+
+Suppose the first trigger has `aria-controls="food-0"` and a second accordion reuses the panel ID `food-0`.
+
+- **Observed** — Two panels share an ID. The validator reports `accordion.parts.content.attributes.id.unique` and the ambiguous trigger reference. Use the related location to find the duplicate.
+- **Correction** — Give the second panel a distinct ID such as `housing-0` and update its trigger to match. Validate both accordions together.
+- **Still to test** — With the scripts loaded, press Enter and Space. Only the intended panel should toggle, with visibility and `aria-expanded` in sync. Check the announced state with a screen reader.
+
+If you only have a trigger and its target is outside the snippet, request the rendered panels before concluding that the ID is broken. See the [official accordion tests](https://designsystem.digital.gov/components/accordion/accessibility-tests/).
+
 ## Check a shareable snippet
 
 > Call validate_component for button with document scope on this sample only. Explain the finding, make the smallest correction for a button that should never submit a form, and check the corrected HTML again.
@@ -24,8 +34,14 @@ This lets your agent review the template without sending it to the USWDS server.
 
 Expect a missing `type` finding. Adding `type="button"` should clear it. Verify separately that activating the button reveals the intended details.
 
-## Plan a browser check
+## Review a modal
 
 > Use get_component_api for modal. Give me a keyboard test for a dialog with two openers. What should happen to focus after dismissal? How does data-force-action change the Escape test?
 
-Run the test with both openers. Focus should return to the control that opened the dialog. [Validation coverage](/coverage) lists other checks that require a browser or page context.
+Suppose a `data-open-modal` button has `aria-controls="confirm"` and the dialog has `id="review"`.
+
+- **Unknown** — If the snippet omits the target, the reference is unresolved in fragment scope. Ask for the dialog and any other openers.
+- **Error** — If the complete document has no `confirm` target, `modal.parts.trigger.attributes.aria-controls.references` identifies the broken reference. If the intended dialog is `review`, change the opener to `aria-controls="review"` and check again.
+- **Still to test** — Open the dialog from each trigger. Focus should enter the dialog and stay inside as you press Tab and Shift+Tab. Escape should close a standard dialog and restore focus to the activating trigger. A forced-action dialog should stay open until you choose an action.
+
+Use the [official modal tests](https://designsystem.digital.gov/components/modal/accessibility-tests/) to plan the remaining checks. Record what you actually tested separately from expected behavior.

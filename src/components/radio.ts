@@ -45,7 +45,8 @@ export const radio = defineComponent({
   javascript: { required: false },
   setup: ['Use one fieldset and legend per question. Give each question a distinct name and each option a distinct ID and value.'],
   review: [
-    'Check that each label selects its own option and arrow keys change selection within the question.',
-    'Check submitted values and form ownership. Separate fieldsets alone do not isolate same-name radios in a form.',
+    'Tab into the group and use arrow keys. Visible focus and selection should move together among enabled choices. Selecting a label should select its option alone.',
+    'Select answers in two questions and submit the form. Both values should be preserved. Check for accidental name reuse across fieldsets in the same form.',
+    'With a screen reader, move between options. Expect the question, option name, position in the group and selection state.',
   ],
 })

@@ -44,7 +44,9 @@ export const modal = defineComponent({
   },
   setup: ['Pair each data-open-modal trigger with a unique modal ID using aria-controls. Update heading and description IDs together.'],
   review: [
-    'Check accessible names, description text, focus containment and return to the actual opener.',
-    'Verify Escape for standard dialogs and a usable explicit exit for forced actions. Test real action handlers separately.',
+    'Open the dialog from each trigger using Enter. Expect focus inside the visible dialog. Tab and Shift+Tab should cycle within it, with a visible focus indicator.',
+    'Press Escape in a standard dialog. It should close and focus should return to the actual opener. Repeat from a second trigger when available.',
+    'For data-force-action, press Escape. The dialog should remain open. Choose an explicit action and confirm the intended outcome and focus destination.',
+    'With a screen reader, open the dialog. Expect its name and description, followed by content in logical order. Background controls should be unavailable until dismissal.',
   ],
 })

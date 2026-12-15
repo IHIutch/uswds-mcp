@@ -35,7 +35,8 @@ export const alert = defineComponent({
   javascript: { required: false },
   setup: ['Replace placeholder text and links. Match any heading to the page outline.'],
   review: [
-    'Convey the message in text even when color and icons are unavailable.',
-    'For dynamically inserted alerts, test announcements with assistive technology.',
+    'Hide icons and inspect the message without relying on color. The text should identify the status and any action needed.',
+    'At 200% zoom, check that the message and links remain readable without clipping.',
+    'With a screen reader, trigger a dynamic status update. Expect the new message to be announced with appropriate urgency without moving focus.',
   ],
 })
