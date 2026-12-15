@@ -36,6 +36,12 @@ export default defineConfig({
   },
   transformHead({ pageData }) {
     if (pageData.isNotFound) return [['meta', { name: 'robots', content: 'noindex' }]]
+    return [['script', {
+      src: 'https://cdn.usefathom.com/script.js',
+      'data-site': 'YSJHQDJK',
+      'data-spa': 'auto',
+      defer: '',
+    }]]
   },
   themeConfig: {
     logo: '/mark.svg',
