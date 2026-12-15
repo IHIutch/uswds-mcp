@@ -1,9 +1,13 @@
 ---
 title: Privacy, data handling and validation limits
-description: Learn what the USWDS MCP server receives, how analytics and feedback work, and what a passing HTML validation result means for accessibility.
+description: Learn how the docs and USWDS MCP server use analytics, what the server receives, and what a passing HTML validation result means for accessibility.
 ---
 
 # Privacy and limitations
+
+## Documentation analytics
+
+The documentation uses [Fathom Analytics](https://usefathom.com/) to measure page views without cookies.
 
 ## What the server receives
 

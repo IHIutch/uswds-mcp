@@ -36,6 +36,14 @@ export default defineConfig({
   },
   transformHead({ pageData }) {
     if (pageData.isNotFound) return [['meta', { name: 'robots', content: 'noindex' }]]
+    return [['script', {
+      src: 'https://cdn.usefathom.com/script.js',
+      'data-site': 'YSJHQDJK',
+      'data-spa': 'auto',
+      // VitePress updates the canonical after changing the browser URL.
+      'data-canonical': 'false',
+      defer: '',
+    }]]
   },
   themeConfig: {
     logo: '/mark.svg',
