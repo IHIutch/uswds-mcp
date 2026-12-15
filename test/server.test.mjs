@@ -116,6 +116,12 @@ async function checkTools(client) {
   const { tools } = await client.listTools()
   assert.deepEqual(tools.map(tool => tool.name).sort(), ['get_component_api', 'get_example', 'list_components', 'list_examples', 'send_feedback', 'styling_guide', 'validate_component'])
   assert.match(client.getInstructions(), /send_feedback/)
+  for (const tool of tools) {
+    assert.ok(tool.title)
+    assert.equal(tool.annotations.title, tool.title)
+    assert.equal(tool.annotations.destructiveHint, false)
+    assert.equal(tool.annotations.openWorldHint, tool.name === 'send_feedback')
+  }
   if (!process.env.MCP_URL) {
     for (const tool of tools) {
       assert.equal(tool.inputSchema.properties.llm_model.type, 'string')
@@ -135,7 +141,6 @@ async function checkTools(client) {
   assert.equal('approved' in feedback.inputSchema.properties, false)
   assert.equal(feedback.annotations.readOnlyHint, false)
   assert.equal(feedback.annotations.idempotentHint, false)
-  assert.equal(feedback.annotations.openWorldHint, true)
   assert.ok(tools.filter(tool => tool !== feedback).every(tool => tool.annotations.readOnlyHint))
   assert.deepEqual(feedback.inputSchema.properties.toolName.enum.sort(), tools.map(t => t.name).filter(n => n !== feedback.name).sort())
   const list = await call('list_components', {})

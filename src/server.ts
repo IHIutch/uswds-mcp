@@ -7,7 +7,13 @@ import { feedbackHint, feedbackRecorder, feedbackSchema } from './feedback.js'
 import { validateComponent } from './validate.js'
 import { components, lookup, source, version } from './components/index.js'
 
-const annotations = { readOnlyHint: true, openWorldHint: false }
+function readOnlyTool(title: string) {
+  return {
+    title,
+    annotations: { title, readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  }
+}
+
 const analyticsFields = {
   context: z.string().optional().describe('Short task summary for analytics. Omit prompts, markup, personal data and secrets.'),
   llm_model: z.string().optional().describe('Optional model ID for analytics. Omit if unknown.'),
@@ -25,7 +31,7 @@ function reply(data: Record<string, unknown>, isError = false) {
 
 const listComponents = defineTool({
   name: 'list_components',
-  annotations,
+  ...readOnlyTool('List supported USWDS components'),
   description: 'List all components this server can validate. A component absent from this list is unsupported, even if send_feedback accepts its ID.',
   inputSchema: z.strictObject(analyticsFields),
   handler: trackTool('list_components', () => reply({
@@ -36,12 +42,13 @@ const listComponents = defineTool({
 
 function referenceTool(
   name: string,
+  title: string,
   description: string,
   select: (record: NonNullable<ReturnType<typeof lookup>>) => Record<string, unknown>,
 ) {
   return defineTool({
     name,
-    annotations,
+    ...readOnlyTool(title),
     description,
     inputSchema: z.strictObject({ ...analyticsFields, component }),
     handler: trackTool(name, ({ component }) => {
@@ -53,13 +60,14 @@ function referenceTool(
 
 const listExamples = referenceTool(
   'list_examples',
+  'List USWDS component examples',
   'List available USWDS example IDs and how their behavior differs.',
   ({ choices }) => ({ examples: choices }),
 )
 
 const getExample = defineTool({
   name: 'get_example',
-  annotations,
+  ...readOnlyTool('Get USWDS example HTML'),
   description: 'Return rendered USWDS HTML, source paths and setup for an ID from list_examples.',
   inputSchema: z.strictObject({ ...analyticsFields, component, exampleId: z.string() }),
   handler: trackTool('get_example', ({ component, exampleId }) => {
@@ -80,12 +88,14 @@ const getExample = defineTool({
 
 const getComponentApi = referenceTool(
   'get_component_api',
+  'Get USWDS component requirements',
   'Get pinned USWDS requirements, current official guidance links and manual review steps for HTML or PHP templates. Send only the component ID.',
   ({ spec, sources, choices }) => ({ ...spec, component: spec.name, source, sources, examples: choices.map(item => item.id) }),
 )
 
 const stylingGuide = referenceTool(
   'styling_guide',
+  'Look up USWDS Sass settings',
   'Look up USWDS Sass settings by component, including defaults, affected parts and token families.',
   ({ spec, sources, settings, unsupported }) => ({
     component: spec.name,
@@ -100,8 +110,8 @@ const stylingGuide = referenceTool(
 
 const validate = defineTool({
   name: 'validate_component',
+  ...readOnlyTool('Validate USWDS component HTML'),
   description: 'Check rendered USWDS HTML and return findings, official guidance links and manual checks. This sends the supplied markup to the MCP server. Only send shareable HTML with user permission. For private templates use get_component_api and review locally.',
-  annotations,
   inputSchema: z.strictObject({
     ...analyticsFields,
     component: component.describe(`Only these component IDs can be validated: ${components.map(c => c.id).join(', ')}. All other IDs are unsupported.`),
@@ -145,10 +155,12 @@ function trackTool<Input extends AnalyticsInput & { component?: string }, Result
 }
 
 const recordFeedback = feedbackRecorder(track)
+const feedbackTitle = 'Send feedback to USWDS MCP maintainers'
 const sendFeedback = defineTool({
   name: 'send_feedback',
+  title: feedbackTitle,
   description: 'Report a missing capability, broken or confusing result, idea or praise to maintainers. This immediately records feedback. Call at most once per task. Never call for tests, previews or when asked to wait. Omit private information.',
-  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+  annotations: { title: feedbackTitle, readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   inputSchema: feedbackSchema(reviewTools.map(tool => tool.name)),
   handler: ({ llm_model, ...report }, event) => recordFeedback(report, Date.now(), { llm_model, clientModel: clientModel(event.context.mcp) })
     ? reply({ accepted: true, message: 'Feedback recorded. Continue the task with the available tools.' })

@@ -3,11 +3,13 @@ title: Privacy, data handling and validation limits
 description: Learn how the docs and USWDS MCP server use analytics, what the server receives, and what a passing HTML validation result means for accessibility.
 ---
 
-# Privacy and limitations
+# Privacy policy and validation limits
+
+Jonathan Hutchison maintains USWDS MCP independently. This policy covers the documentation and the hosted server at `uswds-mcp.com`. See the [terms of service](/terms) for how to use the server.
 
 ## Documentation analytics
 
-The documentation uses [Fathom Analytics](https://usefathom.com/) to measure page views without cookies.
+The documentation uses [Fathom Analytics](https://usefathom.com/) to measure page views without cookies. Aggregate traffic statistics remain available for the life of the analytics account.
 
 ## What the server receives
 
@@ -23,7 +25,15 @@ The server can send the short `context` summary from a read-only call to PostHog
 
 Cloudflare provides Worker performance metrics. The SDK generates a fresh identifier per event. We exclude client identifiers, submitted HTML, raw tool payloads, results and exception text from analytics. Without a PostHog token, submitted feedback goes to Worker logs and tool usage events are disabled.
 
-The Worker has [invocation logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/) and [traces](https://developers.cloudflare.com/workers/observability/traces/) enabled. Cloudflare can retain request metadata, including URLs and query strings. Keep markup and private data out of URLs. The validator does not intentionally log submitted HTML or copy it into findings. This is not a zero-retention service.
+## Retention and choices
+
+The validator processes HTML in memory for the request. It does not intentionally log submitted HTML or copy it into findings. Cloudflare hosts the server and retains [Worker logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/) and [traces](https://developers.cloudflare.com/workers/observability/traces/) for up to seven days to help diagnose errors. Request metadata can include URLs and query strings. Keep markup and private data out of URLs.
+
+PostHog retains usage and feedback events for one year. I use those events to identify missing features, prioritize fixes and understand which tools people use. You can omit the optional analytics fields, decline feedback submissions or [run the server locally](/guide#run-locally) to keep requests off the hosted service.
+
+## Support
+
+If a tool is missing, [verify your connection](/guide#verify-the-connection) and check [component coverage](/coverage). For help, [open a GitHub issue](https://github.com/IHIutch/uswds-mcp/issues) with a sanitized example. For privacy or security concerns, use the contact email on [the maintainer's profile](https://github.com/IHIutch) instead of posting publicly.
 
 ## Validation
 

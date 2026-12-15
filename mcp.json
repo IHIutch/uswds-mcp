@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "uswds": {
+      "type": "http",
+      "url": "https://uswds-mcp.com/mcp"
+    }
+  }
+}
