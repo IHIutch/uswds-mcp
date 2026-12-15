@@ -28,6 +28,24 @@ claude mcp add --transport http uswds https://uswds-mcp.com/mcp
 claude mcp list
 ```
 
+### VS Code
+
+With Copilot selected in VS Code Chat, run **MCP: Add Server** from the Command Palette. Choose **HTTP**, enter `https://uswds-mcp.com/mcp` as the URL and `uswds` as the server ID, then select **Global** followed by **Copilot Global**. See the [VS Code MCP setup docs](https://code.visualstudio.com/docs/agent-customization/mcp-servers#_add-a-server-by-url-or-command).
+
+To configure it by hand, add this entry under `mcpServers` in `~/.copilot/mcp-config.json`. If you set `COPILOT_HOME`, use `mcp-config.json` in that directory. See the [Copilot MCP configuration reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration#_portable-configuration).
+
+```json
+{
+  "mcpServers": {
+    "uswds": {
+      "type": "http",
+      "url": "https://uswds-mcp.com/mcp",
+      "tools": ["*"]
+    }
+  }
+}
+```
+
 ### Other MCP clients
 
 Add a remote server named `uswds`. Select Streamable HTTP and enter the following URL in the client's MCP settings.
