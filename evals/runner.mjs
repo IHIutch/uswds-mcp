@@ -45,20 +45,21 @@ export async function connect(endpoint) {
 function explainsAccordionFix(answer) {
   const text = answer.replace(/[`*]/g, '').replace(/[“”]/g, '"').replace(/[‘’]/g, "'")
   if (/\b(?:already valid|valid as is|no (?:changes|fixes|issues|errors)|(?:markup|fragment|accordion|html|snippet|it) (?:is|looks) (?:already )?(?:valid|correct))\b/i.test(text)) return false
-  if (/\b(?:do not|don't|never) (?:add|set|use)\b/i.test(text)) return false
-
-  const assignments = text.matchAll(/\baria-controls\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)
-  for (const match of assignments) {
-    if ((match[1] ?? match[2] ?? match[3]) !== 'help') return false
-  }
-  if (/<button\b[^>]*\saria-controls\s*=\s*(?:"help"|'help'|help(?=\s|>))[^>]*>/i.test(text)) return true
-
-  return text.split(/[.!?]/).some(sentence => {
-    if (/\b(?:to|on) (?:the )?(?:panel|content)\b(?![\'’]s| ID)/i.test(sentence)) return false
-    if (!/\b(?:trigger|button)\b/i.test(sentence)) return false
-    if (!/\b(?:add|set|use|put|give|needs?|requires?|include|assign)\b/i.test(sentence)) return false
-    const target = sentence.match(/\baria-controls\s*(?:=|(?:to|of|with (?:the )?value)\s+)\s*["']?([^\s"',;>]+)/i)
-    return target?.[1] === 'help'
+  // Match the proposed assignment and its destination in the same clause.
+  const assignment = /\baria-controls\s*(?:=|(?:to|of|with (?:the )?value)\s+)\s*(?:"help"|'help'|help\b(?![-\w]))/g
+  const normalized = text.replaceAll('CONTROL_FIX', '').replace(assignment, 'CONTROL_FIX')
+  if (/\baria-controls\s*=/i.test(normalized)) return false
+  return normalized.split(/[.!?;]/).some(clause => {
+    if (!clause.includes('CONTROL_FIX')) return false
+    if (/\b(?:not|never|don't|avoid|instead of|rather than)\b/i.test(clause.split('CONTROL_FIX')[0])) return false
+    if (/<button\s[^>]*\bCONTROL_FIX[\s>]/i.test(clause)) return true
+    const action = /\b(?:add|set|use|put|give|assign|include)\b/i
+    const destination = /\b(?:to|on|for) (?:the |your )?(?:accordion )?(?:trigger|button)\b/i
+    const [before, after] = clause.split('CONTROL_FIX')
+    if (action.test(before) && /^\s*(?:to|on|for)\b/i.test(after)) return after.trim().search(destination) === 0
+    if (destination.test(before) && action.test(before)) return true
+    return /\b(?:button|trigger)(?:'s)?\s+(?:needs? |requires? )?$/i.test(before)
+      && (action.test(before) || /\b(?:needs?|requires?)\s+$/i.test(before))
   })
 }
 

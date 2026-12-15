@@ -105,7 +105,9 @@ test('accordion review checks tool input, validator evidence and final correctio
     ['Wrong validate_component.html'])
   assert.deepEqual(score(item, calls, fix, ['accordion.parts.trigger.attributes.aria-controls.references']),
     [`Validator missing finding: ${item.correction.rule}`])
-  for (const answer of [fix, '<button type="button" aria-controls="help">Help</button>',
+  for (const answer of [fix,
+    'Set aria-controls="help" on the button so it points to the panel.',
+    'Add aria-controls="help" to the button. Do not use a leading #.', '<button type="button" aria-controls="help">Help</button>',
     "Add `aria-controls='help'` to the trigger.", 'On the button, set aria-controls to help.']) {
     assert.deepEqual(score(item, calls, answer, rules), [], answer)
   }
@@ -113,6 +115,8 @@ test('accordion review checks tool input, validator evidence and final correctio
     'Add aria-controls="other" to the button.', 'Add aria-controls="#help" to the button.',
     'Add aria-controls="help" to the panel.', '<button aria-controls="Help">Help</button>',
     'The fragment is valid. Add aria-controls="help" to the trigger.',
+    'Do not put aria-controls="help" on the button.',
+    'Add aria-controls="help" to the heading instead of the button.',
     'Do not add aria-controls="help" to the button.']) {
     assert.deepEqual(score(item, calls, answer, rules), [`Final answer missing correction: ${item.correction.fix}`], answer)
   }
