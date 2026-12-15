@@ -16,15 +16,21 @@ The MVP should answer that question across ten components. A developer should al
 
 ## What counts as coverage
 
-The [coverage matrix](README.md#component-coverage) tracks 45 pinned examples across all ten components. Track each in [#10](https://github.com/IHIutch/uswds-mcp/issues/10). Count a component when a developer can discover it, retrieve an upstream example, inspect its requirements, check rendered markup and verify a correction. Record unsupported variants and checks.
+The [coverage matrix](docs/coverage.md) tracks 45 pinned examples across all ten components. Track each in [#10](https://github.com/IHIutch/uswds-mcp/issues/10). Count a component when a developer can discover it, retrieve an upstream example, inspect its requirements, check rendered markup and verify a correction. Record unsupported variants and checks.
 
 ## MVP release checks
 
 - [x] Each component has a pinned example, a valid variation, an intentionally broken fixture and a corrected fixture.
-- [ ] The reference and validator use the same source-backed requirements. Findings identify the rule, location, impact and smallest correction.
-- [ ] Repeated and nested instances resolve references in the right scope. Missing context stays explicit. A clean static result leaves keyboard, focus and assistive technology checks visible.
-- [ ] Template review remains available by ID alone. The validator accepts rendered HTML with explicit disclosure of what leaves the client. Never execute template code or fetch referenced assets.
+- [x] The reference and validator use the same source-backed requirements. Findings identify the rule, location, impact and smallest correction.
+- [x] Repeated and nested instances resolve references in the right scope. Missing context stays explicit. A clean static result leaves keyboard, focus and assistive technology checks visible.
+- [x] Template review remains available by ID alone. The validator accepts rendered HTML with explicit disclosure of what leaves the client. Never execute template code or fetch referenced assets.
 - [x] Exercise the tools over Streamable HTTP and record [browser evidence for interactive behavior](README.md#develop-and-verify).
+
+## Candidate verification
+
+[Candidate 255d5e5](https://github.com/IHIutch/uswds-mcp/commit/255d5e5) passed the Worker build, documentation checks and 23 tests locally and against the hosted MCP. [Validation fixtures](scripts/check-validation.mjs) cover reused and swapped targets, incomplete fragments, multiple openers and template attribution. [Chrome checks](test/server.test.mjs) reproduce the broken accordion and modal behavior and verify the corrections. Assistive technology checks remain manual.
+
+The deployed Worker version `01c470f9-cbff-4407-bd72-91dbe7834413` produced a matching invocation log and trace for a synthetic validation request. The HTML marker was absent from both sampled records. The request URL was recorded. See [privacy boundaries](docs/about.md) before sending markup.
 
 ## Later
 
