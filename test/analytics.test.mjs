@@ -30,20 +30,31 @@ test('PostHog receives native MCP events without private inputs or persistent id
     html: 'PRIVATE', response: 'PRIVATE', sessionId: 'PRIVATE', error: 'PRIVATE' }
   await capture({}, call)
   assert.equal(hosts.length, 0)
-  await capture(config, call)
-  await capture(config, { ...call, component: 'PRIVATE', isError: true })
+  await capture(config, { ...call, scope: 'fragment', markupCharacters: 42,
+    outcome: { valid: null, instances: 1, findingRules: ['parts.trigger.required'], findingsTruncated: false } })
+  await capture(config, { ...call, toolName: 'get_example', exampleId: 'invoice-accordion', isError: true,
+    outcome: { failureReason: 'unknown_example' } })
+  await capture(config, { ...call, component: 'PRIVATE@example.com', isError: true,
+    outcome: { failureReason: 'unknown_component' } })
   await capture(config, { kind: 'missing', topic: 'component', impact: 'blocked',
     component: 'date-picker', toolName: 'unspecified', summary: 'PRIVATE' })
-  assert.deepEqual(hosts, Array(3).fill('eu.i.posthog.com'))
-  assert.deepEqual(events.map(e => e.event), ['$mcp_tool_call', '$mcp_tool_call', '$mcp_feedback'])
+  assert.deepEqual(hosts, Array(4).fill('eu.i.posthog.com'))
+  assert.deepEqual(events.map(e => e.event), ['$mcp_tool_call', '$mcp_tool_call', '$mcp_tool_call', '$mcp_feedback'])
   assert.ok(events.every(e => !('$mcp_duration_ms' in e.properties)))
   assert.equal(events[0].properties.component, 'accordion')
+  assert.deepEqual(events[0].properties.$mcp_parameters, { component: 'accordion', scope: 'fragment', markupCharacters: 42 })
+  assert.deepEqual(events[0].properties.$mcp_response,
+    { valid: null, instances: 1, findingRules: ['parts.trigger.required'], findingsTruncated: false })
   assert.equal(events[1].properties.$mcp_is_error, true)
-  assert.equal(events[2].properties.$mcp_feedback_type, 'missing_capability')
-  assert.equal(events[2].properties.$mcp_feedback_component, 'date-picker')
-  assert.equal(new Set(events.map(e => e.distinct_id)).size, 3)
+  assert.equal(events[1].properties.$mcp_error_type, 'unknown_example')
+  assert.deepEqual(events[1].properties.$mcp_parameters, { component: 'accordion', exampleId: 'invoice-accordion' })
+  assert.deepEqual(events[1].properties.$mcp_response, { failureReason: 'unknown_example' })
+  assert.deepEqual(events[2].properties.$mcp_parameters, { component: '[redacted]' })
+  assert.equal(events[3].properties.$mcp_feedback_type, 'missing_capability')
+  assert.equal(events[3].properties.$mcp_feedback_component, 'date-picker')
+  assert.equal(new Set(events.map(e => e.distinct_id)).size, 4)
   assert.ok(events.every(e => e.options.process_person_profile === false && e.properties.$geoip_disable))
-  assert.doesNotMatch(JSON.stringify(events), /PRIVATE|\$mcp_parameters|\$mcp_response/)
+  assert.doesNotMatch(JSON.stringify(events), /PRIVATE/)
 })
 
 test('analytics labels builds and prefers client model without sending raw context or requests', async t => {
@@ -79,7 +90,8 @@ test('analytics labels builds and prefers client model without sending raw conte
   assert.equal(events[1].$mcp_llm_model_source, 'self_reported')
   assert.equal(events[2].$mcp_llm_model, 'gpt-5.4-mini')
   assert.ok(events.slice(3).every(e => !e.$mcp_intent && !e.$mcp_llm_model))
-  assert.doesNotMatch(JSON.stringify(events), /PRIVATE|ignored|\$mcp_parameters|\$mcp_response/)
+  assert.ok(events.filter(e => e.$mcp_parameters).every(e => Object.keys(e.$mcp_parameters).join() === 'component'))
+  assert.doesNotMatch(JSON.stringify(events), /PRIVATE|ignored|\$mcp_response/)
 })
 
 test('legacy tool calls recover handshake identity and batch entries use their own model argument', async t => {

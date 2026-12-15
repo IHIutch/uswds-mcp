@@ -92,10 +92,33 @@ function modelId(value: unknown) {
   return model
 }
 
+export type ToolOutcome =
+  | { failureReason: 'unknown_component' | 'unknown_example' | 'invalid_markup_length' | 'internal_error' }
+  | { valid: boolean | null, instances: number, findingRules: string[], findingsTruncated: boolean }
+
+type ToolUsage = {
+  toolName: string
+  component?: string
+  exampleId?: string
+  scope?: 'fragment' | 'document'
+  markupCharacters?: number
+  isError: boolean
+  outcome?: ToolOutcome
+}
+
+function lookupId(value?: string) {
+  if (value === undefined) return
+  // Catalog IDs are short lowercase slugs. Exclude free text, long numeric
+  // runs, and common credential labels even when they resemble a slug.
+  if (value.length > 64 || !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(value) ||
+      /\d{4}|(?:^|-)(?:secret|token|password|credential|bearer|api-key)(?:-|$)|^(?:sk-|ghp-|phc-)/.test(value)) {
+    return '[redacted]'
+  }
+  return value
+}
+
 // Each Worker call owns its queue. Never share request state or client identity.
-export async function capture(config: AnalyticsEnv, event: FeedbackEvent | {
-  toolName: string, component?: string, isError: boolean
-}, metadata: CallMetadata = {}) {
+export async function capture(config: AnalyticsEnv, event: FeedbackEvent | ToolUsage, metadata: CallMetadata = {}) {
   const token = config.POSTHOG_PROJECT_TOKEN
   if (!token) {
     if ('kind' in event) console.info(event)
@@ -130,10 +153,22 @@ export async function capture(config: AnalyticsEnv, event: FeedbackEvent | {
       extras: { kind, topic, component, impact }, raw: {},
     } })
   } else {
-    const { toolName, isError, component } = event
-    client.captureToolCall({ ...transport, ...model, intent: safeIntent(metadata.context), toolName, isError, properties: {
-      ...properties, component: component && catalog.feedbackComponents.includes(component) ? component : undefined,
-    } })
+    const { toolName, isError, component, exampleId, scope, markupCharacters, outcome } = event
+    const knownComponent = component && catalog.feedbackComponents.includes(component) ? component : undefined
+    const parameters = {
+      component: knownComponent ?? lookupId(component),
+      exampleId: lookupId(exampleId),
+      scope,
+      markupCharacters,
+    }
+    const failureReason = outcome && 'failureReason' in outcome ? outcome.failureReason : undefined
+    client.captureToolCall({
+      ...transport, ...model, intent: safeIntent(metadata.context), toolName, isError,
+      errorType: failureReason,
+      parameters: Object.values(parameters).some(value => value !== undefined) ? parameters : undefined,
+      response: outcome,
+      properties: { ...properties, component: knownComponent },
+    })
   }
   await client.shutdown(2500)
 }
