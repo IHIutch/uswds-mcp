@@ -32,6 +32,10 @@ The [coverage matrix](docs/coverage.md) tracks 45 pinned examples across all ten
 
 The deployed Worker version `01c470f9-cbff-4407-bd72-91dbe7834413` produced a matching invocation log and trace for a synthetic validation request. The HTML marker was absent from both sampled records. The request URL was recorded. See [privacy boundaries](docs/about.md) before sending markup.
 
+## Evaluating agent behavior
+
+Run the [tool selection suite](README.md#agent-evaluations) when changing the MCP catalog or instructions. Turn common agent mistakes into synthetic regression cases.
+
 ## Later
 
-Keep `styling_guide` as a reference. Defer [theme validation and generation](https://github.com/IHIutch/uswds-mcp/issues/3), [Sass compilation](https://github.com/IHIutch/uswds-mcp/issues/4), [consumer utility inspection](https://github.com/IHIutch/uswds-mcp/issues/6) and [agent evaluations](https://github.com/IHIutch/uswds-mcp/issues/7). Framework adapters, page generation and project scaffolding remain outside the MVP.
+Keep `styling_guide` as a reference. Defer [theme validation and generation](https://github.com/IHIutch/uswds-mcp/issues/3), [Sass compilation](https://github.com/IHIutch/uswds-mcp/issues/4), [consumer utility inspection](https://github.com/IHIutch/uswds-mcp/issues/6) and [the controlled comparison of accordion review quality with and without MCP](https://github.com/IHIutch/uswds-mcp/issues/7). Framework adapters, page generation and project scaffolding remain outside the MVP.

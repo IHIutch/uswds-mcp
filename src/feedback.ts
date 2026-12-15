@@ -1,18 +1,19 @@
 import { z } from 'zod'
 import catalog from './catalog.json' with { type: 'json' }
 
-export const feedbackHint = 'If a capability is missing, offer to report it once with send_feedback. Show the fields and obtain user approval first.'
+export const feedbackHint = 'If a capability is still missing after checking the available options, report it once with send_feedback unless the user asks you to wait or skip reporting.'
 
 export function feedbackSchema(toolNames: string[]) {
   return z.strictObject({
-    kind: z.enum(['missing', 'broken', 'confusing', 'idea', 'praise']),
+    kind: z.enum(['missing', 'broken', 'confusing', 'idea', 'praise'])
+      .describe('Use broken for incorrect results, including false positives and false negatives.'),
     topic: z.enum(['component', 'example', 'setup', 'guidance', 'styling', 'validation',
-      'false_positive', 'false_negative', 'tool_input', 'tool_output', 'other']),
+      'false_positive', 'false_negative', 'tool_input', 'tool_output', 'other'])
+      .describe('Use false_positive for valid markup incorrectly flagged, false_negative for missed errors.'),
     component: z.enum(catalog.feedbackComponents).optional()
       .describe('USWDS component or package ID, including packages outside current coverage. Omit if unlisted.'),
     toolName: z.enum(toolNames).optional().describe('Omit when no existing tool applies.'),
     impact: z.enum(['blocked', 'worked_around', 'friction']).optional().describe('Omit for praise.'),
-    approved: z.literal(true).describe('Set only after the user approves sharing this exact report.'),
   })
 }
 

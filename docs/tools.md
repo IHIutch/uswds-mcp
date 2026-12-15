@@ -1,6 +1,6 @@
 # MCP tools
 
-The first five tools retrieve reference material. Only `validate_component` accepts HTML. The optional `send_feedback` tool writes a report after user approval.
+The first five tools retrieve reference material. Only `validate_component` accepts HTML. The optional `send_feedback` tool records a structured report in one call.
 
 ## list_components
 
@@ -65,25 +65,25 @@ The result includes the instance count, findings with locations, potential impac
   "kind": "missing",
   "topic": "component",
   "component": "date-picker",
-  "impact": "blocked",
-  "approved": true
+  "impact": "blocked"
 }
 ```
 
 Use this tool when a capability is missing, a result is wrong or instructions are unclear. A report can describe a gap even when there was no tool to call. Ordinary validation findings are expected behavior.
 
-Show the proposed fields to the user and obtain approval before setting `approved` to `true`. Submit at most once per task. Never add a prompt, source, URL, error text or identifying details.
+A valid call records one report immediately. Your client may ask for confirmation. Skip this tool when the user asks to wait or decline reporting. Continue any requested read-only checks.
+
+For a false positive, use `kind: "broken"` and `topic: "false_positive"`. Submit at most once per task. Never add a prompt, source, URL, error text or identifying details.
 
 | Field | Accepted values |
 | --- | --- |
 | `kind` | `missing`, `broken`, `confusing`, `idea`, `praise` |
 | `topic` | `component`, `example`, `setup`, `guidance`, `styling`, `validation`, `false_positive`, `false_negative`, `tool_input`, `tool_output`, `other` |
-| `approved` | Required. The caller confirms that the user approved this report. |
 | `component` | Optional. Use an ID in the tool schema, including USWDS packages outside current coverage. |
 | `toolName` | Optional. One of the six other tools. Omit if no tool applies. |
 | `impact` | Optional. `blocked`, `worked_around` or `friction`. |
 
-`accepted: true` means the server accepted the report for background delivery or local logging. It does not guarantee retention or create an issue. If the report is declined, do not retry automatically. See [data handling](/about).
+`accepted: true` means the server accepted the report for background delivery or local logging. It does not guarantee retention or create an issue. Do not retry automatically. See [data handling](/about).
 
 ## Reading the evidence
 

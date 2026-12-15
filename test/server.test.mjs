@@ -22,14 +22,14 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
   const choices = await checkTools(client)
   // A hosted smoke run must never put a test report into production analytics.
   if (!process.env.MCP_URL) {
-    await t.test('send only approved, structured feedback locally', async () => {
+    const report = { kind: 'missing', topic: 'component', component: 'date-picker', impact: 'blocked' }
+    await t.test('one structured call records feedback without extra client capabilities', async () => {
       const send = args => client.callTool({ name: 'send_feedback', arguments: args })
-      const report = { kind: 'missing', topic: 'component', component: 'date-picker', impact: 'blocked', approved: true }
-      const ok = await send(report)
-      assert.equal(ok.isError, false)
-      assert.equal(ok.structuredContent.accepted, true)
-      assert.equal(ok.structuredContent.component, undefined)
-      for (const change of [{ approved: false }, { approved: undefined }, { html: '<private>' },
+      const response = await send(report)
+      assert.equal(response.isError, false)
+      assert.equal(response.structuredContent.accepted, true)
+      assert.equal(response.structuredContent.component, undefined)
+      for (const change of [{ approved: true }, { approved: false }, { share: true }, { html: '<private>' },
         { component: 'private-project' }, { toolName: 'send_feedback' }, { kind: 'free text' }]) {
         const response = await send({ ...report, ...change })
         assert.equal(response.isError, true)
@@ -116,12 +116,15 @@ async function checkTools(client) {
   assert.deepEqual(tools.map(tool => tool.name).sort(), ['get_component_api', 'get_example', 'list_components', 'list_examples', 'send_feedback', 'styling_guide', 'validate_component'])
   assert.match(client.getInstructions(), /send_feedback/)
   const feedback = tools.find(tool => tool.name === 'send_feedback')
+  assert.deepEqual(feedback.inputSchema.required.sort(), ['kind', 'topic'])
+  assert.equal('approved' in feedback.inputSchema.properties, false)
   assert.equal(feedback.annotations.readOnlyHint, false)
   assert.equal(feedback.annotations.idempotentHint, false)
   assert.equal(feedback.annotations.openWorldHint, true)
   assert.ok(tools.filter(tool => tool !== feedback).every(tool => tool.annotations.readOnlyHint))
   assert.deepEqual(feedback.inputSchema.properties.toolName.enum.sort(), tools.map(t => t.name).filter(n => n !== feedback.name).sort())
   const list = await call('list_components', {})
+  assert.match(list.structuredContent.coverage, /Only the components listed/)
   assert.deepEqual(list.structuredContent.components.map(c => c.id), ['accordion', 'alert', 'checkbox', 'button', 'breadcrumb', 'card', 'text-input', 'radio', 'banner', 'modal'])
   const variants = await call('list_examples', { component })
   const choices = variants.structuredContent.examples
@@ -135,7 +138,7 @@ async function checkTools(client) {
   const unsupported = await call('list_examples', { component: 'invented' })
   assert.equal(unsupported.isError, true)
   assert.match(unsupported.content[0].text, /accordion/)
-  assert.match(unsupported.structuredContent.feedbackHint, /approval/)
+  assert.match(unsupported.structuredContent.feedbackHint, /send_feedback/)
   const example = await call('get_example', { component, exampleId: 'bordered' })
   assert.match(example.structuredContent.html, /usa-accordion--bordered/)
   return choices
