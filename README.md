@@ -28,11 +28,11 @@ Try asking “Give me a bordered USWDS accordion I can paste into a page.”
 | `get_component_api` | `{"component":"accordion"}` |
 | `styling_guide` | `{"component":"accordion"}` |
 | `validate_component` | `{"component":"alert","html":"<div class='usa-alert'></div>"}` |
-| `send_feedback` | `{"kind":"missing","topic":"component","component":"date-picker","impact":"blocked","approved":true}` |
+| `send_feedback` | `{"kind":"missing","topic":"component","component":"date-picker","impact":"blocked"}` |
 
 ## Agent feedback
 
-The [feedback tool](docs/tools.md#send_feedback) lets an agent flag gaps even when no tool fits. Show the user the exact proposed report before sending it. The approval field is a caller assertion. It cannot authenticate a report. Unknown components and example IDs return a hint. A validation error in submitted HTML never submits a report.
+The [feedback tool](docs/tools.md#send_feedback) lets an agent flag gaps even when no tool fits. Draft the report in chat and wait for approval before calling the tool. The client must then display a [confirmation form](https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation) with the exact fields. Clients without MCP 2026-07-28 form support can use the six read-only tools but cannot send feedback. The server rejects an `approved` tool argument. Unknown components and example IDs return a hint. A validation error in submitted HTML never submits a report.
 
 The [Nuxt MCP Toolkit feedback flow](https://github.com/nuxt-modules/mcp-toolkit/blob/main/apps/docs/content/5.observability/9.feedback.md) inspired the categories, impact, once-per-task guidance and hints. We keep an allowlist of fields so agents cannot send arbitrary text. A best-effort guard accepts 60 reports per minute per Worker isolate.
 

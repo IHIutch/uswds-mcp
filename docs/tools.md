@@ -65,20 +65,22 @@ The result includes the instance count, findings with locations, potential impac
   "kind": "missing",
   "topic": "component",
   "component": "date-picker",
-  "impact": "blocked",
-  "approved": true
+  "impact": "blocked"
 }
 ```
 
 Use this tool when a capability is missing, a result is wrong or instructions are unclear. A report can describe a gap even when there was no tool to call. Ordinary validation findings are expected behavior.
 
-Show a JSON draft without `approved`. Add `approved: true` only after the user approves those fields. For a false positive, use `kind: "broken"` and `topic: "false_positive"`. Submit at most once per task. Never add a prompt, source, URL, error text or identifying details.
+Draft the JSON in chat without calling a tool. Ask for approval and wait for the next user message. Once the user approves that exact draft, call `send_feedback`. Never include `approved` in the arguments.
+
+The client displays the fields in a [confirmation form](https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation). Check **Send this exact report** and accept to share it. Cancelling, declining, leaving the box unchecked or changing the report during confirmation sends nothing. Clients without MCP 2026-07-28 form support cannot submit feedback.
+
+For a false positive, use `kind: "broken"` and `topic: "false_positive"`. Submit at most once per task. Never add a prompt, source, URL, error text or identifying details.
 
 | Field | Accepted values |
 | --- | --- |
 | `kind` | `missing`, `broken`, `confusing`, `idea`, `praise` |
 | `topic` | `component`, `example`, `setup`, `guidance`, `styling`, `validation`, `false_positive`, `false_negative`, `tool_input`, `tool_output`, `other` |
-| `approved` | Required. The caller confirms that the user approved this report. |
 | `component` | Optional. Use an ID in the tool schema, including USWDS packages outside current coverage. |
 | `toolName` | Optional. One of the six other tools. Omit if no tool applies. |
 | `impact` | Optional. `blocked`, `worked_around` or `friction`. |

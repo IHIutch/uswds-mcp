@@ -7,7 +7,7 @@ const readTools = new Set([
   'list_components', 'list_examples', 'get_example', 'get_component_api', 'styling_guide', 'validate_component',
 ])
 
-const draftSchema = feedbackSchema([...readTools]).omit({ approved: true })
+const draftSchema = feedbackSchema([...readTools])
 
 export async function connect(endpoint) {
   let server, client

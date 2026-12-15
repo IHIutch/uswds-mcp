@@ -6,7 +6,7 @@ The five reference tools take IDs or empty arguments. For private templates, ask
 
 `validate_component` sends the supplied HTML to the configured server. The hosted endpoint is public. Share only sanitized markup you have permission to send. For private HTML, [run the server locally](/guide#run-locally). Your coding client and model provider have their own data policies.
 
-`send_feedback` writes a structured event only when called with `approved: true`. The client is responsible for obtaining permission. The event contains the report categories, optional component, tool and impact, and the pinned USWDS version. It excludes free text and other tool arguments. The server does not automatically submit feedback when a tool fails.
+The server records feedback only after the MCP client returns an affirmative form response for the same report. A model cannot approve a report through tool arguments. The server relies on the client to present the form and relay your choice faithfully. The form does not authenticate the sender. The event contains the report categories, optional component, tool and impact, and the pinned USWDS version. It excludes free text and other tool arguments. The server does not automatically submit feedback when a tool fails.
 
 When configured, [PostHog MCP Analytics](https://posthog.com/docs/mcp-analytics) receives approved feedback and automatic tool usage events. Usage includes tool name, known component ID, USWDS version and error status. Cloudflare provides Worker performance metrics. The SDK generates a fresh identifier per event. We do not forward client identifiers, prompts, HTML, raw arguments, tool results or exception text. Without a PostHog token, approved feedback goes to Worker logs and tool usage events are disabled.
 

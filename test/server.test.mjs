@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { checkValidation } from '../scripts/check-validation.mjs'
 import { readFileSync } from 'node:fs'
+import { createMCPClient } from '@tanstack/ai-mcp'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { chromium } from 'playwright-core'
@@ -22,19 +23,46 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
   const choices = await checkTools(client)
   // A hosted smoke run must never put a test report into production analytics.
   if (!process.env.MCP_URL) {
-    await t.test('send only approved, structured feedback locally', async () => {
+    const report = { kind: 'missing', topic: 'component', component: 'date-picker', impact: 'blocked' }
+    await t.test('legacy clients cannot submit without a confirmation form', async () => {
       const send = args => client.callTool({ name: 'send_feedback', arguments: args })
-      const report = { kind: 'missing', topic: 'component', component: 'date-picker', impact: 'blocked', approved: true }
-      const ok = await send(report)
-      assert.equal(ok.isError, false)
-      assert.equal(ok.structuredContent.accepted, true)
-      assert.equal(ok.structuredContent.component, undefined)
-      for (const change of [{ approved: false }, { approved: undefined }, { html: '<private>' },
+      const denied = await send(report)
+      assert.equal(denied.isError, true)
+      assert.equal(denied.structuredContent.accepted, false)
+      for (const change of [{ approved: true }, { approved: false }, { share: true }, { html: '<private>' },
         { component: 'private-project' }, { toolName: 'send_feedback' }, { kind: 'free text' }]) {
         const response = await send({ ...report, ...change })
         assert.equal(response.isError, true)
         assert.doesNotMatch(JSON.stringify(response), /<private>|private-project|free text/)
       }
+    })
+    await t.test('feedback requires explicit form confirmation of the unchanged report', async t => {
+      const modern = await createMCPClient({ transport: { type: 'http', url: endpoint.href } })
+      t.after(() => modern.close())
+      const feedback = (await modern.tools()).find(tool => tool.name === 'send_feedback')
+      assert.equal('approved' in feedback.inputSchema.properties, false)
+      async function submit(payload, changeReport = false) {
+        const args = { ...report }
+        let prompts = 0
+        const result = await feedback.execute(args, {
+          async askInput(form) {
+            prompts++
+            assert.equal(form.mode, 'form')
+            assert.equal(form.requestedSchema.properties.share.default, false)
+            assert.deepEqual(JSON.parse(form.message.slice(form.message.indexOf('{'))), report)
+            if (changeReport) args.component = 'accordion'
+            return payload ? { status: 'submitted', payload } : { status: 'cancelled' }
+          },
+        })
+        assert.equal(prompts, 1)
+        return JSON.parse(result).accepted
+      }
+      assert.equal(await submit(), false)
+      assert.equal(await submit({ action: 'decline' }), false)
+      assert.equal(await submit({ share: false }), false)
+      assert.equal(await submit({ share: 'true' }), false)
+      assert.equal(await submit({ share: true }, true), false)
+      assert.equal(await submit({ share: true }), true)
     })
   }
   await checkValidation(t, client)

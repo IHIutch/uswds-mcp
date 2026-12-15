@@ -1,7 +1,7 @@
 import { env, waitUntil } from 'cloudflare:workers'
 import { capture, type AnalyticsEnv } from './analytics.ts'
 import { H3 } from 'h3'
-import { defineMcpHandler, defineTool } from 'h3-mcp'
+import { canRequestInput, defineMcpHandler, defineTool, getElicitedContent, inputRequired, mcpElicit } from 'h3-mcp'
 import { z } from 'zod'
 import { feedbackHint, feedbackRecorder, feedbackSchema } from './feedback.js'
 import { validateComponent } from './validate.js'
@@ -141,19 +141,45 @@ function trackTool<Args extends unknown[], Result extends { isError?: boolean }>
 const recordFeedback = feedbackRecorder(track)
 const sendFeedback = defineTool({
   name: 'send_feedback',
-  description: 'Submit an already approved feedback report once. This writes a report immediately. Never call to draft, preview or request approval. Draft example: {"kind":"broken","topic":"false_positive","component":"accordion","toolName":"validate_component"}. Omit the approved field entirely until the user confirms. Never send private data, test reports or automatic retries.',
+  description: 'Only after the user approves an exact draft in a later message, open the final confirmation form. Never call for a draft or a request to wait. Draft in plain chat using only the fields below. Use kind "broken" and topic "false_positive" for a false alarm. Never retry automatically. No private data or test reports.',
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   inputSchema: feedbackSchema(reviewTools.map(tool => tool.name)),
-  handler: report => recordFeedback(report)
-    ? reply({ accepted: true })
-    : reply({ accepted: false, error: 'Feedback limit reached. Do not retry automatically.' }, true),
+  handler: (report, event) => {
+    const confirm = mcpElicit({
+      message: `Share this feedback with the USWDS MCP maintainers?\n${JSON.stringify(report, null, 2)}`,
+      requestedSchema: {
+        type: 'object',
+        properties: { share: { type: 'boolean', title: 'Send this exact report', default: false } },
+        required: ['share'],
+      },
+    })
+    if (!canRequestInput(event, confirm)) {
+      return reply({ accepted: false, error: 'Client confirmation form unavailable. Nothing sent. Do not retry.' }, true)
+    }
+    // Match the form response to the exact validated fields across stateless MCP rounds.
+    const key = ['feedback', report.kind, report.topic, report.component, report.toolName, report.impact].join('.')
+    if (!event.context.mcp?.inputResponses) {
+      return inputRequired(event, { inputRequests: { [key]: confirm } })
+    }
+    if (getElicitedContent(event, key)?.share !== true) {
+      return reply({ accepted: false, reason: 'No confirmation. Nothing sent. Do not retry.' })
+    }
+    return recordFeedback(report)
+      ? reply({ accepted: true })
+      : reply({ accepted: false, error: 'Feedback limit reached. Do not retry automatically.' }, true)
+  },
 })
 
 const app = new H3().all('/mcp', defineMcpHandler({
   name: 'uswds-mcp',
   version: '0.2.0',
   limits: { maxBodySize: 512 * 1024, maxBatchSize: 8 },
-  instructions: 'For a missing capability or repeated server error, ask once if the user wants to report it. Ordinary markup findings are not server errors. To propose feedback, write the JSON draft in your reply without approved, ask for approval, and end your turn. Only call send_feedback after a later user message explicitly approves that exact draft.',
+  instructions: [
+    'For a missing capability or repeated server error, offer feedback once. Ordinary markup findings are not server errors.',
+    'Drafting feedback is a chat-only task. When a user asks to see a report or wait for approval, call NO tools.',
+    'In one reply, show a JSON object matching the send_feedback input schema, followed by the question "Do you approve sending this report?" Then stop.',
+    'Only call send_feedback after a later user message approves that exact draft. The client asks the user for final confirmation.',
+  ].join(' '),
   tools: [...reviewTools, sendFeedback],
 }))
 
