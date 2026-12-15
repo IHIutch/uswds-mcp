@@ -1,3 +1,8 @@
+---
+title: Tool reference and example arguments
+description: Find the arguments and responses for USWDS MCP tools that retrieve component examples, look up Sass settings, validate HTML and submit feedback.
+---
+
 # MCP tools
 
 The first five tools retrieve reference material. Only `validate_component` accepts HTML. The optional `send_feedback` tool records a structured report in one call.

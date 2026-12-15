@@ -1,5 +1,8 @@
 import { defineConfig } from 'vitepress'
 
+const origin = 'https://uswds-mcp.com'
+const siteName = 'USWDS MCP'
+
 const pages = [
   { text: 'Getting started', link: '/guide' },
   { text: 'Example prompts', link: '/workflows' },
@@ -9,9 +12,31 @@ const pages = [
 ]
 
 export default defineConfig({
-  title: 'USWDS MCP',
+  title: siteName,
   description: 'Connect your coding agent to the USWDS MCP server and review component implementations.',
-  head: [['link', { rel: 'icon', href: '/mark.svg' }]],
+  cleanUrls: true,
+  sitemap: { hostname: origin },
+  head: [
+    ['link', { rel: 'icon', href: '/mark.svg' }],
+    ['meta', { property: 'og:site_name', content: siteName }],
+    ['meta', { property: 'og:type', content: 'website' }],
+  ],
+  // Frontmatter keeps these tags in sync during client-side navigation too.
+  transformPageData(page) {
+    const path = page.relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')
+    const url = new URL(path, origin).href
+    const title = page.titleTemplate === false ? page.title : `${page.title} | ${siteName}`
+    page.frontmatter.head = [
+      ...(page.frontmatter.head ?? []),
+      ['link', { rel: 'canonical', href: url }],
+      ['meta', { property: 'og:url', content: url }],
+      ['meta', { property: 'og:title', content: title }],
+      ['meta', { property: 'og:description', content: page.description }],
+    ]
+  },
+  transformHead({ pageData }) {
+    if (pageData.isNotFound) return [['meta', { name: 'robots', content: 'noindex' }]]
+  },
   themeConfig: {
     logo: '/mark.svg',
     search: { provider: 'local' },

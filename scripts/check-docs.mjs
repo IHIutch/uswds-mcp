@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
+import { parse } from 'parse5'
+import { preview } from 'vite'
 import { components, lookup, version } from '../src/components/index.ts'
 import { feedbackSchema } from '../src/feedback.ts'
 import { validateComponent } from '../src/validate.ts'
@@ -31,3 +33,75 @@ for (const [, name, json] of examples) {
   }
 }
 console.log('Verified component coverage and tool examples.')
+
+// Check what a crawler receives from the packaged Worker before JavaScript runs.
+const origin = 'https://uswds-mcp.com'
+const paths = readdirSync('docs').filter(file => file.endsWith('.md'))
+  .map(file => file === 'index.md' ? '/' : '/' + file.slice(0, -3))
+const server = await preview({ preview: { host: '127.0.0.1', port: 0 }, logLevel: 'error' })
+const base = server.resolvedUrls.local[0]
+async function get(path, status = 200) {
+  const response = await fetch(new URL(path, base), { redirect: 'manual' })
+  assert.equal(response.status, status, path)
+  return response.text()
+}
+
+function elements(node) {
+  return [node, ...(node.childNodes ?? []).flatMap(elements)]
+}
+const attr = (node, key) => node.attrs?.find(a => a.name === key)?.value
+
+try {
+  const sitemap = await get('/sitemap.xml')
+  const urls = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), match => match[1])
+  assert.deepEqual(urls.sort(), paths.map(path => origin + path).sort())
+  assert.ok((await get('/robots.txt')).includes('Sitemap: ' + origin + '/sitemap.xml'))
+  assert.match(await get('/not-a-doc', 404), /name="robots" content="noindex"/)
+
+  const titles = new Set()
+  const descriptions = new Set()
+  const ids = new Map()
+  const links = []
+  for (const path of paths) {
+    const nodes = elements(parse(await get(path)))
+    const one = (tag, key, value) => {
+      const matches = nodes.filter(n => n.tagName === tag && (!key || attr(n, key) === value))
+      assert.equal(matches.length, 1, path + ' expected one ' + (value ?? tag))
+      return matches[0]
+    }
+    one('h1')
+    assert.ok(!nodes.some(n => attr(n, 'name') === 'robots' && /noindex/i.test(attr(n, 'content'))), path)
+    const title = one('title').childNodes[0].value.trim()
+    const description = attr(one('meta', 'name', 'description'), 'content').trim()
+    assert.ok(title && description, path)
+    titles.add(title)
+    descriptions.add(description)
+    assert.equal(attr(one('link', 'rel', 'canonical'), 'href'), origin + path)
+    for (const [key, expected] of [['url', origin + path], ['title', title], ['description', description]]) {
+      assert.equal(attr(one('meta', 'property', 'og:' + key), 'content'), expected)
+    }
+    ids.set(path, new Set(nodes.map(n => attr(n, 'id')).filter(Boolean)))
+    for (const node of nodes) {
+      if (node.tagName !== 'a' || !attr(node, 'href')) continue
+      const url = new URL(attr(node, 'href'), origin + path)
+      if (url.origin === origin) links.push(url)
+    }
+  }
+  assert.equal(titles.size, paths.length)
+  assert.equal(descriptions.size, paths.length)
+  for (const url of links) {
+    assert.ok(ids.has(url.pathname), url.href)
+    if (url.hash) assert.ok(ids.get(url.pathname).has(decodeURIComponent(url.hash.slice(1))), url.href)
+  }
+
+  for (const path of ['/mcp', '/mcp/']) {
+    const response = await fetch(new URL(path, base), {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }),
+    })
+    assert.equal((await response.json()).result.tools.length, examples.length, path)
+  }
+  console.log('Verified crawlable pages, metadata, sitemap, internal links, 404 and MCP routing.')
+} finally {
+  await server.close()
+}

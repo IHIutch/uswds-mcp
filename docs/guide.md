@@ -1,3 +1,9 @@
+---
+title: Connect your coding agent to the USWDS MCP server
+titleTemplate: false
+description: Configure a Streamable HTTP client for the hosted USWDS MCP server, verify the connection or run the server locally for private markup.
+---
+
 # Getting started
 
 If your coding client supports remote MCP servers over Streamable HTTP, you can use the hosted prototype without installing a package or creating an account.

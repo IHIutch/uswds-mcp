@@ -1,3 +1,8 @@
+---
+title: Example prompts for reviewing component markup
+description: Try USWDS MCP prompts to review an accordion in a PHP template, validate button HTML, check modal behavior and report a missing capability.
+---
+
 # Example prompts
 
 These prompts assume you have [connected the server](/guide) as `uswds`.
@@ -50,4 +55,4 @@ Use the [official modal tests](https://designsystem.digital.gov/components/modal
 
 > Check whether the USWDS MCP can validate a Date Picker. If that component is missing, report the gap once with `send_feedback`.
 
-If you could finish with another approach, use `worked_around`. Reserve `blocked` for work you could not finish. [See the feedback fields](/tools#send_feedback).
+If you could finish with another approach, use `worked_around`. Reserve `blocked` for work you could not finish. [See the feedback fields](/tools#send-feedback).
