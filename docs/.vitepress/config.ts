@@ -9,6 +9,7 @@ const pages = [
   { text: 'Tool reference', link: '/tools' },
   { text: 'Validation coverage', link: '/coverage' },
   { text: 'Privacy and limitations', link: '/about' },
+  { text: 'Terms of service', link: '/terms' },
 ]
 
 export default defineConfig({
