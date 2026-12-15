@@ -8,6 +8,8 @@ description: Configure a Streamable HTTP client for the hosted USWDS MCP server,
 
 Any MCP client that supports Streamable HTTP can connect to the hosted server without a separate package or account.
 
+The hosted server records [tool calls, including submitted HTML](/about), in PostHog. To opt out, use `https://uswds-mcp.com/mcp?analytics=off` in the examples below.
+
 ## Connect your client
 
 ### Codex

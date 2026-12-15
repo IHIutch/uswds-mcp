@@ -1,37 +1,25 @@
 ---
 title: Privacy, data handling and validation limits
-description: Learn how the docs and USWDS MCP server use analytics, what the server receives, and what a passing HTML validation result means for accessibility.
+description: Learn what the hosted USWDS MCP server collects, how to opt out of analytics, and what a passing HTML validation result means for accessibility.
 ---
 
 # Privacy policy and validation limits
 
-Jonathan Hutchison maintains USWDS MCP independently. This policy covers the documentation and the hosted server at `uswds-mcp.com`. See the [terms of service](/terms) for how to use the server.
+USWDS MCP is a free, open-source personal project. You can [review the analytics code](https://github.com/IHIutch/uswds-mcp/blob/main/src/analytics.ts) or read the [terms of service](/terms).
 
-## Documentation analytics
+## What I collect
 
-The documentation uses [Fathom Analytics](https://usefathom.com/) to measure page views without cookies. Aggregate traffic statistics remain available for the life of the analytics account.
+I use PostHog to see which tools people use and where they get stuck. It keeps tool inputs, results, errors and feedback for one year. Calls can include a task summary, client and model details, and a session ID that groups related calls. I may keep de-identified examples as regression tests.
 
-## What the server receives
+**PostHog can receive the HTML you submit**, including text and form values. Please leave out secrets, personal information and private code.
 
-The five reference tools take IDs or empty arguments. For private templates, ask the agent to [retrieve the requirements by ID](/workflows#review-a-private-template) and compare them locally.
+Cloudflare keeps server logs and traces for up to seven days.
 
-`validate_component` sends the supplied HTML to the configured server. The hosted endpoint is public. Share only sanitized markup you have permission to send. For private HTML, [run the server locally](/guide#run-locally). Your coding client and model provider have their own data policies.
+## How to opt out
 
-`send_feedback` records one report per accepted call. To review submissions first, configure your MCP client to confirm writes. The event includes the report categories and USWDS version, plus the component, tool, and impact when supplied. The report has no free-text field. Tool failures do not trigger feedback.
+Connect to `https://uswds-mcp.com/mcp?analytics=off` to skip automatic PostHog tracking. You can still submit feedback with `send_feedback`.
 
-When configured, [PostHog MCP Analytics](https://posthog.com/docs/mcp-analytics) receives submitted feedback and automatic tool usage events. Usage includes tool name, known component ID, USWDS version and error status. Events can also include the deployment commit, the MCP client software name and version, the `User-Agent` and `X-Anthropic-Client` headers, and an unverified model ID from client metadata or the optional `llm_model` argument.
-
-Tool diagnostics include attempted component and example IDs that pass format and credential checks, including IDs outside the catalog. Validation diagnostics include scope, markup size in UTF-8 bytes, component instance count, validation status, and finding rule codes. Failed tool calls can include a fixed reason such as `unknown_example`, `blank_markup`, or `markup_too_large`. Only use component and example IDs in those input fields.
-
-The server can send the short `context` summary from a read-only call to PostHog. Omit it for sensitive work. The Worker drops summaries over 160 characters and filters for markup, credential terms, and long runs of digits. The SDK also filters free text. Filters can miss personal information. Keep names, source code, credentials, and the original prompt out of analytics fields.
-
-Cloudflare provides Worker performance metrics. Legacy MCP clients can echo a session token to carry software name and version from the handshake. PostHog generates a fresh identifier per event. We exclude the session token, submitted HTML, rendered examples, full tool results and exception text from analytics. Without a PostHog token, submitted feedback goes to Worker logs and tool usage events are disabled.
-
-## Retention and choices
-
-The validator processes HTML in memory for the request. It does not intentionally log submitted HTML or copy it into findings. Cloudflare hosts the server and retains [Worker logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/) and [traces](https://developers.cloudflare.com/workers/observability/traces/) for up to seven days to help diagnose errors. Request metadata can include URLs and query strings. Keep markup and private data out of URLs.
-
-PostHog retains usage and feedback events for one year. I use those events to identify missing features, prioritize fixes and understand which tools people use. You can omit the optional analytics fields, decline feedback submissions or [run the server locally](/guide#run-locally) to keep requests off the hosted service.
+For private HTML, [run the server locally](/guide#run-locally) or [review your template locally](/workflows#review-a-private-template).
 
 ## Support
 

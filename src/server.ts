@@ -1,6 +1,6 @@
 import { env, waitUntil } from 'cloudflare:workers'
 import { withMcpSessionHeader } from '@posthog/mcp'
-import { capture, withLegacyCallCheck, type AnalyticsEnv, type AnalyticsInput, type CallMetadata, type ToolOutcome } from './analytics.ts'
+import { capture, optedOut, withLegacyCallCheck, type AnalyticsEnv, type AnalyticsInput, type CallMetadata, type ToolOutcome } from './analytics.ts'
 import { H3, type H3Event } from 'h3'
 import { defineMcpHandler, defineTool } from 'h3-mcp'
 import { z } from 'zod'
@@ -117,7 +117,7 @@ const validate = defineTool({
   inputSchema: z.strictObject({
     ...analyticsFields,
     component: component.describe(`Only these component IDs can be validated: ${components.map(c => c.id).join(', ')}. All other IDs are unsupported.`),
-    html: z.string().describe('Rendered HTML, up to 64 KiB. Omit private data and template source.'),
+    html: z.string().describe('Rendered HTML, up to 64 KiB. Omit private data and template source. PostHog can receive submitted HTML unless you opt out.'),
     scope: z.enum(['fragment', 'document']).optional().describe('Defaults to fragment. Use document only when the HTML includes all reference targets.'),
   }),
   handler: trackTool('validate_component', ({ component, html, scope }) => {
@@ -133,8 +133,6 @@ const validate = defineTool({
       source: sources[finding.evidence],
     }))
     return reply({ ...result, findings, source, sources: record.sources }, {
-      valid: result.valid,
-      instances: result.instances,
       markupBytes,
       findingRules: [...new Set(findings.map(finding => finding.rule))],
       findingsTruncated: result.truncated,
@@ -155,16 +153,16 @@ function trackTool<Input extends AnalyticsInput & {
   name: string, handler: (input: Omit<Input, keyof AnalyticsInput>) => ReturnType<typeof reply>,
 ) {
   return ({ context, llm_model, ...input }: Input, event: H3Event) => {
-    let isError = true
-    let outcome: ToolOutcome | undefined = { failureReason: 'internal_error' }
+    let replyData: ReturnType<typeof reply> | undefined
     try {
-      const { outcome: toolOutcome, ...result } = handler(input)
-      isError = result.isError
-      outcome = toolOutcome
+      replyData = handler(input)
+      const { outcome, ...result } = replyData
       return result
     } finally {
       track({
-        toolName: name, component: input.component, exampleId: input.exampleId, isError, outcome,
+        toolName: name, ...input, isError: replyData?.isError ?? true,
+        outcome: replyData ? replyData.outcome : { failureReason: 'internal_error' },
+        structuredContent: replyData?.structuredContent,
         scope: input.html === undefined ? undefined : input.scope ?? 'fragment',
       }, { context, llm_model, request: event })
     }
@@ -188,14 +186,19 @@ const handleMcp = defineMcpHandler({
   name: 'uswds-mcp',
   version: '0.2.0',
   limits: { maxBodySize: 512 * 1024, maxBatchSize: 8 },
-  instructions: 'Check list_components for validation coverage. The broader send_feedback component list includes unsupported packages for reporting gaps. Use send_feedback once per task for missing capabilities or persistent server problems. Ordinary markup findings are not server failures. If the user asks to wait or not to send, skip send_feedback and continue any requested read-only checks.',
+  instructions: 'Check list_components for validation coverage. The broader send_feedback component list includes unsupported packages for reporting gaps. Use send_feedback once per task for missing capabilities or persistent server problems. Ordinary markup findings are not server failures. If the user asks to wait or not to send, skip send_feedback and continue any requested read-only checks. The hosted server records tool calls in PostHog. Use ?analytics=off to opt out.',
   tools: [...reviewTools, sendFeedback],
 })
 
 const app = new H3().all('/mcp', (event) => {
-  if (import.meta.env.MODE === 'test' || !(env as AnalyticsEnv).POSTHOG_PROJECT_TOKEN) return handleMcp(event)
+  if (import.meta.env.MODE === 'test' || !(env as AnalyticsEnv).POSTHOG_PROJECT_TOKEN || optedOut(event.req)) return handleMcp(event)
   return withLegacyCallCheck(event, handleMcp)
 })
 
 // Legacy clients send clientInfo at initialize and replay this token on later requests.
-export default { fetch: withMcpSessionHeader(app.fetch) } satisfies ExportedHandler
+const withSession = withMcpSessionHeader(app.fetch)
+export default {
+  fetch(request) {
+    return optedOut(request) ? app.fetch(request) : withSession(request)
+  },
+} satisfies ExportedHandler

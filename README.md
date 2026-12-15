@@ -10,7 +10,7 @@ Add `https://uswds-mcp.com/mcp` to your MCP client as a Streamable HTTP server. 
 
 > Show me a bordered USWDS accordion and explain how to let people open more than one section at a time.
 
-The hosted validator receives the HTML you submit. Use sanitized examples or [run the server locally](docs/guide.md) for private markup.
+The hosted validator receives the HTML you submit even if you [opt out of analytics](docs/about.md#how-to-opt-out). For private markup, [run the server locally](docs/guide.md#run-locally).
 
 [Getting started](https://uswds-mcp.com/guide) · [Component coverage](https://uswds-mcp.com/coverage) · [Example workflows](https://uswds-mcp.com/workflows)
 
@@ -31,7 +31,7 @@ Add or update tests for behavior changes and run `pnpm check` before opening a p
 
 ### PostHog MCP Analytics
 
-When configured, the Worker sends tool usage events and accepted feedback to PostHog. See [data handling](docs/about.md) for what those events include.
+Set `POSTHOG_PROJECT_TOKEN` to send tool calls and feedback to PostHog. See [what gets recorded](src/analytics.ts) and [how I use it](docs/about.md).
 
 ### Langfuse experiments
 
