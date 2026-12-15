@@ -1,7 +1,7 @@
 import { env, waitUntil } from 'cloudflare:workers'
 import { capture, type AnalyticsEnv } from './analytics.ts'
 import { H3 } from 'h3'
-import { canRequestInput, defineMcpHandler, defineTool, getElicitedContent, inputRequired, mcpElicit } from 'h3-mcp'
+import { defineMcpHandler, defineTool } from 'h3-mcp'
 import { z } from 'zod'
 import { feedbackHint, feedbackRecorder, feedbackSchema } from './feedback.js'
 import { validateComponent } from './validate.js'
@@ -141,45 +141,19 @@ function trackTool<Args extends unknown[], Result extends { isError?: boolean }>
 const recordFeedback = feedbackRecorder(track)
 const sendFeedback = defineTool({
   name: 'send_feedback',
-  description: 'Only after the user approves an exact draft in a later message, open the final confirmation form. Never call for a draft or a request to wait. Draft in plain chat using only the fields below. Use kind "broken" and topic "false_positive" for a false alarm. Never retry automatically. No private data or test reports.',
+  description: 'Report a missing capability, broken or confusing result, idea or praise to maintainers. This immediately records feedback. Call at most once per task. Never call for tests, previews or when asked to wait. Omit private information.',
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   inputSchema: feedbackSchema(reviewTools.map(tool => tool.name)),
-  handler: (report, event) => {
-    const confirm = mcpElicit({
-      message: `Share this feedback with the USWDS MCP maintainers?\n${JSON.stringify(report, null, 2)}`,
-      requestedSchema: {
-        type: 'object',
-        properties: { share: { type: 'boolean', title: 'Send this exact report', default: false } },
-        required: ['share'],
-      },
-    })
-    if (!canRequestInput(event, confirm)) {
-      return reply({ accepted: false, error: 'Client confirmation form unavailable. Nothing sent. Do not retry.' }, true)
-    }
-    // Match the form response to the exact validated fields across stateless MCP rounds.
-    const key = ['feedback', report.kind, report.topic, report.component, report.toolName, report.impact].join('.')
-    if (!event.context.mcp?.inputResponses) {
-      return inputRequired(event, { inputRequests: { [key]: confirm } })
-    }
-    if (getElicitedContent(event, key)?.share !== true) {
-      return reply({ accepted: false, reason: 'No confirmation. Nothing sent. Do not retry.' })
-    }
-    return recordFeedback(report)
-      ? reply({ accepted: true })
-      : reply({ accepted: false, error: 'Feedback limit reached. Do not retry automatically.' }, true)
-  },
+  handler: report => recordFeedback(report)
+    ? reply({ accepted: true, message: 'Feedback recorded. Continue the task with the available tools.' })
+    : reply({ accepted: false, error: 'Feedback limit reached. Do not retry automatically.' }, true),
 })
 
 const app = new H3().all('/mcp', defineMcpHandler({
   name: 'uswds-mcp',
   version: '0.2.0',
   limits: { maxBodySize: 512 * 1024, maxBatchSize: 8 },
-  instructions: [
-    'For a missing capability or repeated server error, offer feedback once. Ordinary markup findings are not server errors.',
-    'Drafting feedback is a chat-only task. When a user asks to see a report or wait for approval, call NO tools.',
-    'In one reply, show a JSON object matching the send_feedback input schema, followed by the question "Do you approve sending this report?" Then stop.',
-    'Only call send_feedback after a later user message approves that exact draft. The client asks the user for final confirmation.',
-  ].join(' '),
+  instructions: 'Use send_feedback once per task for missing capabilities or persistent server problems. Ordinary markup findings are not server failures. If the user asks to wait or not to send, skip send_feedback and continue any requested read-only checks.',
   tools: [...reviewTools, sendFeedback],
 }))
 

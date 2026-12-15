@@ -48,6 +48,6 @@ Use the [official modal tests](https://designsystem.digital.gov/components/modal
 
 ## Report a missing capability
 
-> Check whether the USWDS MCP can validate a Date Picker. If that component is missing, show me the fields you would send with send_feedback. Wait for my approval before submitting anything.
+> Check whether the USWDS MCP can validate a Date Picker. If that component is missing, report the gap once with `send_feedback`.
 
 If you could finish with another approach, use `worked_around`. Reserve `blocked` for work you could not finish. [See the feedback fields](/tools#send_feedback).

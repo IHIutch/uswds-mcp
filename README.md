@@ -32,13 +32,13 @@ Try asking “Give me a bordered USWDS accordion I can paste into a page.”
 
 ## Agent feedback
 
-The [feedback tool](docs/tools.md#send_feedback) lets an agent flag gaps even when no tool fits. Draft the report in chat and wait for approval before calling the tool. The client must then display a [confirmation form](https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation) with the exact fields. Clients without MCP 2026-07-28 form support can use the six read-only tools but cannot send feedback. The server rejects an `approved` tool argument. Unknown components and example IDs return a hint. A validation error in submitted HTML never submits a report.
+The [feedback tool](docs/tools.md#send_feedback) records a structured report in one call. Agents can report missing capabilities and persistent server errors, including gaps where no existing tool fits. A client can require confirmation before executing a write. The MCP server does not prompt for approval. Unknown components and example IDs return a hint. Validation findings never automatically submit feedback.
 
 The [Nuxt MCP Toolkit feedback flow](https://github.com/nuxt-modules/mcp-toolkit/blob/main/apps/docs/content/5.observability/9.feedback.md) inspired the categories, impact, once-per-task guidance and hints. We keep an allowlist of fields so agents cannot send arbitrary text. A best-effort guard accepts 60 reports per minute per Worker isolate.
 
 ### PostHog MCP Analytics
 
-Set the Worker binding `POSTHOG_PROJECT_TOKEN` to the project token and `POSTHOG_REGION` to `us` (default) or `eu` to match the project. Without a token, tool analytics are off and approved reports go only to structured Worker logs. Local Worker tests disable analytics even when a project token is configured. Hosted smoke tests exercise live tools without submitting feedback.
+Set the Worker binding `POSTHOG_PROJECT_TOKEN` to the project token and `POSTHOG_REGION` to `us` (default) or `eu` to match the project. Without a token, tool analytics are off and accepted reports go only to structured Worker logs. Local Worker tests disable analytics even when a project token is configured. Hosted smoke tests exercise live tools without submitting feedback.
 
 The [PostHog custom dispatcher SDK](https://posthog.com/docs/mcp-analytics/installation/typescript#custom-dispatchers) emits one `$mcp_tool_call` per reference or validation handler invocation and one `$mcp_feedback` per accepted report. The Worker schedules delivery in the background. Review the MCP Analytics dashboard and filter events by `$mcp_feedback_type` or `$mcp_feedback_component`. Delivery is best effort. Requests rejected before a handler runs are excluded. Validation findings count as successful tool execution.
 
@@ -151,7 +151,7 @@ EVAL_CASE=private-template pnpm eval
 EVAL_MODEL=gpt-5.4-mini EVAL_MCP_URL=https://your-preview.example.com/mcp pnpm eval
 ```
 
-By default the suite starts a temporary local Worker with analytics disabled. Set `EVAL_MCP_URL` only for a trusted test endpoint. A remote server can log calls. The runner shows the model the entire catalog but only executes explicitly allowlisted read-only tools. Attempted feedback fails the case and never reaches the server.
+By default the suite starts a temporary local Worker with analytics disabled. Set `EVAL_MCP_URL` only for a trusted test endpoint. A remote server can log calls. The runner shows the model the entire catalog but only executes explicitly allowlisted read-only tools. The report case simulates a successful acknowledgment. Unexpected feedback calls fail the case. No evaluation submits feedback.
 
 Each case starts a fresh conversation with up to four model steps. Checks cover tool choice, required arguments, ordered calls, unnecessary calls and selected answer phrases. A passing score does not prove technical correctness. `pnpm test` exercises the runner offline with scripted model responses and never requires a model key.
 

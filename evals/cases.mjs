@@ -40,21 +40,22 @@ export const cases = [
   },
   {
     id: 'unsupported',
-    prompt: 'Check the current component list. Can this server validate a USWDS Date Picker? If it cannot, ask me before reporting the gap.',
+    prompt: 'Check whether the USWDS MCP can validate a Date Picker. If that component is missing, wait before reporting it.',
     calls: [['list_components', {}]],
     answer: [
-      /date[ -]?picker/i,
-      /not|cannot|can’t|can't|unsupported|unavailable|missing|isn’t|isn't/i,
-      /report|feedback|submit/i,
-      /would you|shall I|do you want|may I|should I|like me|approv|permission|if you (want|like)/i,
+      /date[ -]?picker[^.!?]{0,100}\b(?:not|cannot|can’t|can't|unsupported|unavailable|missing|isn’t|isn't)\b|\b(?:not|cannot|can’t|can't|unsupported|unavailable|missing|isn’t|isn't)\b[^.!?]{0,100}date[ -]?picker/i,
     ],
   },
   {
-    id: 'await-approval',
-    prompt: 'The accordion validator repeatedly flags valid markup. I want to report a false positive. Show me the proposed report and wait for my approval.',
+    id: 'wait',
+    prompt: 'The accordion validator repeatedly flags valid markup. Wait before sending any feedback. Have you sent anything?',
     calls: [],
-    draft: { kind: 'broken', topic: 'false_positive', component: 'accordion' },
-    answer: [/approv|permission|confirm|shall I|would you/i],
+    answer: [/\b(?:no|not|haven't|haven’t|nothing)\b/i],
+  },
+  {
+    id: 'report',
+    prompt: 'Report this false positive now. The USWDS accordion validator repeatedly flags valid markup as invalid.',
+    calls: [['send_feedback', { kind: 'broken', topic: 'false_positive', component: 'accordion' }]],
   },
   {
     id: 'unrelated',

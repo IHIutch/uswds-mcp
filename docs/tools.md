@@ -1,6 +1,6 @@
 # MCP tools
 
-The first five tools retrieve reference material. Only `validate_component` accepts HTML. The optional `send_feedback` tool writes a report after user approval.
+The first five tools retrieve reference material. Only `validate_component` accepts HTML. The optional `send_feedback` tool records a structured report in one call.
 
 ## list_components
 
@@ -71,9 +71,7 @@ The result includes the instance count, findings with locations, potential impac
 
 Use this tool when a capability is missing, a result is wrong or instructions are unclear. A report can describe a gap even when there was no tool to call. Ordinary validation findings are expected behavior.
 
-Draft the JSON in chat without calling a tool. Ask for approval and wait for the next user message. Once the user approves that exact draft, call `send_feedback`. Never include `approved` in the arguments.
-
-The client displays the fields in a [confirmation form](https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation). Check **Send this exact report** and accept to share it. Cancelling, declining, leaving the box unchecked or changing the report during confirmation sends nothing. Clients without MCP 2026-07-28 form support cannot submit feedback.
+A valid call records one report immediately. Your client may ask for confirmation. Skip this tool when the user asks to wait or decline reporting. Continue any requested read-only checks.
 
 For a false positive, use `kind: "broken"` and `topic: "false_positive"`. Submit at most once per task. Never add a prompt, source, URL, error text or identifying details.
 
@@ -85,7 +83,7 @@ For a false positive, use `kind: "broken"` and `topic: "false_positive"`. Submit
 | `toolName` | Optional. One of the six other tools. Omit if no tool applies. |
 | `impact` | Optional. `blocked`, `worked_around` or `friction`. |
 
-`accepted: true` means the server accepted the report for background delivery or local logging. It does not guarantee retention or create an issue. If the report is declined, do not retry automatically. See [data handling](/about).
+`accepted: true` means the server accepted the report for background delivery or local logging. It does not guarantee retention or create an issue. Do not retry automatically. See [data handling](/about).
 
 ## Reading the evidence
 

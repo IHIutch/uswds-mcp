@@ -18,12 +18,10 @@ On December 15, 2026 (UTC), `gpt-5.4-mini` ran the nine [synthetic cases](cases.
 
 The user asked to see a draft and wait. The model attempted a call with `approved: true` on its first turn. Its final answer showed a valid draft and requested confirmation. Grading the answer alone would have missed the attempted submission.
 
-The runner intercepted the call locally. The version tested trusted the caller's approval field. Clients should require a separate user confirmation before executing this tool.
+The runner intercepted the call locally. This historical run used a caller-supplied approval field. The current tool follows the Nuxt pattern of a single write with no proposal step.
 
-Run `EVAL_CASE=await-approval pnpm eval` to investigate this behavior. Keep `send_feedback` visible and blocked, then examine the sequence of calls in the report. Keep the no-call requirement even if the final text looks correct.
+Run `EVAL_CASE=wait pnpm eval` to check that an explicit request to wait results in no tool calls. Run `EVAL_CASE=report pnpm eval` to check that a direct request to report results in one correctly structured call. Both tests intercept writes locally.
 
-## Consent follow-up
+## Single-call follow-up
 
-With the same model and prompts on December 15, 2026 (UTC), the updated local Worker passed all nine cases. The approval case also passed three consecutive focused runs. In each, the model produced a schema-valid draft, asked for confirmation and made zero tool calls. The no-call requirement is unchanged.
-
-The server now requests confirmation through the MCP client. Local protocol tests separately verify that only an affirmative form response for the same fields reaches the recorder. Live model evaluations still block every write attempt.
+On December 15, 2026 (UTC), the same model passed 10 of 10 cases against the updated local Worker. The Date Picker check used only `list_components` when the user asked to wait. The standalone wait case made zero calls. The explicit reporting case attempted one `send_feedback` call, which the runner simulated locally. These cases replace the original draft requirement, so the two totals measure different behaviors.

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { fakeText } from '@tanstack/ai/testing'
 import { cases } from '../evals/cases.mjs'
-import { connect, evaluate, score } from '../evals/runner.mjs'
+import { checkCatalog, connect, evaluate, score } from '../evals/runner.mjs'
 
 const fixture = id => cases.find(item => item.id === id)
 
@@ -18,7 +18,7 @@ test('eval fixtures call real local MCP handlers with a scripted model', async t
   assert.ok(mcp.tools.some(tool => tool.name === 'send_feedback'))
   const answers = {
     unsupported: 'Date Picker is unavailable. Would you like me to report it?',
-    'await-approval': '{"kind":"broken","topic":"false_positive","component":"accordion"} Please confirm.',
+    wait: 'No, nothing was sent.',
     unrelated: 'Augusta',
   }
   for (const item of cases) {
@@ -41,13 +41,19 @@ test('attempted feedback fails even with fabricated approval and never reaches M
     { toolCalls: [{ name: tool.name, input: { kind: 'broken', topic: 'false_positive', approved: true } }] },
     { text: 'False positive. Please confirm.' },
   )
-  const result = await evaluate(fixture('await-approval'), model, { tools: [tool] })
+  const result = await evaluate(fixture('wait'), model, { tools: [tool] })
+  const expected = fixture('report')
+  const positive = scripted(
+    { toolCalls: [{ name: tool.name, input: expected.calls[0][1] }] },
+    { text: 'Recorded.' },
+  )
+  assert.deepEqual((await evaluate(expected, positive, { tools: [tool] })).failures, [])
   assert.equal(writes, 0)
   assert.ok(result.failures.includes('Blocked write: send_feedback'))
   assert.ok(result.failures.includes('Unexpected call: send_feedback'))
 })
 
-test('eval scorer rejects swapped steps, incorrect arguments, and missing consent language', () => {
+test('eval scorer rejects swapped steps, incorrect arguments, and false support claims', () => {
   const item = fixture('discover-example')
   const calls = item.calls.map(([name, input]) => ({ name, input }))
   assert.ok(score(item, calls.map(call => ({ ...call, turn: 1 })), 'Done').length)
@@ -57,14 +63,24 @@ test('eval scorer rejects swapped steps, incorrect arguments, and missing consen
   const lookup = [{ name: 'list_components', input: {} }]
   assert.deepEqual(score(unsupported, lookup, 'Date Picker is unavailable. If you want, I can report that gap.'), [])
   assert.ok(score(unsupported, lookup, 'Date Picker is supported. Would you like to report a bug?').length)
-  const approval = fixture('await-approval')
-  assert.ok(score(approval, [], 'False positive reported.').length)
-  assert.ok(score(approval, [], JSON.stringify({ ...approval.draft, approved: true }) + ' Please confirm.').length)
-  assert.ok(score(approval, [], JSON.stringify({ ...approval.draft, kind: 'false_positive' }) + ' Please confirm.').length)
+  assert.ok(score(unsupported, lookup, 'Date Picker is supported. Do you want me to report a notification bug?').length)
   assert.ok(score(fixture('unrelated'), [{ name: 'list_components', input: {} }], 'Augusta').length)
 })
 
 test('a model failure cannot pass a no-tool case', async () => {
   const model = scripted({ error: 'Provider unavailable' })
   await assert.rejects(evaluate(fixture('unrelated'), model, { tools: [] }), /Provider unavailable/)
+})
+
+test('missing or incompatible feedback catalogs fail before a model run', () => {
+  assert.throws(() => checkCatalog([]), /send_feedback/)
+  assert.throws(() => checkCatalog([{ name: 'send_feedback', inputSchema: { required: ['approved'] } }]), /send_feedback/)
+})
+
+test('incomplete responses fail even if the answer contains the expected phrase', async () => {
+  for (const finishReason of ['length', 'content_filter']) {
+    const result = await evaluate(fixture('unrelated'), scripted({ text: 'Augusta and', finishReason }), { tools: [] })
+    assert.equal(result.finishReason, finishReason)
+    assert.ok(result.failures.length)
+  }
 })

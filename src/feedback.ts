@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import catalog from './catalog.json' with { type: 'json' }
 
-export const feedbackHint = 'If a capability is missing, offer a feedback draft in chat. Wait for approval before calling send_feedback.'
+export const feedbackHint = 'If a capability is still missing after checking the available options, report it once with send_feedback unless the user asks you to wait or skip reporting.'
 
 export function feedbackSchema(toolNames: string[]) {
   return z.strictObject({

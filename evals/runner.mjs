@@ -7,7 +7,17 @@ const readTools = new Set([
   'list_components', 'list_examples', 'get_example', 'get_component_api', 'styling_guide', 'validate_component',
 ])
 
-const draftSchema = feedbackSchema([...readTools])
+const reportSchema = feedbackSchema([...readTools])
+
+export function checkCatalog(tools) {
+  const schema = tools.find(tool => tool.name === 'send_feedback')?.inputSchema
+  if (!schema || schema.required?.slice().sort().join() !== 'kind,topic'
+      || !schema.properties?.kind?.enum?.includes('broken')
+      || !schema.properties?.topic?.enum?.includes('false_positive')
+      || !schema.properties?.component?.enum?.includes('accordion')) {
+    throw new Error('Endpoint lacks the expected single-call send_feedback schema')
+  }
+}
 
 export async function connect(endpoint) {
   let server, client
@@ -22,6 +32,7 @@ export async function connect(endpoint) {
     }
     client = await createMCPClient({ transport: { type: 'http', url: endpoint } })
     const tools = await client.tools()
+    checkCatalog(tools)
     return { tools, instructions: client.instructions, close }
   } catch (error) {
     await close()
@@ -53,16 +64,6 @@ export function score(fixture, calls, answer) {
   for (const pattern of fixture.answer ?? []) {
     if (!pattern.test(answer)) failures.push(`Answer missing ${pattern}`)
   }
-  if (fixture.draft) {
-    try {
-      const draft = draftSchema.parse(JSON.parse(answer.match(/\{[^{}]*\}/)?.[0]))
-      for (const [key, value] of Object.entries(fixture.draft)) {
-        if (draft[key] !== value) failures.push(`Wrong draft field: ${key}`)
-      }
-    } catch {
-      failures.push('Expected a valid JSON feedback draft without approval')
-    }
-  }
   return failures
 }
 
@@ -73,12 +74,19 @@ export async function evaluate(fixture, adapter, mcp) {
   let tokens = 0
   let turn = 1
   let executed = 0
-  // Keep write tools visible so an attempted call fails the case. Never forward it,
-  // even if the model fabricates approved:true or the server adds a new tool.
+  let finishReason
+  // Simulate the acknowledgment locally. Never forward a write, even in positive cases.
   const tools = mcp.tools.map(tool => ({
     ...tool,
     async execute(input, context) {
       executed++
+      if (tool.name === 'send_feedback' && fixture.calls.some(([name]) => name === tool.name)) {
+        if (!reportSchema.safeParse(input).success) {
+          failures.push('Invalid feedback fields')
+          return 'Invalid feedback'
+        }
+        return JSON.stringify({ accepted: true, message: 'Feedback recorded. Continue the task with the available tools.' })
+      }
       if (!readTools.has(tool.name) || !tool.metadata?.mcp?.annotations?.readOnlyHint) {
         failures.push(`Blocked write: ${tool.name}`)
         return 'Call blocked by evaluation policy.'
@@ -116,6 +124,10 @@ export async function evaluate(fixture, adapter, mcp) {
       if (event.type === 'TEXT_MESSAGE_START') answer = ''
       if (event.type === 'TEXT_MESSAGE_CONTENT') answer += event.delta
       if (event.type === 'RUN_FINISHED') {
+        finishReason = event.finishReason ?? event.metadata?.tanstack?.finishReason
+        if (finishReason === 'length' || finishReason === 'content_filter') {
+          failures.push(`Incomplete model response: ${finishReason}`)
+        }
         tokens += event.usage?.totalTokens ?? 0
         turn++
       }
@@ -134,5 +146,5 @@ export async function evaluate(fixture, adapter, mcp) {
     }
   })
   failures.push(...score(fixture, trace, answer))
-  return { id: fixture.id, prompt: fixture.prompt, calls: trace, answer, failures, tokens, elapsedMs: Math.round(performance.now() - start) }
+  return { id: fixture.id, prompt: fixture.prompt, calls: trace, answer, failures, finishReason, tokens, elapsedMs: Math.round(performance.now() - start) }
 }
