@@ -2,6 +2,8 @@
 
 The first five tools retrieve reference material. Only `validate_component` accepts HTML. The optional `send_feedback` tool records a structured report in one call.
 
+All tools accept an optional `llm_model` ID. Read-only tools also accept an optional `context` for analytics, such as “Review accordion accessibility”. Omit these fields for private work. Keep prompts, code, personal data and credentials out of both fields. [See data handling](/about).
+
 ## list_components
 
 ```json

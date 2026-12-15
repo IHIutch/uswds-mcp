@@ -34,7 +34,7 @@ Try asking “Give me a bordered USWDS accordion I can paste into a page.”
 
 The [feedback tool](docs/tools.md#send_feedback) records a structured report in one call. Agents can report missing capabilities and persistent server errors, including gaps where no existing tool fits. A client can require confirmation before executing a write. The MCP server does not prompt for approval. Unknown components and example IDs return a hint. Validation findings never automatically submit feedback.
 
-The [Nuxt MCP Toolkit feedback flow](https://github.com/nuxt-modules/mcp-toolkit/blob/main/apps/docs/content/5.observability/9.feedback.md) inspired the categories, impact, once-per-task guidance and hints. We keep an allowlist of fields so agents cannot send arbitrary text. A best-effort guard accepts 60 reports per minute per Worker isolate.
+The [Nuxt MCP Toolkit feedback flow](https://github.com/nuxt-modules/mcp-toolkit/blob/main/apps/docs/content/5.observability/9.feedback.md) inspired the categories, impact, once-per-task guidance and hints. Reports use fixed categories. The optional model ID is analytics metadata. A best-effort guard accepts 60 reports per minute per Worker isolate.
 
 ### PostHog MCP Analytics
 
@@ -42,7 +42,9 @@ Set the Worker binding `POSTHOG_PROJECT_TOKEN` to the project token and `POSTHOG
 
 The [PostHog custom dispatcher SDK](https://posthog.com/docs/mcp-analytics/installation/typescript#custom-dispatchers) emits one `$mcp_tool_call` per reference or validation handler invocation and one `$mcp_feedback` per accepted report. The Worker schedules delivery in the background. Review the MCP Analytics dashboard and filter events by `$mcp_feedback_type` or `$mcp_feedback_component`. Delivery is best effort. Requests rejected before a handler runs are excluded. Validation findings count as successful tool execution.
 
-Each event uses a fresh SDK-generated ID. Use call and report counts for prioritization. User counts, sessions, conversation paths and intent analysis are unreliable with this setup. See [data handling](docs/about.md).
+Like [Nuxt’s MCP server](https://github.com/nuxt/nuxt.com/blob/main/server/mcp/index.ts), the six read-only tools accept optional `context` for a short task summary. Every tool accepts optional `llm_model`. A supported client model in Codex turn metadata takes precedence. Both fields are unverified. Cloudflare Workers Builds supplies `WORKERS_CI_COMMIT_SHA` at build time for PostHog’s server build field.
+
+Use aggregate intent and feedback patterns to write sanitized, synthetic cases. Production calls never populate Langfuse automatically. Each event uses a fresh SDK-generated ID, so user counts and conversation paths are unreliable. See [data handling](docs/about.md).
 
 ## Component coverage
 

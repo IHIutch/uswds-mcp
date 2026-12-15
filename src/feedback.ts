@@ -1,3 +1,4 @@
+import type { CallMetadata } from './analytics.ts'
 import { z } from 'zod'
 import catalog from './catalog.json' with { type: 'json' }
 
@@ -5,6 +6,7 @@ export const feedbackHint = 'If a capability is still missing after checking the
 
 export function feedbackSchema(toolNames: string[]) {
   return z.strictObject({
+    llm_model: z.string().optional().describe('Optional model ID for analytics. Omit if unknown.'),
     kind: z.enum(['missing', 'broken', 'confusing', 'idea', 'praise'])
       .describe('Use broken for incorrect results, including false positives and false negatives.'),
     topic: z.enum(['component', 'example', 'setup', 'guidance', 'styling', 'validation',
@@ -27,10 +29,10 @@ export type FeedbackEvent = Pick<Feedback, 'kind' | 'topic'> & {
 }
 
 // Best-effort loop guard per Worker isolate. No user or session identifiers.
-export function feedbackRecorder(write: (event: FeedbackEvent) => void) {
+export function feedbackRecorder(write: (event: FeedbackEvent, metadata?: CallMetadata) => void) {
   let resetAt = 0
   let count = 0
-  return ({ kind, topic, component, toolName, impact }: Feedback, now = Date.now()) => {
+  return ({ kind, topic, component, toolName, impact }: Feedback, now = Date.now(), metadata?: CallMetadata) => {
     if (now >= resetAt) {
       resetAt = now + 60_000
       count = 0
@@ -43,7 +45,7 @@ export function feedbackRecorder(write: (event: FeedbackEvent) => void) {
       component: component ?? 'unspecified',
       toolName: toolName ?? 'unspecified',
       impact: impact ?? 'unspecified',
-    })
+    }, metadata)
     return true
   }
 }

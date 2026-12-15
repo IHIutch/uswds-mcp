@@ -25,6 +25,7 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
     const report = { kind: 'missing', topic: 'component', component: 'date-picker', impact: 'blocked' }
     await t.test('one structured call records feedback without extra client capabilities', async () => {
       const send = args => client.callTool({ name: 'send_feedback', arguments: args })
+      assert.ok((await send({ ...report, llm_model: 'gpt-5.4' })).structuredContent.accepted)
       const response = await send(report)
       assert.equal(response.isError, false)
       assert.equal(response.structuredContent.accepted, true)
@@ -115,6 +116,20 @@ async function checkTools(client) {
   const { tools } = await client.listTools()
   assert.deepEqual(tools.map(tool => tool.name).sort(), ['get_component_api', 'get_example', 'list_components', 'list_examples', 'send_feedback', 'styling_guide', 'validate_component'])
   assert.match(client.getInstructions(), /send_feedback/)
+  if (!process.env.MCP_URL) {
+    for (const tool of tools) {
+      assert.equal(tool.inputSchema.properties.llm_model.type, 'string')
+      if (tool.name !== 'send_feedback') assert.equal(tool.inputSchema.properties.context.type, 'string')
+      assert.ok(!tool.inputSchema.required?.some(key => key === 'context' || key === 'llm_model'))
+    }
+    for (const [name, args] of [['list_components', {}], ['get_component_api', { component }],
+      ['validate_component', { component, html: '<div></div>' }]]) {
+      const plain = await call(name, args)
+      const annotated = await client.callTool({ name, arguments: { ...args, context: 'PRIVATE', llm_model: 'test-model' },
+        _meta: { 'x-codex-turn-metadata': { model: 'gpt-5.4' } } })
+      assert.deepEqual(annotated, plain)
+    }
+  }
   const feedback = tools.find(tool => tool.name === 'send_feedback')
   assert.deepEqual(feedback.inputSchema.required.sort(), ['kind', 'topic'])
   assert.equal('approved' in feedback.inputSchema.properties, false)

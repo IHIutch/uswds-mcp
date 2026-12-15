@@ -5,6 +5,7 @@ import catalog from './catalog.json' with { type: 'json' }
 export interface AnalyticsEnv {
   POSTHOG_PROJECT_TOKEN?: string
   POSTHOG_REGION?: string
+  MCP_SERVER_BUILD?: string
 }
 
 const feedbackTypes = {
@@ -15,10 +16,28 @@ const feedbackTypes = {
   praise: 'praise',
 } as const
 
+export type AnalyticsInput = { context?: string, llm_model?: string }
+export type CallMetadata = AnalyticsInput & { clientModel?: unknown }
+
+// Accept short task descriptions only. The SDK also scrubs free text before dispatch.
+function safeIntent(value?: string) {
+  const intent = value?.trim()
+  if (!intent || intent.length > 160 || !/^[\p{L}\p{N} ,.'’()-]+$/u.test(intent)) return
+  if (/\b(?:password|passwd|token|secret|credential|authorization|bearer|api[ -]?key|ssn|sk-|ghp-|phc-)|\d{4}|\d[\s().-]*\d[\s().-]*\d[\s().-]*\d/i.test(intent)) return
+  return intent
+}
+
+function modelId(value: unknown) {
+  if (typeof value !== 'string') return
+  const model = value.trim()
+  if (!/^[a-z][a-z0-9._-]{0,79}$/i.test(model) || /^(?:unknown$|sk-|gh[pousr]_|phc_|secret|token|password|AKIA)/i.test(model)) return
+  return model
+}
+
 // Each Worker call owns its queue. Never share request state or client identity.
 export async function capture(config: AnalyticsEnv, event: FeedbackEvent | {
   toolName: string, component?: string, isError: boolean
-}) {
+}, metadata: CallMetadata = {}) {
   const token = config.POSTHOG_PROJECT_TOKEN
   if (!token) {
     if ('kind' in event) console.info(event)
@@ -26,7 +45,8 @@ export async function capture(config: AnalyticsEnv, event: FeedbackEvent | {
   }
   const options: PostHogMCPOptions = {
     host: config.POSTHOG_REGION === 'eu' ? 'https://eu.i.posthog.com' : 'https://us.i.posthog.com',
-    disableGeoip: true, captureModel: false, enableConversationId: false,
+    serverBuild: config.MCP_SERVER_BUILD,
+    disableGeoip: true, captureModel: true, enableConversationId: false,
     enableExceptionAutocapture: false, captureErrorMessages: false,
     // The SDK infers duration from timestamps, but Worker clocks freeze during CPU work.
     beforeSend(message) {
@@ -36,10 +56,15 @@ export async function capture(config: AnalyticsEnv, event: FeedbackEvent | {
     fetchRetryCount: 0, requestTimeout: 2000,
   }
   const client = new PostHogMCP(token, options)
+  const reported = modelId(metadata.clientModel)
+  const model = {
+    llmModel: reported ?? modelId(metadata.llm_model),
+    llmModelSource: reported ? 'client_metadata' as const : 'self_reported' as const,
+  }
   const properties = { uswdsVersion: catalog.version }
   if ('kind' in event) {
     const { kind, topic, toolName, component, impact } = event
-    client.captureFeedback({ properties, report: {
+    client.captureFeedback({ ...model, properties, report: {
       feedbackType: feedbackTypes[kind],
       summary: [kind, topic, component, impact].filter(value => value !== 'unspecified').join(' / '),
       toolName: toolName === 'unspecified' ? undefined : toolName,
@@ -47,7 +72,7 @@ export async function capture(config: AnalyticsEnv, event: FeedbackEvent | {
     } })
   } else {
     const { toolName, isError, component } = event
-    client.captureToolCall({ toolName, isError, properties: {
+    client.captureToolCall({ ...model, intent: safeIntent(metadata.context), toolName, isError, properties: {
       ...properties, component: component && catalog.feedbackComponents.includes(component) ? component : undefined,
     } })
   }
