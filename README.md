@@ -6,7 +6,7 @@ An agent can look up examples rendered from USWDS templates, find Sass settings,
 
 ## Try it
 
-Add `https://uswds-mcp.com/mcp` to your MCP client as a Streamable HTTP server. You can connect without an account or API key. Ask your agent for an example to try the connection.
+Add `https://uswds-mcp.com/mcp` to your MCP client as a Streamable HTTP server. You can connect without an account or API key. Follow the [setup examples for Codex and Claude Code](https://uswds-mcp.com/guide#connect-your-client), then try this prompt.
 
 > Show me a bordered USWDS accordion and explain how to let people open more than one section at a time.
 

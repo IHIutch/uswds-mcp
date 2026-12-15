@@ -10,13 +10,33 @@ Any MCP client that supports Streamable HTTP can connect to the hosted server wi
 
 ## Connect your client
 
+### Codex
+
+Run these commands to add the server and confirm that `uswds` appears in your MCP server list. See the [Codex MCP setup docs](https://developers.openai.com/learn/docs-mcp#quickstart).
+
+```sh
+codex mcp add uswds --url https://uswds-mcp.com/mcp
+codex mcp list
+```
+
+### Claude Code
+
+Run these commands from the project where you want to use the server. See the [Claude Code MCP setup docs](https://code.claude.com/docs/en/mcp#option-1-add-a-remote-http-server).
+
+```sh
+claude mcp add --transport http uswds https://uswds-mcp.com/mcp
+claude mcp list
+```
+
+### Other MCP clients
+
 Add a remote server named `uswds`. Select Streamable HTTP and enter the following URL in the client's MCP settings.
 
 ```text
 https://uswds-mcp.com/mcp
 ```
 
-If your client uses an `mcpServers` JSON configuration, merge the `uswds` entry into its existing list.
+If your client supports URL-only entries in an `mcpServers` JSON configuration, merge the `uswds` entry into its existing list.
 
 ```json
 {
