@@ -24,7 +24,7 @@ Returns example IDs and a short description of each variation. Choose an ID befo
 { "component": "modal", "exampleId": "forced-action" }
 ```
 
-Returns rendered HTML, setup instructions and source paths. This [Modal example](/components/modal) requires an explicit choice to dismiss.
+Returns rendered HTML, setup instructions and source paths. This modal example requires an explicit choice to dismiss.
 
 ## get_component_api
 
@@ -52,7 +52,7 @@ Returns selected Sass settings with defaults, targets and token families. Unsupp
 }
 ```
 
-The hosted tool receives the supplied HTML. Use shareable markup only. To keep it in your browser, use the [playground](/playground).
+The hosted tool receives the supplied HTML. Use shareable markup only. For private code, [review the template using only a component ID](/workflows#review-a-private-template).
 
 This example triggers `button.parts.root.attributes.type.required`. Add `type="button"` for a non-submitting action or `type="submit"` to submit a form.
 

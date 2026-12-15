@@ -1,16 +1,16 @@
 # Getting started
 
-USWDS MCP gives your coding agent examples and implementation checks for the U.S. Web Design System. You can also [try the validator](/playground) without connecting a client.
+If your coding client supports remote MCP servers over Streamable HTTP, you can use the hosted prototype without installing a package or creating an account.
 
 ## Connect your client
 
-Choose a remote MCP server with Streamable HTTP transport. Name it `uswds` and enter this endpoint.
+Add a remote server named `uswds`. Select Streamable HTTP and enter the following URL in the client's MCP settings.
 
 ```text
 https://uswds-mcp.jbhutch01.workers.dev/mcp
 ```
 
-No credentials are required. For clients that accept URL-based JSON configuration, add this entry to your existing server list.
+If your client uses an `mcpServers` JSON configuration, merge the `uswds` entry into its existing list.
 
 ```json
 {
@@ -22,16 +22,23 @@ No credentials are required. For clients that accept URL-based JSON configuratio
 }
 ```
 
-Reconnect the client and ask it to call `list_components`. Check that the response includes Accordion and Modal.
+## Verify the connection
 
-## Start with an example
+Reconnect the client. In a new conversation, ask your agent the following.
 
-> Use the USWDS MCP to show me a bordered accordion. Explain which IDs to change if I render it twice and how to test the keyboard behavior.
+> Call list_components on the uswds server. Which USWDS version and component IDs does it return?
 
-[Browse Accordion](/components/accordion) to try the same example with USWDS styles and scripts.
+The response should include `accordion` and `modal`. If the tools are missing, check that the server is enabled and that the URL ends in `/mcp`. Opening the endpoint in a browser does not test an MCP connection.
 
-## Review a private template
+## Run locally
 
-> Call get_component_api for accordion with the component ID only. Review my PHP template locally. Flag mismatched IDs and missing attributes, then list what needs a browser check. Keep my source and rendered HTML local.
+From a project checkout with Node.js 24.22+ on the 24.x line and pnpm 12, run the following commands.
 
-The hosted validator receives any markup passed to it. For private snippets, use the [browser playground](/playground) or compare the template to the API locally. [Read about privacy](/about).
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Use `http://127.0.0.1:8787/mcp` in place of the hosted URL. Keep the process running while you use the tools.
+
+Next, [try a review prompt](/workflows) or [check what leaves your client](/about).

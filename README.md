@@ -31,24 +31,7 @@ Try asking “Give me a bordered USWDS accordion I can paste into a page.”
 
 ## Component coverage
 
-Run `validate_component` once per component ID on a mixed page. For example, checking Card leaves links styled as buttons to a separate Button check.
-
-| Specification | Examples | Static checks include | Still needs review |
-| --- | ---: | --- | --- |
-| [Accordion](src/components/accordion.ts) | 5 | Headings, trigger attributes and panel references | Keyboard behavior and synchronized state |
-| [Alert](src/components/alert.ts) | 9 | Body, text, heading elements and modifier placement | Announcement timing and urgency |
-| [Checkbox](src/components/checkbox.ts) | 2 | Input type, unique IDs, label references and tile placement | Group labels, order and interaction |
-| [Button](src/components/button.ts) | 10 | Explicit native button type or nonempty link destination | Accessible names, activation and form intent |
-| [Breadcrumb](src/components/breadcrumb.ts) | 2 | Navigation label attribute, ordered list, ancestor links and final item's `aria-current="page"` | Label resolution, hierarchy, current styling and truncation |
-| [Card](src/components/card.ts) | 3 | Container, header and media structure, heading elements and modifiers | Reading order, image alternatives and nested actions |
-| [Text input](src/components/text-input.ts) | 5 | Explicit label, unique ID, description IDs and error message association | Input type, hint content, announcements and disabled behavior |
-| [Radio buttons](src/components/radio.ts) | 2 | Option labels, fieldset and legend, shared name and at most one initial selection | Form ownership, distinct submitted values and keyboard interaction |
-| [Banner](src/components/banner.ts) | 4 | Accordion wrapper, companion classes, button state and panel ID | Site eligibility, language, images and keyboard toggling |
-| [Modal](src/components/modal.ts) | 3 | Openers, unique dialog and heading IDs, description references and dismissal controls | Focus behavior, Escape, action handlers and accessible names |
-
-For `modal`, supply server-rendered HTML before USWDS moves attributes to its dialog wrapper. Include the opener alongside the dialog. The supported pattern uses a heading inside the dialog, one or more `data-open-modal` triggers and at least one `data-close-modal` action. Programmatic-only dialogs and custom dismissal mechanisms are outside this pattern. Use `banner` to check the embedded banner accordion.
-
-Use `text-input` and `radio` as the form component IDs. Text Input covers single-line fields with explicit USWDS labels. Radio assumes one question per fieldset and counts individual options. Include the surrounding fieldset and referenced labels or messages when checking fragments.
+See the [validation coverage table](docs/coverage.md) for component IDs, example counts, automated checks and manual review steps. The [component specifications](src/components/) define the supported patterns.
 
 Use `list_examples` for IDs. The generator renders [USWDS 3.14.0](https://github.com/uswds/uswds/tree/v3.14.0/packages) templates. Checkbox, Radio, Text Input and Button links use Twig arguments with a null JSON fixture path. Text Input extracts the single-line field from a paired input and textarea demo. Button variants inherit Storybook defaults. Breadcrumb demos use a normalized navigation label and placeholder destinations. See [USWDS notices](https://github.com/uswds/uswds/blob/v3.14.0/LICENSE.md) when using assets.
 
@@ -108,13 +91,11 @@ The standalone function returns the checks and diagnostics. The Worker adds upst
 
 ## Documentation site
 
-Run `pnpm docs:dev` for the local VitePress site. The [page generator](scripts/docs-pages.ts) reads the same registry as the Worker. Only pinned upstream examples are written to preview frames. The [playground](docs/.vitepress/theme/Playground.vue) uses the shared parser in the browser without sending or executing submitted markup.
+Run `pnpm docs:dev` to read the [server guide](docs/guide.md) locally. The six Markdown pages use the default VitePress theme and build independently of the Worker.
 
-- `pnpm docs:build` generates static files under `docs/.vitepress/dist`.
-- `pnpm docs:preview` serves the most recent build locally.
-- `pnpm docs:test` rebuilds and checks the site in Chrome, including all example frames, mobile layouts and local validation.
-
-The documentation build is independent of the Worker deployment. Re-run the docs build after changing the pinned release or example catalog.
+- `pnpm docs:build` writes the static site to `docs/.vitepress/dist`.
+- `pnpm docs:preview` serves that build locally.
+- `pnpm docs:test` checks the build, the tool examples and the coverage table against the MCP registry.
 
 ## Develop and verify
 

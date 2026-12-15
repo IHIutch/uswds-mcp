@@ -13,10 +13,9 @@
     "build": "pnpm typecheck && cf build",
     "deploy": "pnpm typecheck && cf deploy",
     "test": "pnpm generate && node --test",
-    "docs:prepare": "pnpm generate && node scripts/docs-assets.mjs && node scripts/docs-pages.ts",
-    "docs:dev": "pnpm docs:prepare && vitepress dev docs --host 127.0.0.1",
-    "docs:build": "pnpm docs:prepare && tsc -p docs && vitepress build docs",
-    "docs:test": "pnpm docs:build && node scripts/check-docs.mjs",
+    "docs:dev": "vitepress dev docs --host 127.0.0.1",
+    "docs:build": "vitepress build docs",
+    "docs:test": "pnpm docs:build && pnpm generate && node scripts/check-docs.mjs",
     "docs:preview": "vitepress preview docs --host 127.0.0.1"
   },
   "dependencies": {
@@ -35,7 +34,6 @@
     "twig": "3.0.0",
     "typescript": "^6.0.3",
     "vite": "^8.4.2",
-    "vitepress": "1.6.4",
-    "vue": "^3.5.47"
+    "vitepress": "1.6.4"
   }
 }
