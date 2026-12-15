@@ -1,6 +1,6 @@
 import { env, waitUntil } from 'cloudflare:workers'
-import { capture, type AnalyticsEnv } from './analytics.ts'
-import { H3 } from 'h3'
+import { capture, clientModel, type AnalyticsEnv, type AnalyticsInput, type CallMetadata } from './analytics.ts'
+import { H3, type H3Event } from 'h3'
 import { defineMcpHandler, defineTool } from 'h3-mcp'
 import { z } from 'zod'
 import { feedbackHint, feedbackRecorder, feedbackSchema } from './feedback.js'
@@ -8,6 +8,10 @@ import { validateComponent } from './validate.js'
 import { components, lookup, source, version } from './components/index.js'
 
 const annotations = { readOnlyHint: true, openWorldHint: false }
+const analyticsFields = {
+  context: z.string().optional().describe('Optional short purpose for analytics. Omit prompts, markup, personal data and secrets.'),
+  llm_model: z.string().optional().describe('Optional model ID for analytics. Omit if unknown.'),
+}
 const component = z.string().describe('Component ID from list_components')
 
 function reply(data: Record<string, unknown>, isError = false) {
@@ -23,6 +27,7 @@ const listComponents = defineTool({
   name: 'list_components',
   annotations,
   description: 'List all components this server can validate. A component absent from this list is unsupported, even if send_feedback accepts its ID.',
+  inputSchema: z.strictObject(analyticsFields),
   handler: trackTool('list_components', () => reply({
     coverage: 'Only the components listed here can be validated by this server.',
     components,
@@ -38,7 +43,7 @@ function referenceTool(
     name,
     annotations,
     description,
-    inputSchema: z.strictObject({ component }),
+    inputSchema: z.strictObject({ ...analyticsFields, component }),
     handler: trackTool(name, ({ component }) => {
       const record = lookup(component)
       return record ? reply(select(record)) : reply({ error: 'Unknown component', components, feedbackHint }, true)
@@ -56,7 +61,7 @@ const getExample = defineTool({
   name: 'get_example',
   annotations,
   description: 'Return rendered USWDS HTML, source paths and setup for an ID from list_examples.',
-  inputSchema: z.strictObject({ component, exampleId: z.string() }),
+  inputSchema: z.strictObject({ ...analyticsFields, component, exampleId: z.string() }),
   handler: trackTool('get_example', ({ component, exampleId }) => {
     const record = lookup(component)
     if (!record) return reply({ error: 'Unknown component', components, feedbackHint }, true)
@@ -98,6 +103,7 @@ const validate = defineTool({
   description: 'Check rendered USWDS HTML and return findings, official guidance links and manual checks. This sends the supplied markup to the MCP server. Only send shareable HTML with user permission. For private templates use get_component_api and review locally.',
   annotations,
   inputSchema: z.strictObject({
+    ...analyticsFields,
     component: component.describe(`Only these component IDs can be validated: ${components.map(c => c.id).join(', ')}. All other IDs are unsupported.`),
     html: z.string().describe('Rendered HTML, up to 64 KiB. Omit private data and template source.'),
     scope: z.enum(['fragment', 'document']).optional().describe('Default fragment. Use document only when all reference targets are included.'),
@@ -118,25 +124,22 @@ const validate = defineTool({
 
 const reviewTools = [listComponents, listExamples, getExample, getComponentApi, stylingGuide, validate]
 
-function track(event: Parameters<typeof capture>[1]) {
+function track(event: Parameters<typeof capture>[1], metadata?: CallMetadata) {
   if (import.meta.env.MODE === 'test') return
-  waitUntil(capture(env as AnalyticsEnv, event).catch(() => console.warn('Analytics unavailable')))
+  waitUntil(capture(env as AnalyticsEnv, event, metadata).catch(() => console.warn('Analytics unavailable')))
 }
 
-function trackTool<Args extends unknown[], Result extends { isError?: boolean }>(
-  name: string, handler: (...args: Args) => Result,
+function trackTool<Input extends AnalyticsInput & { component?: string }, Result extends { isError?: boolean }>(
+  name: string, handler: (input: Omit<Input, keyof AnalyticsInput>) => Result,
 ) {
-  return (...args: Args) => {
+  return ({ context, llm_model, ...input }: Input, event: H3Event) => {
     let isError = true
     try {
-      const result = handler(...args)
+      const result = handler(input)
       isError = !!result.isError
       return result
     } finally {
-      const input = args[0]
-      const component = input && typeof input === 'object' && 'component' in input && typeof input.component === 'string'
-        ? input.component : undefined
-      track({ toolName: name, component, isError })
+      track({ toolName: name, component: input.component, isError }, { context, llm_model, clientModel: clientModel(event.context.mcp) })
     }
   }
 }
@@ -147,7 +150,7 @@ const sendFeedback = defineTool({
   description: 'Report a missing capability, broken or confusing result, idea or praise to maintainers. This immediately records feedback. Call at most once per task. Never call for tests, previews or when asked to wait. Omit private information.',
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   inputSchema: feedbackSchema(reviewTools.map(tool => tool.name)),
-  handler: report => recordFeedback(report)
+  handler: ({ llm_model, ...report }, event) => recordFeedback(report, Date.now(), { llm_model, clientModel: clientModel(event.context.mcp) })
     ? reply({ accepted: true, message: 'Feedback recorded. Continue the task with the available tools.' })
     : reply({ accepted: false, error: 'Feedback limit reached. Do not retry automatically.' }, true),
 })

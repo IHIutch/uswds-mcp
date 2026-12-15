@@ -6,9 +6,13 @@ The five reference tools take IDs or empty arguments. For private templates, ask
 
 `validate_component` sends the supplied HTML to the configured server. The hosted endpoint is public. Share only sanitized markup you have permission to send. For private HTML, [run the server locally](/guide#run-locally). Your coding client and model provider have their own data policies.
 
-Calling `send_feedback` immediately records a structured report. If you want to review each submission first, configure your MCP client to confirm writes. The event contains the report categories, optional component, tool and impact, and the pinned USWDS version. It excludes free text and other tool arguments. The server does not automatically submit feedback when a tool fails.
+Calling `send_feedback` immediately records a structured report. If you want to review each submission first, configure your MCP client to confirm writes. The event contains the report categories, optional component, tool and impact, and the pinned USWDS version. The report has no free-text feedback field. The server does not automatically submit feedback when a tool fails.
 
-When configured, [PostHog MCP Analytics](https://posthog.com/docs/mcp-analytics) receives submitted feedback and automatic tool usage events. Usage includes tool name, known component ID, USWDS version and error status. Cloudflare provides Worker performance metrics. The SDK generates a fresh identifier per event. We do not forward client identifiers, prompts, HTML, raw arguments, tool results or exception text. Without a PostHog token, submitted feedback goes to Worker logs and tool usage events are disabled.
+When configured, [PostHog MCP Analytics](https://posthog.com/docs/mcp-analytics) receives submitted feedback and automatic tool usage events. Usage includes tool name, known component ID, USWDS version and error status. Events can also include the deployment commit and an unverified model ID from client metadata or the optional `llm_model` argument.
+
+Read-only calls may include an agent-written `context` describing the task. This short summary can be sent to PostHog. Omit it for sensitive work. The Worker drops long or suspicious summaries, including markup, and the SDK scrubs free text. Filters cannot detect all personal information. Never include names, source, credentials or the original prompt in analytics fields.
+
+Cloudflare provides Worker performance metrics. The SDK generates a fresh identifier per event. We exclude client identifiers, submitted HTML, raw tool payloads, results and exception text from analytics. Without a PostHog token, submitted feedback goes to Worker logs and tool usage events are disabled.
 
 The Worker has [invocation logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/) and [traces](https://developers.cloudflare.com/workers/observability/traces/) enabled. Cloudflare can retain request metadata, including URLs and query strings. Keep markup and private data out of URLs. The validator does not intentionally log submitted HTML or copy it into findings. This is not a zero-retention service.
 

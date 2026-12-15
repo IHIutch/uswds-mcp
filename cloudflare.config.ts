@@ -1,5 +1,8 @@
-import { defineConfig } from 'cf/config'
+/// <reference types="node" />
+import { bindings, defineConfig } from 'cf/config'
 import * as entrypoint from './src/server.ts' with { type: 'cf-worker' }
+
+const commit = process.env.WORKERS_CI_COMMIT_SHA
 
 export default defineConfig({
   worker: {
@@ -8,6 +11,7 @@ export default defineConfig({
     workersDev: true,
     compatibilityDate: '2026-12-08',
     entrypoint,
+    env: { MCP_SERVER_BUILD: commit ? bindings.text(commit) : undefined },
     observability: { enabled: true, traces: { enabled: true } },
   },
 })
