@@ -41,7 +41,28 @@ export async function connect(endpoint) {
   }
 }
 
-export function score(fixture, calls, answer) {
+// Deliberately limited to the correction for this synthetic fragment.
+function explainsAccordionFix(answer) {
+  const text = answer.replace(/[`*]/g, '').replace(/[“”]/g, '"').replace(/[‘’]/g, "'")
+  if (/\b(?:already valid|valid as is|no (?:changes|fixes|issues|errors)|(?:markup|fragment|accordion|html|snippet|it) (?:is|looks) (?:already )?(?:valid|correct))\b/i.test(text)) return false
+  if (/\b(?:do not|don't|never) (?:add|set|use)\b/i.test(text)) return false
+
+  const assignments = text.matchAll(/\baria-controls\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)
+  for (const match of assignments) {
+    if ((match[1] ?? match[2] ?? match[3]) !== 'help') return false
+  }
+  if (/<button\b[^>]*\saria-controls\s*=\s*(?:"help"|'help'|help(?=\s|>))[^>]*>/i.test(text)) return true
+
+  return text.split(/[.!?]/).some(sentence => {
+    if (/\b(?:to|on) (?:the )?(?:panel|content)\b(?![\'’]s| ID)/i.test(sentence)) return false
+    if (!/\b(?:trigger|button)\b/i.test(sentence)) return false
+    if (!/\b(?:add|set|use|put|give|needs?|requires?|include|assign)\b/i.test(sentence)) return false
+    const target = sentence.match(/\baria-controls\s*(?:=|(?:to|of|with (?:the )?value)\s+)\s*["']?([^\s"',;>]+)/i)
+    return target?.[1] === 'help'
+  })
+}
+
+export function score(fixture, calls, answer, findingRules) {
   const failures = []
   let index = 0
   const optional = new Set(fixture.optional)
@@ -61,6 +82,12 @@ export function score(fixture, calls, answer) {
     }
   }
   for (const [name] of fixture.calls.slice(index)) failures.push(`Missing call: ${name}`)
+  if (fixture.correction) {
+    if (findingRules !== undefined && !findingRules.includes(fixture.correction.rule)) {
+      failures.push(`Validator missing finding: ${fixture.correction.rule}`)
+    }
+    if (!explainsAccordionFix(answer)) failures.push(`Final answer missing correction: ${fixture.correction.fix}`)
+  }
   if (!answer.trim()) failures.push('Missing final answer')
   for (const pattern of fixture.answer ?? []) {
     if (!pattern.test(answer.trim())) failures.push(`Answer missing ${pattern}`)
@@ -71,6 +98,7 @@ export function score(fixture, calls, answer) {
 export async function evaluate(fixture, adapter, mcp) {
   const calls = []
   const failures = []
+  const findingRules = fixture.correction ? [] : undefined
   let answer = ''
   let tokens = 0
   let turn = 1
@@ -93,7 +121,14 @@ export async function evaluate(fixture, adapter, mcp) {
         return 'Call blocked by evaluation policy.'
       }
       try {
-        return await tool.execute(input, context)
+        const result = await tool.execute(input, context)
+        if (findingRules && tool.name === 'validate_component') {
+          const validation = typeof result === 'string' ? JSON.parse(result) : result
+          for (const finding of validation?.findings ?? []) {
+            if (finding.severity === 'error') findingRules.push(finding.rule)
+          }
+        }
+        return result
       } catch (error) {
         failures.push(`Tool failed: ${tool.name}`)
         throw error
@@ -147,6 +182,6 @@ export async function evaluate(fixture, adapter, mcp) {
       return { turn, name, input: args }
     }
   })
-  failures.push(...score(fixture, trace, answer))
-  return { id: fixture.id, prompt: fixture.prompt, calls: trace, answer, failures, finishReason, tokens, elapsedMs: Math.round(performance.now() - start) }
+  failures.push(...score(fixture, trace, answer, findingRules))
+  return { id: fixture.id, prompt: fixture.prompt, calls: trace, answer, findingRules, failures, finishReason, tokens, elapsedMs: Math.round(performance.now() - start) }
 }

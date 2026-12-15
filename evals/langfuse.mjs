@@ -14,10 +14,10 @@ export function client() {
   return new LangfuseClient()
 }
 
-function itemFor({ id, prompt, calls, optional = [], answer = [] }) {
+function itemFor({ id, prompt, calls, optional = [], answer = [], correction }) {
   return {
     id: `${name}-${id}`, datasetName: name, input: prompt,
-    expectedOutput: { calls, optional, answer: answer.map(pattern => pattern.toString()) },
+    expectedOutput: { calls, optional, ...(correction && { correction }), answer: answer.map(pattern => pattern.toString()) },
     metadata: { caseId: id },
   }
 }

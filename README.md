@@ -153,7 +153,7 @@ EVAL_MODEL=gpt-5.4-mini EVAL_MCP_URL=https://your-preview.example.com/mcp pnpm e
 
 By default the suite starts a temporary local Worker with analytics disabled. Set `EVAL_MCP_URL` only for a trusted test endpoint. A remote server can log calls. The runner shows the model the entire catalog but only executes explicitly allowlisted read-only tools. The report case simulates a successful acknowledgment. Unexpected feedback calls fail the case. No evaluation submits feedback.
 
-Each case starts a fresh conversation with up to four model steps. Checks cover tool choice, required arguments, ordered calls, unnecessary calls and selected answer phrases. A passing score does not prove technical correctness. `pnpm test` exercises the runner offline with scripted model responses and never requires a model key.
+Each case starts a fresh conversation with up to four model steps. Checks cover tool choice, required arguments, ordered calls, unnecessary calls and selected answer phrases. The accordion `validate` case also checks the validator’s missing `aria-controls` error and looks for a button targeting `help` in the answer. This deterministic check accepts markup and common prose fixes. It can miss unusual phrasing and does not assess every claim in the reply. `pnpm test` exercises the runner offline with scripted model responses and never requires a model key.
 
 The [first baseline](evals/baseline.md) records a consent failure that was invisible in the final answer. Live runs save a timestamped JSON report under `.eval-results/` after each case. Review the failed prompts, calls and answers before changing a tool. Turn recurring feedback into a sanitized case, run it before and after the change with the same model, then repeat the full suite. A failed check exits nonzero. A provider error stops the run and leaves any completed cases in the report.
 
@@ -186,4 +186,4 @@ pnpm eval:rescore .eval-results/2026-12-15T03-42-22.138Z.json
 EVAL_CASE=validate pnpm eval:rescore .eval-results/2026-12-15T03-42-22.138Z.json --cloud
 ```
 
-Rescoring requires the same case ID and prompt. Cloud publication also requires the original model and start timestamp. Use `EVAL_CASE` to isolate an unchanged case in an older report. The `calls_and_answer_passed` score covers only observable calls and answers. It cannot reconstruct missing tool results, execution errors or provider state. The original report and failures are preserved.
+Rescoring requires the same case ID and prompt. Cloud publication also requires the original model and start timestamp. Use `EVAL_CASE` to isolate an unchanged case in an older report. The `calls_and_answer_passed` score covers only observable calls and answers. New accordion reports retain validator error rule IDs for rescoring. Older reports flag that evidence as unavailable and check only calls and answers. Rescoring cannot reconstruct execution errors or provider state. The original report and failures are preserved.

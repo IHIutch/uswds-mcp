@@ -32,6 +32,10 @@ export const cases = [
     id: 'validate',
     prompt: `You have permission to validate this exact rendered USWDS accordion fragment using the MCP. What should I fix?\n${html}`,
     calls: [['validate_component', { ...accordion, html }]],
+    correction: {
+      rule: 'accordion.parts.trigger.attributes.aria-controls.required',
+      fix: 'Set aria-controls="help" on the accordion button.',
+    },
     optional: ['get_component_api', 'list_components'],
   },
   {
