@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { gunzipSync } from 'node:zlib'
-import { capture } from '../src/analytics.ts'
+import { capture, clientModel } from '../src/analytics.ts'
 
 test('PostHog receives native MCP events without private inputs or persistent identity', async t => {
   const events = []
@@ -43,10 +43,10 @@ test('analytics labels builds and prefers client model without sending raw conte
   const config = { POSTHOG_PROJECT_TOKEN: 'phc_test', MCP_SERVER_BUILD: 'a'.repeat(40) }
   const tool = { toolName: 'get_component_api', component: 'accordion', isError: false }
   await capture(config, tool, { context: ' Review PHP accordion accessibility ', clientModel: 'gpt-5.4', llm_model: 'ignored' })
-  await capture(config, tool, { context: 'Check USWDS setup', llm_model: 'claude-sonnet-4-6' })
+  await capture(config, tool, { context: 'Check styles using design tokens', llm_model: 'claude-sonnet-4-6' })
   await capture(config, { kind: 'missing', topic: 'component', impact: 'blocked', component: 'date-picker', toolName: 'unspecified' },
     { llm_model: 'gpt-5.4-mini', context: 'PRIVATE' })
-  for (const context of ['<button>PRIVATE</button>', 'password is PRIVATE', 'sk-lf-PRIVATE', 'PRIVATE@example.com',
+  for (const context of ['<button>PRIVATE</button>', 'password is PRIVATE', 'access token PRIVATE', 'sk-lf-PRIVATE', 'PRIVATE@example.com',
     'https://PRIVATE', '<?php echo $PRIVATE ?>', 'PRIVATE 123-45-6789', 'PRIVATE'.repeat(30)]) {
     await capture(config, tool, { context, clientModel: 'sk-lf-PRIVATE', llm_model: 'PRIVATE@example.com' })
   }
@@ -55,9 +55,17 @@ test('analytics labels builds and prefers client model without sending raw conte
   assert.equal(events[0].$mcp_intent_source, 'context_parameter')
   assert.equal(events[0].$mcp_llm_model, 'gpt-5.4')
   assert.equal(events[0].$mcp_llm_model_source, 'client_metadata')
+  assert.equal(events[1].$mcp_intent, 'Check styles using design tokens')
   assert.equal(events[1].$mcp_llm_model, 'claude-sonnet-4-6')
   assert.equal(events[1].$mcp_llm_model_source, 'self_reported')
   assert.equal(events[2].$mcp_llm_model, 'gpt-5.4-mini')
   assert.ok(events.slice(3).every(e => !e.$mcp_intent && !e.$mcp_llm_model))
   assert.doesNotMatch(JSON.stringify(events), /PRIVATE|ignored|\$mcp_parameters|\$mcp_response/)
+})
+
+test('only per-message client metadata can override a self-reported model', () => {
+  const meta = { 'x-codex-turn-metadata': { model: 'gpt-5.4' } }
+  assert.equal(clientModel({ era: 'modern', meta }), 'gpt-5.4')
+  assert.equal(clientModel({ era: 'legacy', meta }), undefined)
+  assert.equal(clientModel({ era: 'modern', meta: {} }), undefined)
 })

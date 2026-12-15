@@ -42,7 +42,7 @@ Set the Worker binding `POSTHOG_PROJECT_TOKEN` to the project token and `POSTHOG
 
 The [PostHog custom dispatcher SDK](https://posthog.com/docs/mcp-analytics/installation/typescript#custom-dispatchers) emits one `$mcp_tool_call` per reference or validation handler invocation and one `$mcp_feedback` per accepted report. The Worker schedules delivery in the background. Review the MCP Analytics dashboard and filter events by `$mcp_feedback_type` or `$mcp_feedback_component`. Delivery is best effort. Requests rejected before a handler runs are excluded. Validation findings count as successful tool execution.
 
-Like [Nuxt’s MCP server](https://github.com/nuxt/nuxt.com/blob/main/server/mcp/index.ts), the six read-only tools accept optional `context` for a short task summary. Every tool accepts optional `llm_model`. A supported client model in Codex turn metadata takes precedence. Both fields are unverified. Cloudflare Workers Builds supplies `WORKERS_CI_COMMIT_SHA` at build time for PostHog’s server build field.
+Like [Nuxt’s MCP server](https://github.com/nuxt/nuxt.com/blob/main/server/mcp/index.ts), the six read-only tools accept optional `context` for a short task summary. Every tool accepts optional `llm_model`. On MCP 2026-07-28, a model ID in Codex turn metadata takes precedence. On the earlier handshake-based protocol versions, h3-mcp can share metadata across calls in a batch, so we use only the model ID supplied with each tool call. Both fields are unverified. Cloudflare Workers Builds supplies `WORKERS_CI_COMMIT_SHA` at build time for PostHog’s server build field.
 
 Use aggregate intent and feedback patterns to write sanitized, synthetic cases. Production calls never populate Langfuse automatically. Each event uses a fresh SDK-generated ID, so user counts and conversation paths are unreliable. See [data handling](docs/about.md).
 
@@ -131,6 +131,8 @@ Use Node.js 24.22+ on the 24.x line and pnpm 12. Run `pnpm install --frozen-lock
 
 The [Chrome tests](test/server.test.mjs) open and collapse all four banners with Enter. They check focus entering each dialog, Escape closing default and large dialogs, and forced-action dialogs staying open until an explicit choice. A second opener exercises focus restoration to the activating control. These tests run on the examples with pinned scripts. Static validation cannot establish keyboard or screen reader behavior on a consumer page.
 
+Run `pnpm check` before submitting a pull request to typecheck and run the offline test suite. No application secrets are required.
+
 ### GitHub deployments
 
 Cloudflare Workers Builds runs `pnpm typecheck` before deploying. Pushes to `main`, including merged pull requests, publish to `https://uswds-mcp.com/mcp`. Existing clients can continue to use `https://uswds-mcp.jbhutch01.workers.dev/mcp`.
@@ -174,6 +176,8 @@ pnpm eval:sync
 EVAL_CASE=validate pnpm eval:cloud
 pnpm eval:cloud
 ```
+
+To sync and then run a paid Cloud experiment in one step, run `pnpm eval:sync-and-run` from the checkout you want to publish. This updates the shared dataset before invoking OpenAI. Use `pnpm eval:cloud` alone to test against the current dataset without changing it. Neither operation runs on a schedule.
 
 Sync creates the `uswds-mcp` dataset if needed and updates its managed items by stable ID. Edit [cases.mjs](evals/cases.mjs) and sync again to change prompts or expectations. Matching items are skipped. Unrelated items stay untouched. The runner rejects stale cases before calling the model and never runs arbitrary prompts added through the dashboard.
 

@@ -19,11 +19,21 @@ const feedbackTypes = {
 export type AnalyticsInput = { context?: string, llm_model?: string }
 export type CallMetadata = AnalyticsInput & { clientModel?: unknown }
 
+// h3-mcp shares metadata across concurrent legacy batch entries. Only the
+// modern transport guarantees one RPC message per event.
+export function clientModel(request?: { era?: string, meta?: Record<string, unknown> }) {
+  if (request?.era !== 'modern') return
+  const turn = request.meta?.['x-codex-turn-metadata']
+  return turn && typeof turn === 'object' && 'model' in turn ? turn.model : undefined
+}
+
 // Accept short task descriptions only. The SDK also scrubs free text before dispatch.
 function safeIntent(value?: string) {
   const intent = value?.trim()
   if (!intent || intent.length > 160 || !/^[\p{L}\p{N} ,.'’()-]+$/u.test(intent)) return
-  if (/\b(?:password|passwd|token|secret|credential|authorization|bearer|api[ -]?key|ssn|sk-|ghp-|phc-)|\d{4}|\d[\s().-]*\d[\s().-]*\d[\s().-]*\d/i.test(intent)) return
+  const task = intent.replace(/\b(?:design|color|spacing|theme|typography|font|size|uswds)[ -]tokens?\b/gi, '')
+  if (/\b(?:password|passwd|token|secret|credential|authorization|bearer|api[ -]?key|ssn|sk-|ghp-|phc-)/i.test(task)) return
+  if (/\d(?:[\s().-]*\d){3}/.test(intent)) return
   return intent
 }
 

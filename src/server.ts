@@ -1,5 +1,5 @@
 import { env, waitUntil } from 'cloudflare:workers'
-import { capture, type AnalyticsEnv, type AnalyticsInput, type CallMetadata } from './analytics.ts'
+import { capture, clientModel, type AnalyticsEnv, type AnalyticsInput, type CallMetadata } from './analytics.ts'
 import { H3, type H3Event } from 'h3'
 import { defineMcpHandler, defineTool } from 'h3-mcp'
 import { z } from 'zod'
@@ -129,11 +129,6 @@ function track(event: Parameters<typeof capture>[1], metadata?: CallMetadata) {
   waitUntil(capture(env as AnalyticsEnv, event, metadata).catch(() => console.warn('Analytics unavailable')))
 }
 
-function clientModel(event: H3Event) {
-  const turn = event.context.mcp?.meta?.['x-codex-turn-metadata']
-  return turn && typeof turn === 'object' && 'model' in turn ? turn.model : undefined
-}
-
 function trackTool<Input extends AnalyticsInput & { component?: string }, Result extends { isError?: boolean }>(
   name: string, handler: (input: Omit<Input, keyof AnalyticsInput>) => Result,
 ) {
@@ -144,7 +139,7 @@ function trackTool<Input extends AnalyticsInput & { component?: string }, Result
       isError = !!result.isError
       return result
     } finally {
-      track({ toolName: name, component: input.component, isError }, { context, llm_model, clientModel: clientModel(event) })
+      track({ toolName: name, component: input.component, isError }, { context, llm_model, clientModel: clientModel(event.context.mcp) })
     }
   }
 }
@@ -155,7 +150,7 @@ const sendFeedback = defineTool({
   description: 'Report a missing capability, broken or confusing result, idea or praise to maintainers. This immediately records feedback. Call at most once per task. Never call for tests, previews or when asked to wait. Omit private information.',
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   inputSchema: feedbackSchema(reviewTools.map(tool => tool.name)),
-  handler: ({ llm_model, ...report }, event) => recordFeedback(report, Date.now(), { llm_model, clientModel: clientModel(event) })
+  handler: ({ llm_model, ...report }, event) => recordFeedback(report, Date.now(), { llm_model, clientModel: clientModel(event.context.mcp) })
     ? reply({ accepted: true, message: 'Feedback recorded. Continue the task with the available tools.' })
     : reply({ accepted: false, error: 'Feedback limit reached. Do not retry automatically.' }, true),
 })
