@@ -7,7 +7,7 @@ description: Find the arguments and responses for USWDS MCP tools that retrieve 
 
 The first five tools retrieve reference material. Only `validate_component` accepts HTML. The optional `send_feedback` tool records a structured report in one call.
 
-All tools accept an optional model ID in `llm_model`. Read-only tools also accept a short `context` for analytics, such as `Review accordion accessibility`. Omit these fields for private work. Keep prompts, code, personal data, and credentials out of both fields. [See data handling](/about).
+All tools accept an optional `llm_model` ID. Read-only tools also accept a short `context` for analytics, such as `Review accordion accessibility`. [See what gets recorded and how to opt out](/about).
 
 ## list_components
 

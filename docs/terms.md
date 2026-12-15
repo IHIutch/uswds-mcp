@@ -5,7 +5,7 @@ description: Terms for using the hosted USWDS MCP server, including permitted in
 
 # Terms of service
 
-These terms apply when you use the hosted server at `https://uswds-mcp.com/mcp`. Jonathan Hutchison operates this independent project. The USWDS team and the U.S. government have no affiliation with the service.
+These terms apply when you use the hosted server at `https://uswds-mcp.com/mcp`. USWDS MCP is an independent project with no affiliation with the USWDS team or the U.S. government.
 
 ## What you can send
 
