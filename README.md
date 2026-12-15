@@ -28,3 +28,11 @@ pnpm dev
 Connect your client to `http://127.0.0.1:8787/mcp`. For component changes, start with the [component specifications](src/components/README.md). For documentation changes, edit [docs/](docs/) and preview with `pnpm docs:dev`.
 
 Add or update tests for behavior changes and run `pnpm check` before opening a pull request. The offline suite needs Google Chrome and runs without API keys.
+
+### PostHog MCP Analytics
+
+When configured, the Worker sends tool usage events and accepted feedback to PostHog. See [data handling](docs/about.md) for what those events include.
+
+### Langfuse experiments
+
+Use `pnpm eval:cloud` to run synthetic agent prompts and compare traces and scores across runs in Langfuse. See the [eval baseline](evals/baseline.md) for example results.
