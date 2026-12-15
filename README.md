@@ -156,3 +156,34 @@ By default the suite starts a temporary local Worker with analytics disabled. Se
 Each case starts a fresh conversation with up to four model steps. Checks cover tool choice, required arguments, ordered calls, unnecessary calls and selected answer phrases. A passing score does not prove technical correctness. `pnpm test` exercises the runner offline with scripted model responses and never requires a model key.
 
 The [first baseline](evals/baseline.md) records a consent failure that was invisible in the final answer. Live runs save a timestamped JSON report under `.eval-results/` after each case. Review the failed prompts, calls and answers before changing a tool. Turn recurring feedback into a sanitized case, run it before and after the change with the same model, then repeat the full suite. A failed check exits nonzero. A provider error stops the run and leaves any completed cases in the report.
+
+### Langfuse experiments
+
+Use [Langfuse Cloud](https://langfuse.com/docs/evaluation/experiments/experiments-via-sdk) to compare runs of the same synthetic prompts. Set these variables in your shell or an ignored `.env.langfuse` in the repository root. Use the project key pair and base URL from **Project settings → API Keys**. Keep them out of the Worker and client configuration.
+
+```dotenv
+LANGFUSE_BASE_URL=https://us.cloud.langfuse.com
+LANGFUSE_PUBLIC_KEY=<your-project-id>
+LANGFUSE_SECRET_KEY=sk-lf-...
+```
+
+```sh
+pnpm eval:sync
+EVAL_CASE=validate pnpm eval:cloud
+pnpm eval:cloud
+```
+
+Sync creates the `uswds-mcp` dataset if needed and updates its managed items by stable ID. Edit [cases.mjs](evals/cases.mjs) and sync again to change prompts or expectations. Matching items are skipped. Unrelated items stay untouched. The runner rejects stale cases before calling the model and never runs arbitrary prompts added through the dashboard.
+
+Cloud runs use the same paid OpenAI calls, read-only tool restrictions and local reports as `pnpm eval`. Langfuse receives the synthetic prompts, expected calls and answer patterns, attempted calls and arguments, final answers, failures, timing, token counts, model, endpoint origin and tool names. Each case gets a `case_passed` score. Cloud commands fail if Langfuse rejects any score or fails to acknowledge the batch. Acceptance is asynchronous. Check the linked experiment for the final traces and scores. No production conversations are collected.
+
+### Rescore a saved report
+
+Use the current call and answer checks on a previous run without calling OpenAI or the MCP. Replace the filename with a local report. The first command stays local. The second publishes a separate experiment to Langfuse, so review the report for sensitive data first.
+
+```sh
+pnpm eval:rescore .eval-results/2026-12-15T03-42-22.138Z.json
+EVAL_CASE=validate pnpm eval:rescore .eval-results/2026-12-15T03-42-22.138Z.json --cloud
+```
+
+Rescoring requires the same case ID and prompt. Cloud publication also requires the original model and start timestamp. Use `EVAL_CASE` to isolate an unchanged case in an older report. The `calls_and_answer_passed` score covers only observable calls and answers. It cannot reconstruct missing tool results, execution errors or provider state. The original report and failures are preserved.

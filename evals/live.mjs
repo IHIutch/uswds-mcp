@@ -19,18 +19,27 @@ test('USWDS tool selection', async t => {
   const results = []
   mkdirSync('.eval-results', { recursive: true })
   console.log(`Model ${model} • ${endpoint ? new URL(endpoint).origin : 'local Worker'} • ${path}`)
-  for (const fixture of selected) {
+  const metadata = {
+    started, model, endpoint: endpoint ? new URL(endpoint).origin : 'local',
+    tools: mcp.tools.map(tool => tool.name),
+  }
+  async function run(fixture) {
     const adapter = createOpenaiChat(model, process.env.OPENAI_API_KEY)
     // Stop on provider or network errors instead of spending the rest of the run retrying.
     const result = await evaluate(fixture, adapter, mcp)
     results.push(result)
-    writeFileSync(path, JSON.stringify({
-      started, model, endpoint: endpoint ? new URL(endpoint).origin : 'local',
-      tools: mcp.tools.map(tool => tool.name), results,
-    }, null, 2) + '\n')
+    writeFileSync(path, JSON.stringify({ ...metadata, results }, null, 2) + '\n')
     await t.test(fixture.id, () => {
       assert.equal(result.failures.length, 0, result.failures.join('; '))
     })
+    return result
+  }
+  if (process.argv.includes('--cloud')) {
+    const { withTracing, runExperiment } = await import('./langfuse.mjs')
+    const url = await withTracing(lf => runExperiment(lf, selected, metadata, run))
+    if (url) console.log(url)
+  } else {
+    for (const fixture of selected) await run(fixture)
   }
   const passed = results.filter(result => !result.failures.length).length
   console.log(`${passed}/${results.length} passed • ${results.reduce((n, r) => n + r.tokens, 0)} reported tokens`)
