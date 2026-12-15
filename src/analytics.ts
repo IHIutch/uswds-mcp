@@ -92,16 +92,16 @@ function modelId(value: unknown) {
   return model
 }
 
-export type ToolOutcome =
-  | { failureReason: 'unknown_component' | 'unknown_example' | 'invalid_markup_length' | 'internal_error' }
+export type ToolOutcome = { markupBytes?: number } & (
+  | { failureReason: 'unknown_component' | 'unknown_example' | 'blank_markup' | 'markup_too_large' | 'internal_error' }
   | { valid: boolean | null, instances: number, findingRules: string[], findingsTruncated: boolean }
+)
 
 type ToolUsage = {
   toolName: string
   component?: string
   exampleId?: string
   scope?: 'fragment' | 'document'
-  markupCharacters?: number
   isError: boolean
   outcome?: ToolOutcome
 }
@@ -153,20 +153,21 @@ export async function capture(config: AnalyticsEnv, event: FeedbackEvent | ToolU
       extras: { kind, topic, component, impact }, raw: {},
     } })
   } else {
-    const { toolName, isError, component, exampleId, scope, markupCharacters, outcome } = event
+    const { toolName, isError, component, exampleId, scope, outcome } = event
+    const { markupBytes, ...response } = outcome ?? {}
     const knownComponent = component && catalog.feedbackComponents.includes(component) ? component : undefined
     const parameters = {
       component: knownComponent ?? lookupId(component),
       exampleId: lookupId(exampleId),
       scope,
-      markupCharacters,
+      markupBytes,
     }
     const failureReason = outcome && 'failureReason' in outcome ? outcome.failureReason : undefined
     client.captureToolCall({
       ...transport, ...model, intent: safeIntent(metadata.context), toolName, isError,
       errorType: failureReason,
       parameters: Object.values(parameters).some(value => value !== undefined) ? parameters : undefined,
-      response: outcome,
+      response: outcome ? response : undefined,
       properties: { ...properties, component: knownComponent },
     })
   }

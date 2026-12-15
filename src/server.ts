@@ -123,8 +123,10 @@ const validate = defineTool({
   handler: trackTool('validate_component', ({ component, html, scope }) => {
     const record = lookup(component)
     if (!record) return reply({ error: 'Unknown component', components, feedbackHint }, { failureReason: 'unknown_component' })
-    const result = validateComponent(record.spec, html, scope)
-    if ('error' in result) return reply(result, { failureReason: 'invalid_markup_length' })
+    const { markupBytes, ...result } = validateComponent(record.spec, html, scope)
+    if (result.failureReason) {
+      return reply({ error: result.error }, { failureReason: result.failureReason, markupBytes })
+    }
     const sources: Record<string, string> = record.sources
     const findings = result.findings.map(finding => ({
       ...finding,
@@ -133,6 +135,7 @@ const validate = defineTool({
     return reply({ ...result, findings, source, sources: record.sources }, {
       valid: result.valid,
       instances: result.instances,
+      markupBytes,
       findingRules: [...new Set(findings.map(finding => finding.rule))],
       findingsTruncated: result.truncated,
     })
@@ -163,7 +166,6 @@ function trackTool<Input extends AnalyticsInput & {
       track({
         toolName: name, component: input.component, exampleId: input.exampleId, isError, outcome,
         scope: input.html === undefined ? undefined : input.scope ?? 'fragment',
-        markupCharacters: input.html?.length,
       }, { context, llm_model, request: event })
     }
   }
