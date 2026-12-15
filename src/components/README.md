@@ -1,0 +1,55 @@
+# Component specifications
+
+Use [Accordion](accordion.ts), [Alert](alert.ts) and [Checkbox](checkbox.ts) as examples. Each file exports plain data. The [identity helper](define-component.ts) infers valid part names for parents, references and variants. There is no runtime schema library for these definitions.
+
+## Reading a part
+
+- Match by `selector` before checking `elements`. An anchor carrying the accordion button class should be identifiable as a trigger with the wrong element.
+- `parent` names the owning part. Check required parts per owner. An accordion can repeat headings and content, with one trigger per heading. Nested roots own their own descendants.
+- `required` means expected in the supported USWDS pattern. Omitted constraints make no claim. An optional part may be absent, as in the alert without a title.
+- `on` limits an attribute to specific HTML elements. For [Button](button.ts), check `type` on buttons and `href` on links. An `alternative` names another nonempty attribute that satisfies the requirement.
+- `position: 'last'` reserves an attribute for the final matching sibling. A child marked `requiredExceptLast` is required on each earlier parent. Each [Breadcrumb](breadcrumb.ts) list is checked independently.
+- `value` and `values` constrain a supplied attribute. `type: 'presence'` means even a literal "false" counts as present. `references` names a target part and its ID. Resolve IDs across the document, then check that the target belongs to the correct instance.
+- `external` describes related elements outside a root. [Text Input](text-input.ts) uses `labelledBy` on the ID to find an explicit label by its `for` value. Unrelated labels on the page are ignored.
+- `idrefs` checks every whitespace-separated ID against the document. A `requiredTarget` adds a class-dependent part requirement, such as an error message. Missing targets in fragments are unknown.
+- `group` checks options in their nearest fieldset for a caption, shared attribute and exclusive initial state. [Radio](radio.ts) assumes one question per fieldset. Cross-fieldset name collisions remain a manual check.
+- `withinRoot` limits a shared part class to its component. The upstream radio tile reuses the checkbox description class. A modifier's `sharedWith` names another selector that also uses that modifier, such as a textarea.
+- Variants describe a class or attribute on a named part. The checkbox tile belongs to the input. Bordered and multiselectable accordions can coexist. The inventory covers the supported examples and is not an exhaustive class allowlist.
+- Descriptions explain conventions. Review notes identify contextual and browser checks. For example, a heading can use h3 instead of the example h4. Only check synchronized hidden state after accordion JS has run.
+
+## Evidence and validation
+
+The [generator](../../scripts/generate.mjs) renders pinned Twig templates and extracts selected Sass defaults. The component files supply reviewed requirements, guidance and mappings. Resolve each path in `sources` against the returned `source` URL. Recheck these decisions on a version bump, including the JS and CSS. A template alone cannot establish every requirement.
+
+The [validator](../validate.ts) uses the component name and path into the API response as a stable rule ID. For example, `accordion.parts.trigger.attributes.aria-controls.references` points to `content.id`. The pinned template shows the relationship and [toggle.js](https://github.com/uswds/uswds/blob/v3.14.0/packages/uswds-core/src/js/utils/toggle.js) shows the ID lookup.
+
+| Input | Expected interpretation |
+| --- | --- |
+| Two instances with distinct prefixes and matching targets | Valid even if both use h3 headings |
+| Two panels with the same ID on a complete page | Ambiguous target. Report both locations and update each ID and matching control together. |
+| A trigger alone with a target outside the supplied fragment | Insufficient context. Request the surrounding rendered markup. |
+
+Selected fields from a finding for a control pointing to a missing panel on a complete page
+
+```json
+{
+  "rule": "accordion.parts.trigger.attributes.aria-controls.references",
+  "part": "trigger",
+  "attribute": "aria-controls",
+  "severity": "error",
+  "source": "packages/uswds-core/src/js/utils/toggle.js",
+  "fix": "Set aria-controls to the unique ID of the panel following this heading, without #."
+}
+```
+
+The validator matches class selectors and attribute presence selectors such as `[data-open-modal]`. A required part with no direct parent either belongs to its nearest root via `withinRoot` or references the root ID from outside. Each [Modal](modal.ts) needs its own opener and dismissal control. A missing external opener in a fragment leaves the result unknown.
+
+`classes` requires companion classes on the same element. A root with `composedBy` directly inside the named host uses the host specification. For example, [Banner](banner.ts) owns its embedded accordion and uses a header in place of a standalone accordion heading. Its IDs still participate in document-wide checks.
+
+The validator checks direct parent relationships in the parsed DOM. Declare `multiple: false` for a single child per parent. Undeclared modifiers are outside the checks. See [validation scope and privacy](../../README.md#validate-rendered-html).
+
+`pairedAfterParent` adds one-to-one pairing to an ID reference. In the supported accordion pattern the next element after each heading is its panel. Comments and whitespace are ignored. A mismatched trigger points to the expected panel location when available. Unreferenced panels remain inconclusive in incomplete fragments. Modal triggers deliberately allow many openers for the same dialog.
+
+`evidence` names a key in the pinned `sources` map. Attribute and variant rules can select a behavior script or a dedicated example template. Pairing comes from the rendered structure in the component template. The MCP adds the corresponding relative `source` to the finding. `impact` describes the potential user consequence without echoing input.
+
+For Button, `button.parts.root.attributes.href.required` applies to anchors. Its `links` evidence key identifies the standalone link template, while native button type checks use the default template. Treat existence in a template as evidence of a supported pattern. It does not establish that every alternative is inaccessible. When changing the pinned version, verify each selected source contains the relevant markup or behavior. If evidence is missing, remove the automated requirement or keep it as a manual review item until verified.

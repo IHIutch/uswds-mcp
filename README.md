@@ -1,13 +1,121 @@
 # USWDS MCP
 
-Help developers implement, review and correct U.S. Web Design System components with a coding agent. This independent project is unaffiliated with GSA and the USWDS team.
+An independent reference for developers using coding agents with the U.S. Web Design System. The Worker serves 45 USWDS 3.14.0 examples across ten components, implementation review guidance and Sass settings over Streamable HTTP. It also checks rendered markup against the same component specifications.
 
-[Private Project](https://github.com/users/IHIutch/projects/10) · [MVP milestone](https://github.com/IHIutch/uswds-mcp/milestone/1) · [Prototype and setup](https://github.com/IHIutch/uswds-mcp/tree/feat/accordion-stdio)
+[Private project](https://github.com/users/IHIutch/projects/10) · [MVP milestone](https://github.com/IHIutch/uswds-mcp/milestone/1) · [Roadmap and release checks](ROADMAP.md)
 
-## What works today
+## Connect to the prototype
 
-The public, read-only Worker at `https://uswds-mcp.jbhutch01.workers.dev/mcp` serves USWDS 3.14.0 accordion examples, implementation requirements and Sass setting references over Streamable HTTP. An agent can retrieve those references by ID and review a template locally. Automated markup validation is planned.
+Use `https://uswds-mcp.jbhutch01.workers.dev/mcp` as a Streamable HTTP endpoint in an MCP client. This public, read-only prototype requires no credentials. Reference tools accept IDs. The optional validator receives the HTML you supply. The endpoint is intended for MCP requests, not browser navigation.
 
-## Next steps
+```json
+{
+  "mcpServers": {
+    "uswds": {
+      "url": "https://uswds-mcp.jbhutch01.workers.dev/mcp"
+    }
+  }
+}
+```
 
-Start with [shared component requirements](https://github.com/IHIutch/uswds-mcp/issues/8), then [baseline accordion validation](https://github.com/IHIutch/uswds-mcp/issues/9). See the [roadmap and release checks](ROADMAP.md) for the ten-component MVP.
+Try asking “Give me a bordered USWDS accordion I can paste into a page.”
+
+| Tool | Example arguments |
+| --- | --- |
+| `list_components` | `{}` |
+| `list_examples` | `{"component":"accordion"}` |
+| `get_example` | `{"component":"accordion","exampleId":"bordered"}` |
+| `get_component_api` | `{"component":"accordion"}` |
+| `styling_guide` | `{"component":"accordion"}` |
+| `validate_component` | `{"component":"alert","html":"<div class='usa-alert'></div>"}` |
+
+## Component coverage
+
+See the [validation coverage table](docs/coverage.md) for component IDs, example counts, automated checks and manual review steps. The [component specifications](src/components/) define the supported patterns.
+
+Use `list_examples` for IDs. The generator renders [USWDS 3.14.0](https://github.com/uswds/uswds/tree/v3.14.0/packages) templates. Checkbox, Radio, Text Input and Button links use Twig arguments with a null JSON fixture path. Text Input extracts the single-line field from a paired input and textarea demo. Button variants inherit Storybook defaults. Breadcrumb demos use a normalized navigation label and placeholder destinations. See [USWDS notices](https://github.com/uswds/uswds/blob/v3.14.0/LICENSE.md) when using assets.
+
+**Prototype API change.** Accordion parts previously called `button` and `panel` are now `trigger` and `content`. Attribute definitions are structured objects. See the [component specification](src/components/README.md) for semantics and examples.
+
+## Review evidence
+
+`get_component_api` and `validate_component` distinguish the pinned `source` and `sources` paths from current USWDS links in `guidance`. Each finding’s `relatedGuidance` key selects the usage or accessibility section. Use `guidance.tests` for the official checklist. The steps in `review` and `manualChecks` describe expected behavior. They are not results from a browser or assistive technology session.
+
+See the [Accordion and Modal review examples](docs/workflows.md).
+
+## Review a PHP template or HTML snippet
+
+Try this prompt in a project with an accordion.
+
+> Use the USWDS MCP to review my accordion template. I render it twice on one page. Check the headings, button and panel relationships, initial state and whether two panels can stay open. Point to specific lines, suggest the smallest fix and tell me what still needs browser testing. Which Sass setting changes the button background?
+
+The agent compares your source with `get_component_api` and `get_example` in its own workspace. This workflow sends only IDs. Keep template source and private content out of remote tool calls.
+
+For example, a PHP loop with `aria-controls="panel-<?= $i ?>"` can look correct within one instance. If each instance restarts at zero, the second one will duplicate IDs. Use an instance prefix and a row key, and escape the identical value in both attributes. Likewise, `data-allow-multiple="false"` still enables multiple open panels. Omit the attribute to disable the behavior.
+
+The [PHP fixture](test/fixtures/benefits.php) is a local adaptation. To refresh the [rendered HTML](test/fixtures/benefits.html) after edits, run `php test/fixtures/benefits.php > test/fixtures/benefits.html`. The browser test uses that snapshot so PHP is optional.
+
+For the button background, `styling_guide` reports `$theme-accordion-button-background-color` and its pinned Sass default, `base-lightest`. The panel background uses a separate setting. Font family and icon position are listed as unsupported by this guide.
+
+## Validate rendered HTML
+
+**Calling the hosted `validate_component` sends markup to a public endpoint.** Use only shareable, sanitized HTML. The validator uses an inert HTML parser. It does not execute scripts or load resources. The validator does not intentionally log HTML or copy it into findings. [Cloudflare logs and traces](docs/about.md) can retain request metadata, including URLs. For private pages, use the local function below or connect your client to the local Worker.
+
+For example, this checkbox label points to a missing ID.
+
+```json
+{
+  "component": "checkbox",
+  "scope": "document",
+  "html": "<div class='usa-checkbox'><input class='usa-checkbox__input' type='checkbox' id='email'><label class='usa-checkbox__label' for='mail'>Email</label></div>"
+}
+```
+
+The finding `checkbox.parts.label.attributes.for.references` identifies the label and suggests matching the input ID. Change `for='mail'` to `for='email'` and run the same check again.
+
+- Default `fragment` scope treats absent external targets and missing surrounding context as unknown. Include the complete component subtree to check required children. Use `document` when the entire page is present. Missing targets then become errors.
+- `valid` is `false` for errors, `null` for unresolved checks without errors, and `true` when static checks pass. Warnings can accompany a pass. Always read `manualChecks` for contextual and interactive behavior.
+- Locations are one-based lines and columns in the supplied HTML. A missing part points to its expected parent. A duplicate ID can include a second location in `related`. Resolve each finding’s source path against the response’s `source` URL.
+- Limit input to 64 KiB of UTF-8. The response includes the first 50 findings and sets `truncated` if more exist. A clean result applies only to the selected component and the supported static requirements.
+
+### Run directly in Node without a server
+
+After installing dependencies, run from the project root with Node.js 24.22+.
+
+```sh
+node --input-type=module <<'JS'
+import { readFileSync } from 'node:fs'
+import { accordion } from './src/components/accordion.ts'
+import { validateComponent } from './src/validate.ts'
+
+const html = readFileSync('test/fixtures/benefits.html', 'utf8')
+console.log(validateComponent(accordion, html, 'document'))
+JS
+```
+
+The standalone function returns the checks and diagnostics. The Worker adds upstream source paths and the pinned version.
+
+## Documentation site
+
+Run `pnpm docs:dev` to read the [server guide](docs/guide.md) locally. The six Markdown pages use the default VitePress theme and build independently of the Worker.
+
+- `pnpm docs:build` writes the static site to `docs/.vitepress/dist`.
+- `pnpm docs:preview` serves that build locally.
+- `pnpm docs:test` checks the build, the tool examples and the coverage table against the MCP registry.
+
+## Develop and verify
+
+Use Node.js 24.22+ on the 24.x line and pnpm 12. Run `pnpm install --frozen-lockfile` once.
+
+- `pnpm dev` runs the Worker locally at `http://127.0.0.1:8787/mcp` via `cf dev`.
+- `pnpm build` generates the examples and Worker types, type-checks the project and builds the Worker.
+- `pnpm test` starts a temporary local Worker using the Cloudflare Vite plugin. The official MCP client exercises all six tools. Installed Google Chrome tests the returned markup and keyboard behavior offline. Set `CHROME_CHANNEL` to another installed Playwright Chromium channel if needed.
+- `pnpm deploy` publishes the current checkout to the configured Cloudflare Worker via `cf deploy`. Use the intended Cloudflare account.
+
+The [Chrome tests](test/server.test.mjs) open and collapse all four banners with Enter. They check focus entering each dialog, Escape closing default and large dialogs, and forced-action dialogs staying open until an explicit choice. A second opener exercises focus restoration to the activating control. These tests run on the examples with pinned scripts. Static validation cannot establish keyboard or screen reader behavior on a consumer page.
+
+To repeat the same test against the live deployment, run
+
+```sh
+MCP_URL=https://uswds-mcp.jbhutch01.workers.dev/mcp pnpm test
+```

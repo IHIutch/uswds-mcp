@@ -1,0 +1,330 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { checkValidation } from '../scripts/check-validation.mjs'
+import { readFileSync } from 'node:fs'
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
+import { chromium } from 'playwright-core'
+
+test('discover and use USWDS examples over Streamable HTTP', async t => {
+  let endpoint = process.env.MCP_URL
+  if (!endpoint) {
+    const { createServer } = await import('vite')
+    const server = await createServer({ server: { port: 0 }, logLevel: 'error' })
+    t.after(() => server.close())
+    await server.listen()
+    endpoint = new URL('/mcp', server.resolvedUrls.local[0])
+  }
+  const client = new Client({ name: 'smoke', version: '1' })
+  await client.connect(new StreamableHTTPClientTransport(new URL(endpoint)))
+  t.after(() => client.close())
+  const choices = await checkTools(client)
+  await checkValidation(t, client)
+
+  const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ offline: true })
+  for (const { id } of choices) {
+    const result = await client.callTool({ name: 'get_example', arguments: { component: 'accordion', exampleId: id } })
+    const { html, version, fixture, template, setup } = result.structuredContent
+    assert.equal(version, '3.14.0')
+    assert.match(fixture, /\.json$/)
+    assert.match(template, /\.twig$/)
+    assert.match(setup.join(' '), /uswds.min.js/)
+    await render(page, html)
+    const buttons = page.locator('.usa-accordion__button')
+    assert.ok(await buttons.count() > 1)
+    for (const button of await buttons.all()) {
+      const panel = await button.getAttribute('aria-controls')
+      assert.equal(await page.locator(`[id="${panel}"]`).count(), 1)
+    }
+    assert.equal(await page.locator('[data-allow-multiple]').count(), Number(id === 'multiselectable'))
+    if (id === 'bordered') {
+      assert.equal(await page.locator('.usa-accordion--bordered').count(), 1)
+      const button = buttons.first()
+      const panel = page.locator('#' + await button.getAttribute('aria-controls'))
+      assert.equal(await button.getAttribute('aria-expanded'), 'true')
+      assert.equal(await panel.isVisible(), true)
+      for (const expanded of [false, true]) {
+        await button.press('Enter')
+        assert.equal(await button.getAttribute('aria-expanded'), String(expanded))
+        assert.equal(await panel.isVisible(), expanded)
+      }
+    }
+  }
+  for (const component of ['alert', 'checkbox', 'button', 'breadcrumb', 'card', 'text-input', 'radio']) {
+    await t.test(component + ' examples match their parts without JavaScript', () => checkStatic(client, page, component))
+  }
+  for (const component of ['banner', 'modal']) {
+    await t.test(component + ' examples with pinned USWDS JavaScript', () => checkInteractive(client, page, component))
+  }
+  await t.test('reproduce incorrect panel activation and unreachable modal links', async () => {
+    const html = readFileSync('test/fixtures/benefits.html', 'utf8')
+    for (const broken of [true, false]) {
+      await render(page, broken ? html.replace('aria-controls="food-1"', 'aria-controls="food-0"') : html)
+      const first = page.locator('#food-0')
+      const second = page.locator('#food-1')
+      const before = [await first.isVisible(), await second.isVisible()]
+      await page.locator('.usa-accordion__button').nth(1).press('Enter')
+      assert.equal((await first.isVisible()) !== before[0], broken)
+      assert.equal((await second.isVisible()) !== before[1], !broken)
+    }
+    const response = await client.callTool({ name: 'get_example', arguments: { component: 'modal', exampleId: 'default' } })
+    for (const broken of [true, false]) {
+      const original = response.structuredContent.html
+      const sample = broken ? original.replace(/href="[^"]*"/, '') : original
+      await render(page, '<button id="before">Before</button>' + sample + '<button id="after">After</button>')
+      await page.locator('#before').press('Tab')
+      assert.ok(await page.locator(broken ? '#after' : '[data-open-modal]').evaluate(el => el === document.activeElement))
+    }
+  })
+  await t.test('review a repeated PHP accordion against the component API', () => checkTemplate(client, page))
+  await t.test('check styling guidance against pinned Sass', () => checkStyling(client))
+})
+
+async function render(page, html) {
+  const dist = 'node_modules/@uswds/uswds/dist'
+  await page.goto('about:blank')
+  await page.setContent(html)
+  await page.addScriptTag({ path: dist + '/js/uswds-init.min.js' })
+  await page.addStyleTag({ path: dist + '/css/uswds.min.css' })
+  await page.addScriptTag({ path: dist + '/js/uswds.min.js' })
+}
+
+async function checkTools(client) {
+  const call = (name, args) => client.callTool({ name, arguments: args })
+  const component = 'accordion'
+  const { tools } = await client.listTools()
+  assert.deepEqual(tools.map(tool => tool.name).sort(), ['get_component_api', 'get_example', 'list_components', 'list_examples', 'styling_guide', 'validate_component'])
+  const list = await call('list_components', {})
+  assert.deepEqual(list.structuredContent.components.map(c => c.id), ['accordion', 'alert', 'checkbox', 'button', 'breadcrumb', 'card', 'text-input', 'radio', 'banner', 'modal'])
+  const variants = await call('list_examples', { component })
+  const choices = variants.structuredContent.examples
+  assert.deepEqual(choices.map(item => item.id), ['default', 'bordered', 'multiselectable', 'icon-start', 'icon-end'])
+
+  const bad = await call('get_example', { component, exampleId: 'invented' })
+  assert.equal(bad.isError, true)
+  assert.deepEqual(bad.structuredContent.examples, choices)
+  assert.ok(!bad.structuredContent.html)
+  const unsupported = await call('list_examples', { component: 'invented' })
+  assert.equal(unsupported.isError, true)
+  assert.match(unsupported.content[0].text, /accordion/)
+  const example = await call('get_example', { component, exampleId: 'bordered' })
+  assert.match(example.structuredContent.html, /usa-accordion--bordered/)
+  return choices
+}
+
+async function reference(client, name) {
+  const call = component => client.callTool({ name, arguments: { component } })
+  const unknown = await call('invented')
+  assert.equal(unknown.isError, true)
+  assert.equal(unknown.structuredContent.components[0].id, 'accordion')
+  const { structuredContent: data } = await call('accordion')
+  assert.equal(data.version, '3.14.0')
+  assert.equal(data.component, 'accordion')
+  for (const path of Object.values(data.sources)) {
+    assert.ok(readFileSync(`node_modules/@uswds/uswds/${path}`, 'utf8').length)
+  }
+  return data
+}
+
+async function checkTemplate(client, page) {
+  const { parts, behavior } = await reference(client, 'get_component_api')
+  assert.deepEqual(Object.keys(parts).sort(), ['content', 'heading', 'root', 'trigger'])
+  assert.equal(parts.trigger.attributes['aria-controls'].references, 'content.id')
+  assert.equal(parts.content.attributes.id.unique, true)
+  assert.match(behavior.multiple, /data-allow-multiple/)
+  const html = readFileSync('test/fixtures/benefits.html', 'utf8')
+  await render(page, html)
+  const roots = page.locator(parts.root.selector)
+  assert.equal(await roots.count(), 2)
+  const buttons = page.locator(parts.heading.selector).locator(parts.trigger.selector)
+  assert.equal(await buttons.count(), 4)
+  const panels = page.locator(parts.content.selector)
+  for (const [i, button] of (await buttons.all()).entries()) {
+    const id = await button.getAttribute('aria-controls')
+    assert.equal(await page.locator(`[id="${id}"]`).count(), 1)
+    assert.equal(await panels.nth(i).getAttribute('id'), id)
+  }
+  async function checkState(expected) {
+    for (const [i, open] of expected.entries()) {
+      assert.equal(await buttons.nth(i).getAttribute('aria-expanded'), String(open))
+      assert.equal(await panels.nth(i).getAttribute('hidden'), open ? null : '')
+      assert.equal(await panels.nth(i).isVisible(), open)
+    }
+  }
+  await checkState([true, false, true, false])
+  await buttons.nth(1).press('Space')
+  await checkState([true, true, true, false])
+  // A common PHP mistake is serializing false instead of omitting the attribute.
+  await roots.nth(1).evaluate(el => el.setAttribute('data-allow-multiple', 'false'))
+  await buttons.nth(3).press('Enter')
+  await checkState([true, true, true, true])
+  await roots.nth(1).evaluate(el => el.removeAttribute('data-allow-multiple'))
+  await buttons.nth(3).press('Enter')
+  await buttons.nth(3).press('Enter')
+  await checkState([true, true, false, true])
+}
+
+async function checkStyling(client) {
+  const { settings, sources, unsupported } = await reference(client, 'styling_guide')
+  const sass = readFileSync(`node_modules/@uswds/uswds/${sources.defaults}`, 'utf8')
+  for (const { name, default: value } of settings) {
+    assert.ok(sass.includes(`${name}: ${JSON.stringify(value)} !default;`))
+  }
+  const button = settings.find(s => s.name === '$theme-accordion-button-background-color')
+  assert.equal(button.default, 'base-lightest')
+  assert.equal(button.type, 'color-token')
+  assert.deepEqual(button.tokenFamilies, ['theme color (primary)', 'system color (blue-60v)'])
+  assert.deepEqual(unsupported, ['$theme-accordion-font-family', '$theme-accordion-icon-position'])
+}
+
+async function checkStatic(client, page, component) {
+  const call = async (name, args) => {
+    const result = await client.callTool({ name, arguments: { component, ...args } })
+    assert.equal(result.isError, false)
+    return result.structuredContent
+  }
+  const { parts, variants, javascript, examples, sources, package: pkg } = await call('get_component_api')
+  assert.equal(javascript.required, false)
+  assert.deepEqual(examples, (await call('list_examples')).examples.map(item => item.id))
+  assert.equal(examples.length, { alert: 9, checkbox: 2, button: 10, breadcrumb: 2, card: 3, radio: 2, 'text-input': 5 }[component])
+  const guide = await call('styling_guide')
+  assert.equal(guide.component, component)
+  const prefix = ['radio', 'text-input'].includes(component) ? 'input' : component
+  assert.ok(guide.settings.some(item => item.name.startsWith('$theme-' + prefix + '-')))
+  const seen = new Set()
+  for (const exampleId of examples) {
+    const { html, setup, template } = await call('get_example', { exampleId })
+    assert.doesNotMatch(setup.join(' '), /uswds.min.js/)
+    assert.ok(readFileSync('node_modules/@uswds/uswds/' + template, 'utf8').length)
+    await page.goto('about:blank')
+    await page.setContent(html)
+    await page.addStyleTag({ path: 'node_modules/@uswds/uswds/dist/css/uswds.min.css' })
+    for (const part of Object.values(parts)) {
+      if (!part.required) continue
+      if (!part.parent) assert.ok(await page.locator(part.selector).count())
+      else assert.equal(await page.locator(parts[part.parent].selector + ':not(:has(> ' + part.selector + '))').count(), 0)
+    }
+    for (const [key, variant] of Object.entries(variants)) {
+      if (await page.locator(parts[variant.part].selector + '.' + variant.class).count()) seen.add(key)
+    }
+    if (component === 'alert') {
+      assert.equal(parts.title.required, false)
+      if (exampleId === 'no-header') assert.equal(await page.locator(parts.title.selector).count(), 0)
+      if (exampleId === 'error') assert.equal(await page.locator(parts.root.selector).getAttribute('role'), 'alert')
+    } else if (component === 'button') {
+      const first = page.locator(parts.root.selector).first()
+      assert.equal(await first.evaluate(el => el.localName), exampleId === 'links' ? 'a' : 'button')
+      await first.focus()
+      assert.ok(await first.evaluate(el => el === document.activeElement))
+    } else if (component === 'breadcrumb') {
+      assert.equal(await page.locator(parts.item.selector).last().getAttribute('aria-current'), 'page')
+      assert.equal(await page.getByRole('navigation', { name: 'Breadcrumbs' }).count(), 1)
+      const styles = await page.locator(parts.list.selector).evaluate(el => {
+        const { whiteSpace, overflow, textOverflow } = getComputedStyle(el)
+        return [whiteSpace, overflow, textOverflow]
+      })
+      for (const [i, value] of ['nowrap', 'hidden', 'ellipsis'].entries()) {
+        assert.equal(styles[i] === value, exampleId === 'truncate')
+      }
+    } else if (component === 'card') {
+      assert.ok(await page.locator(parts.root.selector).count() > 1)
+      if (exampleId !== 'default') assert.ok(await page.locator('.usa-card__img > img[alt]').count())
+    } else if (component === 'text-input') {
+      const field = page.getByRole('textbox', { name: 'Text input label' })
+      assert.equal(await field.count(), 1)
+      assert.equal(await page.locator('textarea').count(), 0)
+      assert.equal(await field.evaluate(el => el.disabled), exampleId === 'disabled')
+      assert.equal(await field.getAttribute('aria-disabled'), exampleId === 'aria-disabled' ? 'true' : null)
+      if (exampleId === 'error') assert.equal(await field.getAttribute('aria-describedby'), await page.getByRole('alert').getAttribute('id'))
+    } else if (component === 'radio') {
+      const inputs = page.getByRole('radio')
+      assert.equal(await inputs.first().isChecked(), true)
+      await page.locator(parts.label.selector).nth(1).click()
+      assert.equal(await inputs.first().isChecked(), false)
+      assert.equal(await inputs.nth(1).isChecked(), true)
+      await inputs.nth(1).press('ArrowLeft')
+      assert.equal(await inputs.first().isChecked(), true)
+      assert.equal(await inputs.nth(1).isChecked(), false)
+    } else {
+      assert.equal(parts.label.attributes.for.references, 'input.id')
+      const inputs = page.locator(parts.input.selector)
+      const labels = page.locator(parts.label.selector)
+      assert.equal(await labels.count(), await inputs.count())
+      for (const [i, label] of (await labels.all()).entries()) {
+        assert.equal(await label.getAttribute('for'), await inputs.nth(i).getAttribute('id'))
+      }
+      assert.equal(await inputs.first().isChecked(), true)
+      await labels.first().click()
+      assert.equal(await inputs.first().isChecked(), false)
+      await inputs.first().press('Space')
+      assert.equal(await inputs.first().isChecked(), true)
+      if (exampleId === 'tile') assert.ok(await page.locator(parts.description.selector).count())
+    }
+  }
+  assert.deepEqual([...seen].sort(), Object.keys(variants).sort())
+  assert.ok(sources.template.includes(pkg))
+}
+
+async function checkInteractive(client, page, component) {
+  const call = async (name, args) => {
+    const result = await client.callTool({ name, arguments: { component, ...args } })
+    assert.equal(result.isError, false)
+    return result.structuredContent
+  }
+  const api = await call('get_component_api')
+  assert.equal(api.javascript.required, true)
+  assert.ok(api.sources.behavior.endsWith('/index.js'))
+  assert.deepEqual((await call('list_examples')).examples.map(e => e.id), api.examples)
+  assert.equal(api.examples.length, component === 'banner' ? 4 : 3)
+  assert.ok((await call('styling_guide')).settings.length)
+  for (const exampleId of api.examples) {
+    const { html, setup } = await call('get_example', { exampleId })
+    assert.match(setup.join(' '), /uswds.min.js/)
+    await render(page, html)
+    const trigger = page.locator(api.parts.trigger.selector)
+    const target = page.locator('#' + await trigger.getAttribute('aria-controls'))
+    assert.equal(await target.count(), 1)
+    if (component === 'banner') {
+      assert.equal(await target.isVisible(), false)
+      for (const expanded of [true, false]) {
+        await trigger.press('Enter')
+        assert.equal(await trigger.getAttribute('aria-expanded'), String(expanded))
+        assert.equal(await target.isVisible(), expanded)
+      }
+      continue
+    }
+    assert.equal(await target.getAttribute('role'), 'dialog')
+    assert.equal(await target.getAttribute('aria-hidden'), 'true')
+    await trigger.press('Enter')
+    assert.equal(await target.getAttribute('aria-modal'), 'true')
+    assert.ok(await target.evaluate(el => el.contains(document.activeElement)))
+    for (const key of ['Tab', 'Shift+Tab']) {
+      const steps = await target.locator('[data-close-modal]').count() + 1
+      for (let i = 0; i < steps; i++) {
+        await page.keyboard.press(key)
+        assert.ok(await target.evaluate(el => el.contains(document.activeElement)), exampleId + ' ' + key)
+      }
+    }
+    await page.keyboard.press('Escape')
+    if (exampleId === 'forced-action') {
+      assert.equal(await target.getAttribute('aria-modal'), 'true')
+      await target.locator(api.parts.close.selector).first().click({ timeout: 3000 })
+    }
+    assert.equal(await target.getAttribute('aria-hidden'), 'true')
+    assert.ok(await trigger.evaluate(el => document.activeElement === el))
+    if (exampleId === 'default') {
+      const id = await trigger.getAttribute('aria-controls')
+      const second = `<button type="button" data-open-modal aria-controls="${id}">Review again</button>`
+      const pair = html + second
+      assert.equal((await call('validate_component', { html: pair, scope: 'document' })).valid, true)
+      await render(page, pair)
+      const opener = page.getByRole('button', { name: 'Review again' })
+      await opener.press('Enter')
+      assert.ok(await target.evaluate(el => el.contains(document.activeElement)))
+      await page.keyboard.press('Escape')
+      assert.ok(await opener.evaluate(el => document.activeElement === el))
+    }
+  }
+}
