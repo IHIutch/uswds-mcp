@@ -1,6 +1,6 @@
 # USWDS MCP
 
-An independent reference for developers using coding agents with the U.S. Web Design System. The Worker serves 38 USWDS 3.14.0 examples across eight components, implementation review guidance and Sass settings over Streamable HTTP. It also checks rendered markup against the same component specifications.
+An independent reference for developers using coding agents with the U.S. Web Design System. The Worker serves 45 USWDS 3.14.0 examples across ten components, implementation review guidance and Sass settings over Streamable HTTP. It also checks rendered markup against the same component specifications.
 
 [Private project](https://github.com/users/IHIutch/projects/10) · [MVP milestone](https://github.com/IHIutch/uswds-mcp/milestone/1) · [Roadmap and release checks](ROADMAP.md)
 
@@ -43,6 +43,10 @@ Run `validate_component` once per component ID on a mixed page. For example, che
 | [Card](src/components/card.ts) | 3 | Container, header and media structure, heading elements and modifiers | Reading order, image alternatives and nested actions |
 | [Text input](src/components/text-input.ts) | 5 | Explicit label, unique ID, description IDs and error message association | Input type, hint content, announcements and disabled behavior |
 | [Radio buttons](src/components/radio.ts) | 2 | Option labels, fieldset and legend, shared name and at most one initial selection | Form ownership, distinct submitted values and keyboard interaction |
+| [Banner](src/components/banner.ts) | 4 | Accordion wrapper, companion classes, button state and panel ID | Site eligibility, language, images and keyboard toggling |
+| [Modal](src/components/modal.ts) | 3 | Openers, unique dialog and heading IDs, description references and dismissal controls | Focus behavior, Escape, action handlers and accessible names |
+
+For `modal`, supply server-rendered HTML before USWDS moves attributes to its dialog wrapper. Include the opener alongside the dialog. The supported pattern uses a heading inside the dialog, one or more `data-open-modal` triggers and at least one `data-close-modal` action. Programmatic-only dialogs and custom dismissal mechanisms are outside this pattern. Use `banner` to check the embedded banner accordion.
 
 Use `text-input` and `radio` as the form component IDs. Text Input covers single-line fields with explicit USWDS labels. Radio assumes one question per fieldset and counts individual options. Include the surrounding fieldset and referenced labels or messages when checking fragments.
 
@@ -110,6 +114,8 @@ Use Node.js 24.22+ on the 24.x line and pnpm 12. Run `pnpm install --frozen-lock
 - `pnpm build` generates the examples and Worker types, type-checks the project and builds the Worker.
 - `pnpm test` starts a temporary local Worker using the Cloudflare Vite plugin. The official MCP client exercises all six tools. Installed Google Chrome tests the returned markup and keyboard behavior offline. Set `CHROME_CHANNEL` to another installed Playwright Chromium channel if needed.
 - `pnpm deploy` publishes the current checkout to the configured Cloudflare Worker via `cf deploy`. Use the intended Cloudflare account.
+
+The [Chrome tests](test/server.test.mjs) open and collapse all four banners with Enter. They check focus entering each dialog, Escape closing default and large dialogs, and forced-action dialogs staying open until an explicit choice. A second opener exercises focus restoration to the activating control. These tests run on the examples with pinned scripts. Static validation cannot establish keyboard or screen reader behavior on a consumer page.
 
 To repeat the same test against the live deployment, run
 

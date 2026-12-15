@@ -8,6 +8,17 @@ const defaults = `${core}/styles/settings/_settings-components.scss`
 const sass = read(defaults)
 
 const examples = {
+  banner: {
+    default: 'English .gov banner.',
+    'lang-es': 'Spanish .gov banner.',
+    mil: 'English .mil banner.',
+    'mil-lang-es': 'Spanish .mil banner.',
+  },
+  modal: {
+    default: 'Standard dismissible dialog.',
+    large: 'Wide dialog.',
+    'forced-action': 'Require an explicit choice to dismiss the dialog.',
+  },
   accordion: {
     default: 'Opening a panel closes its siblings.',
     bordered: 'Add a border around each panel.',
@@ -67,7 +78,13 @@ const examples = {
 const spacing = { type: 'spacing-unit', tokenFamilies: ['USWDS spacing units'] }
 const color = { type: 'color-token', tokenFamilies: ['theme color (primary)', 'system color (blue-60v)'] }
 const radius = { type: 'radius', tokenFamilies: ['USWDS radius tokens'] }
+const width = { type: 'spacing-unit', tokenFamilies: ['USWDS named widths'] }
 const definitions = {
+  '$theme-banner-background-color': { ...color, target: 'banner background' },
+  '$theme-modal-border-radius': { ...radius, target: 'dialog corners' },
+  '$theme-modal-default-max-width': { ...width, target: 'default dialog width' },
+  '$theme-modal-lg-max-width': { ...width, target: 'large dialog width' },
+  '$theme-modal-lg-content-max-width': { ...width, target: 'large dialog content width' },
   '$theme-input-state-border-width': { ...spacing, target: 'error and success border' },
   '$theme-input-tile-border-radius': { ...radius, target: 'radio tile corners' },
   '$theme-button-border-radius': { ...radius, target: 'button corners' },
@@ -92,9 +109,8 @@ function generate(name, variants) {
   const template = `${base}/usa-${pkg}.twig`
   const styles = `${base}/styles/_usa-${pkg}.scss`
   const sources = { template, styles, defaults }
-  if (name === 'button') sources.behavior = `${base}/index.js`
-  if (name === 'accordion') {
-    sources.behavior = `${base}/index.js`
+  if (['button', 'modal', 'banner', 'accordion'].includes(name)) sources.behavior = `${base}/index.js`
+  if (name === 'accordion' || name === 'banner') {
     sources.toggle = `${core}/js/utils/toggle.js`
   }
 

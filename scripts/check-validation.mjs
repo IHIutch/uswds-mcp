@@ -34,6 +34,21 @@ const radio = `<fieldset><legend>Delivery</legend>
     <label class="usa-radio__label" for="email">Email</label></div>
 </fieldset>`
 
+const banner = `<section class="usa-banner" aria-label="Official site"><div class="usa-accordion">
+  <header class="usa-banner__header"><div class="usa-banner__inner">
+    <button type="button" class="usa-banner__button usa-accordion__button" aria-controls="guidance" aria-expanded="false">Details</button>
+  </div></header>
+  <div class="usa-banner__content usa-accordion__content" id="guidance">Official site</div>
+</div></section>`
+const modal = `<button type="button" data-open-modal aria-controls="confirm">Review</button>
+<div class="usa-modal" id="confirm" aria-labelledby="title" aria-describedby="summary">
+  <div class="usa-modal__content"><div class="usa-modal__main">
+    <h3 class="usa-modal__heading" id="title">Continue?</h3>
+    <p id="summary">Check your answers.</p>
+    <button type="button" data-close-modal>Return</button>
+  </div></div>
+</div>`
+
 export async function checkValidation(t, client) {
   const call = args => client.callTool({ name: 'validate_component', arguments: args })
   async function validate(component, html, scope) {
@@ -57,6 +72,16 @@ export async function checkValidation(t, client) {
 
   await t.test('find defects by specification path and verify the corrections', async () => {
     for (const [component, fixed, from, to, path] of [
+      ['banner', banner, 'aria-controls="guidance"', 'aria-controls="missing"', 'trigger.attributes.aria-controls.references'],
+      ['banner', banner, 'usa-accordion__button', '', 'trigger.classes'],
+      ['banner', banner, 'aria-expanded="false"', '', 'trigger.attributes.aria-expanded.required'],
+      ['modal', modal, 'aria-controls="confirm"', 'aria-controls="summary"', 'trigger.attributes.aria-controls.references'],
+      ['modal', modal, 'aria-controls="confirm"', '', 'trigger.attributes.aria-controls.required'],
+      ['modal', modal, 'data-open-modal', '', 'trigger.required'],
+      ['modal', modal, 'data-close-modal', '', 'close.required'],
+      ['modal', modal, 'aria-labelledby="title"', 'aria-labelledby="summary"', 'root.attributes.aria-labelledby.references'],
+      ['modal', modal, 'aria-describedby="summary"', '', 'root.attributes.aria-describedby.required'],
+      ['modal', modal, 'aria-describedby="summary"', 'aria-describedby="absent"', 'root.attributes.aria-describedby.references'],
       ['text-input', textInput, 'for="zip"', 'for="other"', 'root.attributes.id.labelledBy'],
       ['text-input', textInput, 'aria-describedby="format issue"', '', 'root.attributes.aria-describedby.requiredTarget'],
       ['text-input', textInput, 'format issue', 'format', 'root.attributes.aria-describedby.requiredTarget'],
@@ -100,7 +125,7 @@ export async function checkValidation(t, client) {
       assert.equal(finding.severity, 'error')
       assert.ok(Object.values(bad.sources).includes(finding.source))
     }
-    for (const [component, html] of Object.entries({ accordion, alert, checkbox, button, breadcrumb, card, radio, 'text-input': textInput })) {
+    for (const [component, html] of Object.entries({ accordion, alert, checkbox, button, breadcrumb, card, radio, 'text-input': textInput, banner, modal })) {
       assert.equal((await validate(component, html)).valid, true)
     }
   })
@@ -109,10 +134,11 @@ export async function checkValidation(t, client) {
     const second = breadcrumb.replace('aria-label="Location"', 'aria-labelledby="trail"')
     const tile = JSON.parse(readFileSync('src/catalog.json', 'utf8')).components.radio.examples.find(e => e.id === 'tile')
     const textarea = '<label class="usa-label" for="details">Details</label><textarea id="details" class="usa-textarea usa-input--error"></textarea>'
-    const html = textarea + textInput + radio + tile.html + breadcrumb + alert + accordion + checkbox + card + '<h2 id="trail">Location</h2>' + second
-    for (const component of ['accordion', 'alert', 'checkbox', 'button', 'breadcrumb', 'card', 'text-input', 'radio']) {
+    const html = banner + modal + textarea + textInput + radio + tile.html + breadcrumb + alert + accordion + checkbox + card + '<h2 id="trail">Location</h2>' + second
+    for (const component of ['accordion', 'alert', 'checkbox', 'button', 'breadcrumb', 'card', 'text-input', 'radio', 'banner', 'modal']) {
       const result = await validate(component, html, 'document')
       assert.deepEqual(result.findings, [], component)
+      if (component === 'accordion') assert.equal(result.instances, 2)
       if (component === 'text-input') assert.equal(result.instances, 1)
       if (component === 'radio') assert.equal(result.instances, 6)
       if (component === 'button' || component === 'breadcrumb') assert.equal(result.instances, 2)
@@ -120,6 +146,15 @@ export async function checkValidation(t, client) {
     const broken = html.replace('href="/help"', '')
     assert.equal((await validate('button', broken)).valid, false)
     assert.equal((await validate('card', broken)).valid, true)
+  })
+
+  await t.test('resolve openers independently for each dialog', async () => {
+    const other = modal.replaceAll('confirm', 'other').replaceAll('title', 'heading').replaceAll('summary', 'message')
+    assert.equal((await validate('modal', modal + other, 'document')).valid, true)
+    const crossed = modal + other.replace('aria-controls="other"', 'aria-controls="confirm"')
+    assert.ok((await validate('modal', crossed, 'document')).findings.some(f => f.rule === 'modal.parts.trigger.required'))
+    assert.equal((await validate('modal', modal.slice(modal.indexOf('<div')))).valid, null)
+    assert.equal((await validate('modal', modal.replace('aria-controls="confirm"', 'aria-controls="absent"'))).valid, null)
   })
 
   await t.test('separate unknowns, warnings and errors', async () => {

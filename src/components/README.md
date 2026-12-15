@@ -42,4 +42,8 @@ Selected fields from a finding for a control pointing to a missing panel on a co
 }
 ```
 
-The validator checks single-class selectors and direct parent relationships in the parsed DOM. Declare `multiple: false` for a single child per parent. Undeclared modifiers are outside the checks. See [validation scope and privacy](../../README.md#validate-rendered-html).
+The validator matches class selectors and attribute presence selectors such as `[data-open-modal]`. A required part with no direct parent either belongs to its nearest root via `withinRoot` or references the root ID from outside. Each [Modal](modal.ts) needs its own opener and dismissal control. A missing external opener in a fragment leaves the result unknown.
+
+`classes` requires companion classes on the same element. A root with `composedBy` directly inside the named host uses the host specification. For example, [Banner](banner.ts) owns its embedded accordion and uses a header in place of a standalone accordion heading. Its IDs still participate in document-wide checks.
+
+The validator checks direct parent relationships in the parsed DOM. Declare `multiple: false` for a single child per parent. Undeclared modifiers are outside the checks. See [validation scope and privacy](../../README.md#validate-rendered-html).

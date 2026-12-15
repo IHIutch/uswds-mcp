@@ -55,6 +55,9 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
   for (const component of ['alert', 'checkbox', 'button', 'breadcrumb', 'card', 'text-input', 'radio']) {
     await t.test(component + ' examples match their parts without JavaScript', () => checkStatic(client, page, component))
   }
+  for (const component of ['banner', 'modal']) {
+    await t.test(component + ' examples with pinned USWDS JavaScript', () => checkInteractive(client, page, component))
+  }
   await t.test('review a repeated PHP accordion against the component API', () => checkTemplate(client, page))
   await t.test('check styling guidance against pinned Sass', () => checkStyling(client))
 })
@@ -74,7 +77,7 @@ async function checkTools(client) {
   const { tools } = await client.listTools()
   assert.deepEqual(tools.map(tool => tool.name).sort(), ['get_component_api', 'get_example', 'list_components', 'list_examples', 'styling_guide', 'validate_component'])
   const list = await call('list_components', {})
-  assert.deepEqual(list.structuredContent.components.map(c => c.id), ['accordion', 'alert', 'checkbox', 'button', 'breadcrumb', 'card', 'text-input', 'radio'])
+  assert.deepEqual(list.structuredContent.components.map(c => c.id), ['accordion', 'alert', 'checkbox', 'button', 'breadcrumb', 'card', 'text-input', 'radio', 'banner', 'modal'])
   const variants = await call('list_examples', { component })
   const choices = variants.structuredContent.examples
   assert.deepEqual(choices.map(item => item.id), ['default', 'bordered', 'multiselectable', 'icon-start', 'icon-end'])
@@ -242,4 +245,59 @@ async function checkStatic(client, page, component) {
   }
   assert.deepEqual([...seen].sort(), Object.keys(variants).sort())
   assert.ok(sources.template.includes(pkg))
+}
+
+async function checkInteractive(client, page, component) {
+  const call = async (name, args) => {
+    const result = await client.callTool({ name, arguments: { component, ...args } })
+    assert.equal(result.isError, false)
+    return result.structuredContent
+  }
+  const api = await call('get_component_api')
+  assert.equal(api.javascript.required, true)
+  assert.ok(api.sources.behavior.endsWith('/index.js'))
+  assert.deepEqual((await call('list_examples')).examples.map(e => e.id), api.examples)
+  assert.equal(api.examples.length, component === 'banner' ? 4 : 3)
+  assert.ok((await call('styling_guide')).settings.length)
+  for (const exampleId of api.examples) {
+    const { html, setup } = await call('get_example', { exampleId })
+    assert.match(setup.join(' '), /uswds.min.js/)
+    await render(page, html)
+    const trigger = page.locator(api.parts.trigger.selector)
+    const target = page.locator('#' + await trigger.getAttribute('aria-controls'))
+    assert.equal(await target.count(), 1)
+    if (component === 'banner') {
+      assert.equal(await target.isVisible(), false)
+      for (const expanded of [true, false]) {
+        await trigger.press('Enter')
+        assert.equal(await trigger.getAttribute('aria-expanded'), String(expanded))
+        assert.equal(await target.isVisible(), expanded)
+      }
+      continue
+    }
+    assert.equal(await target.getAttribute('role'), 'dialog')
+    assert.equal(await target.getAttribute('aria-hidden'), 'true')
+    await trigger.press('Enter')
+    assert.equal(await target.getAttribute('aria-modal'), 'true')
+    assert.ok(await target.evaluate(el => el.contains(document.activeElement)))
+    await page.keyboard.press('Escape')
+    if (exampleId === 'forced-action') {
+      assert.equal(await target.getAttribute('aria-modal'), 'true')
+      await target.locator(api.parts.close.selector).first().click({ timeout: 3000 })
+    }
+    assert.equal(await target.getAttribute('aria-hidden'), 'true')
+    assert.ok(await trigger.evaluate(el => document.activeElement === el))
+    if (exampleId === 'default') {
+      const id = await trigger.getAttribute('aria-controls')
+      const second = `<button type="button" data-open-modal aria-controls="${id}">Review again</button>`
+      const pair = html + second
+      assert.equal((await call('validate_component', { html: pair, scope: 'document' })).valid, true)
+      await render(page, pair)
+      const opener = page.getByRole('button', { name: 'Review again' })
+      await opener.press('Enter')
+      assert.ok(await target.evaluate(el => el.contains(document.activeElement)))
+      await page.keyboard.press('Escape')
+      assert.ok(await opener.evaluate(el => document.activeElement === el))
+    }
+  }
 }

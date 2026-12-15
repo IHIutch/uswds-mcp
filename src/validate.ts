@@ -44,13 +44,20 @@ function index(html: string, scope: Scope, spec: ComponentSpec) {
   const ids = new Map<string, Element[]>()
   const labels = new Map<string, Element[]>()
   const fieldsets = new Map<Element, Element>()
+  const composed = new Set<Element>()
+  const host = spec.parts.root.composedBy
   let instances = 0
   while (stack.length) {
     const node = stack.pop()!
     if (!('tagName' in node)) continue
-    nodes.push(node)
     const parent = node.parentNode
-    if (classes(node).includes(spec.parts.root.selector.slice(1))) {
+    const root = classes(node).includes(spec.parts.root.selector.slice(1))
+    // A composed root belongs to its host's specification. Keep indexing IDs.
+    if (host && parent && 'tagName' in parent &&
+      (root ? classes(parent).includes(host.slice(1)) : composed.has(parent))) {
+      composed.add(node)
+    } else nodes.push(node)
+    if (root && !composed.has(node)) {
       instances++
       owners.set(node, node)
     } else if (parent && 'tagName' in parent) {
@@ -89,7 +96,15 @@ export function validateComponent(spec: ComponentSpec, html: string, scope: Scop
   // Parents are visited first. Track position among matching siblings per part.
   const positions = new Map<Element, Map<string, boolean>>()
   const modifiers = Object.entries(spec.variants)
-  const matches = (node: Element, part: string) => classes(node).includes(spec.parts[part].selector.slice(1))
+  const matches = (node: Element, part: string, tokens?: string[]) => {
+    const selector = spec.parts[part].selector
+    return selector.startsWith('[')
+      ? attr(node, selector.slice(1, -1)) !== undefined
+      : (tokens ?? classes(node)).includes(selector.slice(1))
+  }
+  // Required parts without a direct parent can be descendants or external openers.
+  const requiredParts = parts.filter(([part, def]) => part !== 'root' && def.required && !def.parent)
+  const presentParts = new Map<Element, Set<string>>()
 
   function report(node: Element | undefined, part: string, rule: string, message: string, fix: string,
     severity: Severity = 'error', attribute?: string, related?: Element) {
@@ -125,9 +140,17 @@ export function validateComponent(spec: ComponentSpec, html: string, scope: Scop
     }
 
     for (const [part, definition] of parts) {
-      if (definition.external || (definition.withinRoot && !owners.has(node))) continue
-      if (!tokens.includes(definition.selector.slice(1))) continue
+      if (definition.external) continue
+      if (!matches(node, part, tokens)) continue
+      if (definition.withinRoot && !owners.has(node)) continue
       const path = `parts.${part}`
+      if (definition.required && !definition.parent && part !== 'root') {
+        const owner = owners.get(node)
+        if (owner && definition.withinRoot) markPresent(owner, part)
+      }
+      for (const token of definition.classes ?? []) {
+        if (!tokens.includes(token)) report(node, part, path + '.classes', 'Missing companion class.', `Add ${token} to ${definition.selector}.`)
+      }
       const isLast = positions.get(node)?.get(part)
       const parent = node.parentNode
       if (definition.parent && (!parent || !('tagName' in parent) || !matches(parent, definition.parent))) {
@@ -162,7 +185,23 @@ export function validateComponent(spec: ComponentSpec, html: string, scope: Scop
       checkAttributes(node, part, isLast)
     }
   }
+  if (requiredParts.length) {
+    for (const [node, owner] of owners) {
+      if (node !== owner) continue
+      for (const [part, def] of requiredParts) {
+        if (presentParts.get(node)?.has(part)) continue
+        report(node, part, `parts.${part}.required`, 'Missing required part.',
+          def.withinRoot ? `Include ${def.selector} inside the root.` : `Include ${def.selector} referencing this root ID.`,
+          def.withinRoot ? 'error' : incomplete)
+      }
+    }
+  }
   return { component: spec.name, scope, instances, valid, findings, truncated, manualChecks: spec.review }
+
+  function markPresent(owner: Element, part: string) {
+    if (!presentParts.has(owner)) presentParts.set(owner, new Set())
+    presentParts.get(owner)!.add(part)
+  }
 
   function checkGroup(node: Element, part: string, group: NonNullable<ComponentSpec['parts'][string]['group']>) {
     const fieldset = fieldsets.get(node)
@@ -205,7 +244,7 @@ export function validateComponent(spec: ComponentSpec, html: string, scope: Scop
         }
         continue
       }
-      if (requirement.type === 'idrefs') {
+      if (requirement.type === 'idrefs' && (!requirement.required || value?.trim())) {
         const target = requirement.requiredTarget
         const required = target && classes(node).includes(target.whenClass)
         let found = false
@@ -259,6 +298,8 @@ export function validateComponent(spec: ComponentSpec, html: string, scope: Scop
         finding('references', 'Multiple elements share the referenced ID.', 'Make IDs unique and update this reference.')
       } else if (!matches(targets[0], targetPart)) {
         finding('references', 'ID points to the wrong part.', fix, 'error', targets[0])
+      } else if (targetPart === 'root') {
+        markPresent(targets[0], part)
       } else if (owners.get(node) !== owners.get(targets[0])) {
         finding('references', 'Target belongs to a different component instance.', fix, 'error', targets[0])
       }

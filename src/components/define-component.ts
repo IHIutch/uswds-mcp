@@ -15,6 +15,8 @@ type Attribute<Part extends string> = {
 
 type PartSpec<Part extends string> = {
   selector: string
+  classes?: readonly string[]
+  composedBy?: string
   external?: boolean
   withinRoot?: boolean
   group?: { ancestor: 'fieldset', caption: string, shared: string, exclusive: string }

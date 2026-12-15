@@ -8,6 +8,7 @@ export const accordion = defineComponent({
   parts: {
     root: {
       selector: '.usa-accordion',
+      composedBy: '.usa-banner',
       required: true,
       attributes: {
         'data-allow-multiple': { type: 'presence' },
