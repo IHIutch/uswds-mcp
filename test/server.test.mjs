@@ -124,6 +124,7 @@ async function checkTools(client) {
   assert.ok(tools.filter(tool => tool !== feedback).every(tool => tool.annotations.readOnlyHint))
   assert.deepEqual(feedback.inputSchema.properties.toolName.enum.sort(), tools.map(t => t.name).filter(n => n !== feedback.name).sort())
   const list = await call('list_components', {})
+  assert.match(list.structuredContent.coverage, /Only the components listed/)
   assert.deepEqual(list.structuredContent.components.map(c => c.id), ['accordion', 'alert', 'checkbox', 'button', 'breadcrumb', 'card', 'text-input', 'radio', 'banner', 'modal'])
   const variants = await call('list_examples', { component })
   const choices = variants.structuredContent.examples

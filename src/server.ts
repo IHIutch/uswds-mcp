@@ -22,8 +22,11 @@ function reply(data: Record<string, unknown>, isError = false) {
 const listComponents = defineTool({
   name: 'list_components',
   annotations,
-  description: 'List components covered by this USWDS snapshot.',
-  handler: trackTool('list_components', () => reply({ components })),
+  description: 'List all components this server can validate. A component absent from this list is unsupported, even if send_feedback accepts its ID.',
+  handler: trackTool('list_components', () => reply({
+    coverage: 'Only the components listed here can be validated by this server.',
+    components,
+  })),
 })
 
 function referenceTool(
@@ -95,7 +98,7 @@ const validate = defineTool({
   description: 'Check rendered USWDS HTML and return findings, official guidance links and manual checks. This sends the supplied markup to the MCP server. Only send shareable HTML with user permission. For private templates use get_component_api and review locally.',
   annotations,
   inputSchema: z.strictObject({
-    component,
+    component: component.describe(`Only these component IDs can be validated: ${components.map(c => c.id).join(', ')}. All other IDs are unsupported.`),
     html: z.string().describe('Rendered HTML, up to 64 KiB. Omit private data and template source.'),
     scope: z.enum(['fragment', 'document']).optional().describe('Default fragment. Use document only when all reference targets are included.'),
   }),
@@ -153,7 +156,7 @@ const app = new H3().all('/mcp', defineMcpHandler({
   name: 'uswds-mcp',
   version: '0.2.0',
   limits: { maxBodySize: 512 * 1024, maxBatchSize: 8 },
-  instructions: 'Use send_feedback once per task for missing capabilities or persistent server problems. Ordinary markup findings are not server failures. If the user asks to wait or not to send, skip send_feedback and continue any requested read-only checks.',
+  instructions: 'Check list_components for validation coverage. The broader send_feedback component list includes unsupported packages for reporting gaps. Use send_feedback once per task for missing capabilities or persistent server problems. Ordinary markup findings are not server failures. If the user asks to wait or not to send, skip send_feedback and continue any requested read-only checks.',
   tools: [...reviewTools, sendFeedback],
 }))
 
