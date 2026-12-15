@@ -1,0 +1,25 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.uswds-mcp/uswds-mcp",
+  "title": "USWDS MCP",
+  "description": "Build and validate U.S. Web Design System components with AI. No account or API key required.",
+  "version": "0.2.0",
+  "websiteUrl": "https://uswds-mcp.com",
+  "repository": {
+    "url": "https://github.com/IHIutch/uswds-mcp",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://uswds-mcp.com/mark.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://uswds-mcp.com/mcp"
+    }
+  ]
+}
