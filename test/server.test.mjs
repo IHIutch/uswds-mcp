@@ -10,7 +10,8 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
   let endpoint = process.env.MCP_URL
   if (!endpoint) {
     const { createServer } = await import('vite')
-    const server = await createServer({ server: { port: 0 }, logLevel: 'error' })
+    // Test mode disables Worker analytics even when local bindings contain a real token.
+    const server = await createServer({ mode: 'test', server: { port: 0 }, logLevel: 'error' })
     t.after(() => server.close())
     await server.listen()
     endpoint = new URL('/mcp', server.resolvedUrls.local[0])

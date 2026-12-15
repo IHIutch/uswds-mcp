@@ -1,4 +1,4 @@
-import { PostHogMCP } from '@posthog/mcp'
+import { PostHogMCP, type PostHogMCPOptions } from '@posthog/mcp'
 import type { FeedbackEvent } from './feedback.ts'
 import catalog from './catalog.json' with { type: 'json' }
 
@@ -17,17 +17,22 @@ const feedbackTypes = {
 
 // Each Worker call owns its queue. Never share request state or client identity.
 export async function capture(config: AnalyticsEnv, event: FeedbackEvent | {
-  toolName: string, component?: string, durationMs: number, isError: boolean
+  toolName: string, component?: string, isError: boolean
 }) {
   const token = config.POSTHOG_PROJECT_TOKEN
   if (!token) {
     if ('kind' in event) console.info(event)
     return
   }
-  const options = {
+  const options: PostHogMCPOptions = {
     host: config.POSTHOG_REGION === 'eu' ? 'https://eu.i.posthog.com' : 'https://us.i.posthog.com',
     disableGeoip: true, captureModel: false, enableConversationId: false,
     enableExceptionAutocapture: false, captureErrorMessages: false,
+    // The SDK infers duration from timestamps, but Worker clocks freeze during CPU work.
+    beforeSend(message) {
+      delete message.properties?.$mcp_duration_ms
+      return message
+    },
     fetchRetryCount: 0, requestTimeout: 2000,
   }
   const client = new PostHogMCP(token, options)
@@ -41,8 +46,8 @@ export async function capture(config: AnalyticsEnv, event: FeedbackEvent | {
       extras: { kind, topic, component, impact }, raw: {},
     } })
   } else {
-    const { toolName, durationMs, isError, component } = event
-    client.captureToolCall({ toolName, durationMs, isError, properties: {
+    const { toolName, isError, component } = event
+    client.captureToolCall({ toolName, isError, properties: {
       ...properties, component: component && catalog.feedbackComponents.includes(component) ? component : undefined,
     } })
   }

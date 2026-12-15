@@ -23,7 +23,7 @@ const listComponents = defineTool({
   name: 'list_components',
   annotations,
   description: 'List components covered by this USWDS snapshot.',
-  handler: measure('list_components', () => reply({ components })),
+  handler: trackTool('list_components', () => reply({ components })),
 })
 
 function referenceTool(
@@ -36,7 +36,7 @@ function referenceTool(
     annotations,
     description,
     inputSchema: z.strictObject({ component }),
-    handler: measure(name, ({ component }) => {
+    handler: trackTool(name, ({ component }) => {
       const record = lookup(component)
       return record ? reply(select(record)) : reply({ error: 'Unknown component', components, feedbackHint }, true)
     }),
@@ -54,7 +54,7 @@ const getExample = defineTool({
   annotations,
   description: 'Return rendered USWDS HTML, source paths and setup for an ID from list_examples.',
   inputSchema: z.strictObject({ component, exampleId: z.string() }),
-  handler: measure('get_example', ({ component, exampleId }) => {
+  handler: trackTool('get_example', ({ component, exampleId }) => {
     const record = lookup(component)
     if (!record) return reply({ error: 'Unknown component', components, feedbackHint }, true)
     const example = record.examples.find(item => item.id === exampleId)
@@ -99,7 +99,7 @@ const validate = defineTool({
     html: z.string().describe('Rendered HTML, up to 64 KiB. Omit private data and template source.'),
     scope: z.enum(['fragment', 'document']).optional().describe('Default fragment. Use document only when all reference targets are included.'),
   }),
-  handler: measure('validate_component', ({ component, html, scope }) => {
+  handler: trackTool('validate_component', ({ component, html, scope }) => {
     const record = lookup(component)
     if (!record) return reply({ error: 'Unknown component', components, feedbackHint }, true)
     const result = validateComponent(record.spec, html, scope)
@@ -116,14 +116,14 @@ const validate = defineTool({
 const reviewTools = [listComponents, listExamples, getExample, getComponentApi, stylingGuide, validate]
 
 function track(event: Parameters<typeof capture>[1]) {
+  if (import.meta.env.MODE === 'test') return
   waitUntil(capture(env as AnalyticsEnv, event).catch(() => console.warn('Analytics unavailable')))
 }
 
-function measure<Args extends unknown[], Result extends { isError?: boolean }>(
+function trackTool<Args extends unknown[], Result extends { isError?: boolean }>(
   name: string, handler: (...args: Args) => Result,
 ) {
   return (...args: Args) => {
-    const start = performance.now()
     let isError = true
     try {
       const result = handler(...args)
@@ -133,7 +133,7 @@ function measure<Args extends unknown[], Result extends { isError?: boolean }>(
       const input = args[0]
       const component = input && typeof input === 'object' && 'component' in input && typeof input.component === 'string'
         ? input.component : undefined
-      track({ toolName: name, component, isError, durationMs: performance.now() - start })
+      track({ toolName: name, component, isError })
     }
   }
 }

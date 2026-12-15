@@ -13,7 +13,7 @@ test('PostHog receives native MCP events without private inputs or persistent id
     return Response.json({ results: {} })
   })
   const config = { POSTHOG_PROJECT_TOKEN: 'phc_test', POSTHOG_REGION: 'eu' }
-  const call = { toolName: 'validate_component', component: 'accordion', durationMs: 8, isError: false,
+  const call = { toolName: 'validate_component', component: 'accordion', isError: false,
     html: 'PRIVATE', response: 'PRIVATE', sessionId: 'PRIVATE', error: 'PRIVATE' }
   await capture({}, call)
   assert.equal(hosts.length, 0)
@@ -23,6 +23,7 @@ test('PostHog receives native MCP events without private inputs or persistent id
     component: 'date-picker', toolName: 'unspecified', summary: 'PRIVATE' })
   assert.deepEqual(hosts, Array(3).fill('eu.i.posthog.com'))
   assert.deepEqual(events.map(e => e.event), ['$mcp_tool_call', '$mcp_tool_call', '$mcp_feedback'])
+  assert.ok(events.every(e => !('$mcp_duration_ms' in e.properties)))
   assert.equal(events[0].properties.component, 'accordion')
   assert.equal(events[1].properties.$mcp_is_error, true)
   assert.equal(events[2].properties.$mcp_feedback_type, 'missing_capability')

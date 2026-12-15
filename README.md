@@ -38,7 +38,7 @@ The [Nuxt MCP Toolkit feedback flow](https://github.com/nuxt-modules/mcp-toolkit
 
 ### PostHog MCP Analytics
 
-Set the Worker binding `POSTHOG_PROJECT_TOKEN` to the project token and `POSTHOG_REGION` to `us` (default) or `eu` to match the project. Without a token, tool analytics are off and approved reports go only to structured Worker logs. Keep local development and tests token-free.
+Set the Worker binding `POSTHOG_PROJECT_TOKEN` to the project token and `POSTHOG_REGION` to `us` (default) or `eu` to match the project. Without a token, tool analytics are off and approved reports go only to structured Worker logs. Local Worker tests disable analytics even when a project token is configured. Hosted smoke tests exercise live tools without submitting feedback.
 
 The [PostHog custom dispatcher SDK](https://posthog.com/docs/mcp-analytics/installation/typescript#custom-dispatchers) emits one `$mcp_tool_call` per reference or validation handler invocation and one `$mcp_feedback` per accepted report. The Worker schedules delivery in the background. Review the MCP Analytics dashboard and filter events by `$mcp_feedback_type` or `$mcp_feedback_component`. Delivery is best effort. Requests rejected before a handler runs are excluded. Validation findings count as successful tool execution.
 
