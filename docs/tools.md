@@ -7,7 +7,7 @@ description: Find the arguments and responses for USWDS MCP tools that retrieve 
 
 The first five tools retrieve reference material. Only `validate_component` accepts HTML. The optional `send_feedback` tool records a structured report in one call.
 
-All tools accept an optional `llm_model` ID. Read-only tools also accept an optional `context` for analytics, such as “Review accordion accessibility”. Omit these fields for private work. Keep prompts, code, personal data and credentials out of both fields. [See data handling](/about).
+All tools accept an optional model ID in `llm_model`. Read-only tools also accept a short `context` for analytics, such as `Review accordion accessibility`. Omit these fields for private work. Keep prompts, code, personal data, and credentials out of both fields. [See data handling](/about).
 
 ## list_components
 
@@ -39,7 +39,7 @@ Returns rendered HTML, setup instructions and source paths. This modal example r
 { "component": "accordion" }
 ```
 
-Returns the parts, allowed elements, attributes, relationships, variants and manual steps in `review`. Use this tool to review a template without sending its contents.
+Returns the component's markup requirements and variants. The `review` field lists the manual checks. Use this tool to review a template without sending its contents.
 
 ## styling_guide
 
@@ -47,7 +47,7 @@ Returns the parts, allowed elements, attributes, relationships, variants and man
 { "component": "button" }
 ```
 
-Returns selected Sass settings with defaults, targets and token families. Unsupported settings are listed separately. This tool cannot inspect a custom CSS build.
+Returns selected Sass settings with defaults, targets, and token families. Check `unsupported` for settings that the server does not document. This tool cannot inspect a custom CSS build.
 
 ## validate_component
 
@@ -99,6 +99,6 @@ Both `get_component_api` and `validate_component` return two kinds of evidence.
 - `version`, `source` and `sources` point to the pinned USWDS release. Append a path such as `sources.template` to `source` to inspect the exact example template.
 - `guidance.usage`, `guidance.accessibility` and `guidance.tests` link to current official pages. They can change independently of the pinned release.
 
-Each finding’s `evidence` selects a path in `sources`. Use the finding’s `source` as that pinned relative path and look up its `relatedGuidance` key in the response’s `guidance` object. The link gives context for the review. The rule ID identifies the check implemented by this server.
+Each finding's `evidence` names the key in `sources`, and its `source` gives the corresponding relative path. Look up `relatedGuidance` in the response's `guidance` object for the official guidance link. The rule ID names the server check that produced the finding.
 
-The server never runs the manual steps. See the [Accordion and Modal reviews](/workflows) for examples.
+Run the manual checks yourself. See the [accordion and modal reviews](/workflows) for examples.

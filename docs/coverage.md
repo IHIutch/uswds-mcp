@@ -5,9 +5,9 @@ description: See which USWDS components the server validates, which markup error
 
 # Validation coverage
 
-Use `list_components` to check the connected server’s version and supported IDs. The table summarizes the checks for USWDS 3.14.0. For design guidance, see the [official USWDS component documentation](https://designsystem.digital.gov/components/).
+Use `list_components` to see which version and component IDs your server supports. The checks below apply to USWDS 3.14.0. For design guidance, see the [official USWDS component documentation](https://designsystem.digital.gov/components/).
 
-Run `validate_component` once per component ID on a mixed page. For example, checking Card leaves links styled as buttons to a separate Button check.
+Run `validate_component` once per component ID. To check a card that contains links styled as buttons, run a check for `card` and another for `button`.
 
 | Component ID | Examples | Static checks include | Still needs review |
 | --- | ---: | --- | --- |
@@ -22,7 +22,7 @@ Run `validate_component` once per component ID on a mixed page. For example, che
 | `banner` | 4 | Accordion wrapper, companion classes, button state and panel ID | Site eligibility, language, images and keyboard toggling |
 | `modal` | 3 | Anchor destinations, button types, unique dialog and heading IDs, description references and dismissal controls | Focus behavior, Escape, action handlers and accessible names |
 
-For `accordion`, the supported pattern places the panel immediately after its heading. Reused targets and swapped panel references fail. Include the entire accordion to check for orphaned panels.
+For `accordion`, put each panel immediately after its heading. The validator flags triggers that share a target or point to the wrong panel. Include the entire accordion to check for panels with no trigger.
 
 For `modal`, supply server-rendered HTML before USWDS moves attributes to its dialog wrapper. Include the opener alongside the dialog. The supported pattern uses a heading inside the dialog, one or more `data-open-modal` triggers and at least one `data-close-modal` action. Use an anchor with a nonempty `href` or a native button with `type="button"`. Multiple openers may control the same dialog. Programmatic-only dialogs and custom dismissal mechanisms are outside this pattern. Use `banner` to check the embedded banner accordion.
 

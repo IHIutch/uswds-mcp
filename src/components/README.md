@@ -1,6 +1,6 @@
 # Component specifications
 
-Use [Accordion](accordion.ts), [Alert](alert.ts) and [Checkbox](checkbox.ts) as examples. Each file exports plain data. The [identity helper](define-component.ts) infers valid part names for parents, references and variants. There is no runtime schema library for these definitions.
+Start with the [accordion](accordion.ts), [alert](alert.ts), and [checkbox](checkbox.ts) specs. Each exports plain data. TypeScript uses [`defineComponent`](define-component.ts) to infer the part names allowed in parents, references, and variants.
 
 ## Reading a part
 
@@ -15,11 +15,11 @@ Use [Accordion](accordion.ts), [Alert](alert.ts) and [Checkbox](checkbox.ts) as 
 - `group` checks options in their nearest fieldset for a caption, shared attribute and exclusive initial state. [Radio](radio.ts) assumes one question per fieldset. Cross-fieldset name collisions remain a manual check.
 - `withinRoot` limits a shared part class to its component. The upstream radio tile reuses the checkbox description class. A modifier's `sharedWith` names another selector that also uses that modifier, such as a textarea.
 - Variants describe a class or attribute on a named part. The checkbox tile belongs to the input. Bordered and multiselectable accordions can coexist. The inventory covers the supported examples and is not an exhaustive class allowlist.
-- Descriptions explain conventions. Review notes identify contextual and browser checks. For example, a heading can use h3 instead of the example h4. Only check synchronized hidden state after accordion JS has run.
+- Use descriptions to explain conventions, such as choosing a heading level that fits the page. Put manual checks in `review`. For example, check that accordion panel visibility matches `aria-expanded` after the JavaScript runs.
 
 ## Evidence and validation
 
-The [generator](../../scripts/generate.mjs) renders pinned Twig templates and extracts selected Sass defaults. The component files supply reviewed requirements, guidance and mappings. Resolve each path in `sources` against the returned `source` URL. Recheck these decisions on a version bump, including the JS and CSS. A template alone cannot establish every requirement.
+The [generator](../../scripts/generate.mjs) renders Twig templates and reads selected Sass defaults from the pinned release. The component specs define the requirements and review steps. Resolve each path in `sources` against the returned `source` URL. When updating USWDS, verify each requirement against the new templates, JavaScript, or CSS.
 
 The [validator](../validate.ts) uses the component name and path into the API response as a stable rule ID. For example, `accordion.parts.trigger.attributes.aria-controls.references` points to `content.id`. The pinned template shows the relationship and [toggle.js](https://github.com/uswds/uswds/blob/v3.14.0/packages/uswds-core/src/js/utils/toggle.js) shows the ID lookup.
 
@@ -48,7 +48,7 @@ The validator matches class selectors and attribute presence selectors such as `
 
 The validator checks direct parent relationships in the parsed DOM. Declare `multiple: false` for a single child per parent. Undeclared modifiers are outside the checks. See [validation scope and privacy](../../docs/tools.md#validate_component).
 
-`pairedAfterParent` adds one-to-one pairing to an ID reference. In the supported accordion pattern the next element after each heading is its panel. Comments and whitespace are ignored. A mismatched trigger points to the expected panel location when available. Unreferenced panels remain inconclusive in incomplete fragments. Modal triggers deliberately allow many openers for the same dialog.
+`pairedAfterParent` requires a one-to-one match. In an accordion, the next element after each heading must be its panel. The validator skips comments and whitespace. For a mismatched trigger, the finding includes the expected panel's location when available. A panel without a trigger yields an unknown result in a fragment. A modal can have multiple openers.
 
 `evidence` names a key in the pinned `sources` map. Attribute and variant rules can select a behavior script or a dedicated example template. Pairing comes from the rendered structure in the component template. The MCP adds the corresponding relative `source` to the finding. `impact` describes the potential user consequence without echoing input.
 

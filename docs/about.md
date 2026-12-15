@@ -11,11 +11,11 @@ The five reference tools take IDs or empty arguments. For private templates, ask
 
 `validate_component` sends the supplied HTML to the configured server. The hosted endpoint is public. Share only sanitized markup you have permission to send. For private HTML, [run the server locally](/guide#run-locally). Your coding client and model provider have their own data policies.
 
-Calling `send_feedback` immediately records a structured report. If you want to review each submission first, configure your MCP client to confirm writes. The event contains the report categories, optional component, tool and impact, and the pinned USWDS version. The report has no free-text feedback field. The server does not automatically submit feedback when a tool fails.
+`send_feedback` records one report per accepted call. To review submissions first, configure your MCP client to confirm writes. The event includes the report categories and USWDS version, plus the component, tool, and impact when supplied. The report has no free-text field. Tool failures do not trigger feedback.
 
 When configured, [PostHog MCP Analytics](https://posthog.com/docs/mcp-analytics) receives submitted feedback and automatic tool usage events. Usage includes tool name, known component ID, USWDS version and error status. Events can also include the deployment commit and an unverified model ID from client metadata or the optional `llm_model` argument.
 
-Read-only calls may include an agent-written `context` describing the task. This short summary can be sent to PostHog. Omit it for sensitive work. The Worker drops long or suspicious summaries, including markup, and the SDK scrubs free text. Filters cannot detect all personal information. Never include names, source, credentials or the original prompt in analytics fields.
+The server can send the short `context` summary from a read-only call to PostHog. Omit it for sensitive work. The Worker drops summaries over 160 characters and filters for markup, credential terms, and long runs of digits. The SDK also filters free text. Filters can miss personal information. Keep names, source code, credentials, and the original prompt out of analytics fields.
 
 Cloudflare provides Worker performance metrics. The SDK generates a fresh identifier per event. We exclude client identifiers, submitted HTML, raw tool payloads, results and exception text from analytics. Without a PostHog token, submitted feedback goes to Worker logs and tool usage events are disabled.
 
@@ -23,7 +23,7 @@ The Worker has [invocation logs](https://developers.cloudflare.com/workers/obser
 
 ## Validation
 
-Supply rendered HTML before USWDS JavaScript initializes. The validator parses up to 64 KiB per call and returns at most 50 findings. It does not run template code, execute scripts or fetch assets.
+Submit the rendered HTML as it appears before USWDS JavaScript initializes. The validator parses up to 64 KiB per call and returns up to 50 findings. It does not run templates, execute scripts, or fetch assets.
 
 Use `fragment` when a snippet may omit a label, trigger or reference target. Use `document` when all relevant markup is present. Check the returned `valid` field.
 

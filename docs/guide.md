@@ -6,7 +6,7 @@ description: Configure a Streamable HTTP client for the hosted USWDS MCP server,
 
 # Getting started
 
-If your coding client supports remote MCP servers over Streamable HTTP, you can use the hosted prototype without installing a package or creating an account.
+Any MCP client that supports Streamable HTTP can connect to the hosted server without a separate package or account.
 
 ## Connect your client
 
@@ -30,7 +30,7 @@ If your client uses an `mcpServers` JSON configuration, merge the `uswds` entry 
 
 ## Verify the connection
 
-Reconnect the client. In a new conversation, ask your agent the following.
+Reconnect the client and ask your agent to list the components in a new conversation.
 
 > Call list_components on the uswds server. Which USWDS version and component IDs does it return?
 
@@ -38,7 +38,7 @@ The response should include `accordion` and `modal`. If the tools are missing, c
 
 ## Run locally
 
-From a project checkout with Node.js 24.22+ on the 24.x line and pnpm 12, run the following commands.
+Use Node.js 24.22+ (24.x) and pnpm 12 to start the server from the repository root.
 
 ```sh
 pnpm install --frozen-lockfile

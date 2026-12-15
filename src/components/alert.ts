@@ -10,7 +10,7 @@ export const alert = defineComponent({
       selector: '.usa-alert',
       required: true,
       attributes: {
-        role: { description: 'The error and emergency examples use alert. Choose an announcement strategy based on urgency and when the message appears.' },
+        role: { description: 'The error and emergency examples use role="alert". When choosing a role, consider how urgent the message is and when it appears.' },
       },
     },
     content: { selector: '.usa-alert__body', parent: 'root', required: true },

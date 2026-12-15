@@ -4,7 +4,7 @@ export const breadcrumb = defineComponent({
   name: 'breadcrumb',
   title: 'Breadcrumb',
   package: 'usa-breadcrumb',
-  description: 'Show the path from the site hierarchy to the current page.',
+  description: 'Show where the current page sits in the site hierarchy.',
   parts: {
     root: {
       selector: '.usa-breadcrumb',

@@ -9,7 +9,7 @@ import { components, lookup, source, version } from './components/index.js'
 
 const annotations = { readOnlyHint: true, openWorldHint: false }
 const analyticsFields = {
-  context: z.string().optional().describe('Optional short purpose for analytics. Omit prompts, markup, personal data and secrets.'),
+  context: z.string().optional().describe('Short task summary for analytics. Omit prompts, markup, personal data and secrets.'),
   llm_model: z.string().optional().describe('Optional model ID for analytics. Omit if unknown.'),
 }
 const component = z.string().describe('Component ID from list_components')
@@ -94,7 +94,7 @@ const stylingGuide = referenceTool(
     settings,
     unsupported,
     ...spec.styling,
-    scope: 'Defaults are Sass values. Unsupported settings exist upstream but have no guidance here. Token families are examples, not validation of a custom build.',
+    scope: 'Defaults show Sass values. The unsupported list names USWDS settings this tool does not document. This tool lists token families without checking your CSS build.',
   }),
 )
 
@@ -106,7 +106,7 @@ const validate = defineTool({
     ...analyticsFields,
     component: component.describe(`Only these component IDs can be validated: ${components.map(c => c.id).join(', ')}. All other IDs are unsupported.`),
     html: z.string().describe('Rendered HTML, up to 64 KiB. Omit private data and template source.'),
-    scope: z.enum(['fragment', 'document']).optional().describe('Default fragment. Use document only when all reference targets are included.'),
+    scope: z.enum(['fragment', 'document']).optional().describe('Defaults to fragment. Use document only when the HTML includes all reference targets.'),
   }),
   handler: trackTool('validate_component', ({ component, html, scope }) => {
     const record = lookup(component)

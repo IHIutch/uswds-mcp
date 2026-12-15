@@ -23,9 +23,9 @@ This lets your agent review the template without sending it to the USWDS server.
 
 Suppose the first trigger has `aria-controls="food-0"` and a second accordion reuses the panel ID `food-0`.
 
-- **Observed** — Two panels share an ID. The validator reports `accordion.parts.content.attributes.id.unique` and the ambiguous trigger reference. Use the related location to find the duplicate.
-- **Correction** — Give the second panel a distinct ID such as `housing-0` and update its trigger to match. Validate both accordions together.
-- **Still to test** — With the scripts loaded, press Enter and Space. Only the intended panel should toggle, with visibility and `aria-expanded` in sync. Check the announced state with a screen reader.
+The validator reports the duplicate as `accordion.parts.content.attributes.id.unique` and flags the ambiguous trigger reference. Use the related location to find the second panel. Give it a unique ID such as `housing-0`, update its trigger to match, and validate both accordions together.
+
+In the browser, test each trigger with Enter and Space. Only its panel should toggle. Check that `aria-expanded` matches the panel's visibility and that a screen reader announces the new state.
 
 If you only have a trigger and its target is outside the snippet, request the rendered panels before concluding that the ID is broken. See the [official accordion tests](https://designsystem.digital.gov/components/accordion/accessibility-tests/).
 
@@ -45,9 +45,9 @@ Expect a missing `type` finding. Adding `type="button"` should clear it. Verify 
 
 Suppose a `data-open-modal` button has `aria-controls="confirm"` and the dialog has `id="review"`.
 
-- **Unknown** — If the snippet omits the target, the reference is unresolved in fragment scope. Ask for the dialog and any other openers.
-- **Error** — If the complete document has no `confirm` target, `modal.parts.trigger.attributes.aria-controls.references` identifies the broken reference. If the intended dialog is `review`, change the opener to `aria-controls="review"` and check again.
-- **Still to test** — Open the dialog from each trigger. Focus should enter the dialog and stay inside as you press Tab and Shift+Tab. Escape should close a standard dialog and restore focus to the activating trigger. A forced-action dialog should stay open until you choose an action.
+In fragment scope, a missing target yields an unknown result. Ask for the dialog and any other openers. If the complete document has no `confirm` target, the validator reports `modal.parts.trigger.attributes.aria-controls.references` as an error. If `review` is the intended dialog, change the opener to `aria-controls="review"` and check again.
+
+Open the dialog from each trigger. Focus should enter the dialog and stay inside as you press Tab and Shift+Tab. Escape should close a standard dialog and return focus to the trigger you used. A forced-action dialog should stay open until you choose an action.
 
 Use the [official modal tests](https://designsystem.digital.gov/components/modal/accessibility-tests/) to plan the remaining checks. Record what you actually tested separately from expected behavior.
 
