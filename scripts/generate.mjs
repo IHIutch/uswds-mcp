@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import Twig from 'twig'
 
 const read = path => readFileSync(`node_modules/@uswds/uswds/${path}`, 'utf8')
@@ -164,4 +164,9 @@ function generate(name, variants) {
 const components = Object.fromEntries(Object.entries(examples).map(([name, variants]) => [name, generate(name, variants)]))
 const count = Object.values(components).reduce((sum, record) => sum + record.settings.length, 0)
 if (count !== Object.keys(definitions).length) throw new Error('Unexpected USWDS settings')
-writeFileSync('src/catalog.json', JSON.stringify({ version, components }, null, 2) + '\n')
+// Reports must be able to name packages we don't support yet.
+const feedbackComponents = readdirSync('node_modules/@uswds/uswds/packages')
+  .filter(name => name.startsWith('usa-'))
+  .map(name => name === 'usa-input' ? 'text-input' : name.slice(4))
+  .sort()
+writeFileSync('src/catalog.json', JSON.stringify({ version, components, feedbackComponents }, null, 2) + '\n')

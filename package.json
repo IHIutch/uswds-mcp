@@ -19,9 +19,11 @@
     "docs:preview": "vitepress preview docs --host 127.0.0.1"
   },
   "dependencies": {
+    "@posthog/mcp": "1.15.1",
     "h3": "^2.1.1",
     "h3-mcp": "0.2.0",
     "parse5": "^8.1.1",
+    "posthog-node": "6.9.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

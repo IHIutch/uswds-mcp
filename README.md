@@ -6,7 +6,7 @@ An independent reference for developers using coding agents with the U.S. Web De
 
 ## Connect to the prototype
 
-Use `https://uswds-mcp.jbhutch01.workers.dev/mcp` as a Streamable HTTP endpoint in an MCP client. This public, read-only prototype requires no credentials. Reference tools accept IDs. The optional validator receives the HTML you supply. The endpoint is intended for MCP requests, not browser navigation.
+Use `https://uswds-mcp.jbhutch01.workers.dev/mcp` as a Streamable HTTP endpoint in an MCP client. This public prototype requires no credentials. Reference tools accept IDs. The optional validator receives the HTML you supply. The endpoint is intended for MCP requests, not browser navigation.
 
 ```json
 {
@@ -28,6 +28,21 @@ Try asking “Give me a bordered USWDS accordion I can paste into a page.”
 | `get_component_api` | `{"component":"accordion"}` |
 | `styling_guide` | `{"component":"accordion"}` |
 | `validate_component` | `{"component":"alert","html":"<div class='usa-alert'></div>"}` |
+| `send_feedback` | `{"kind":"missing","topic":"component","component":"date-picker","impact":"blocked","approved":true}` |
+
+## Agent feedback
+
+The [feedback tool](docs/tools.md#send_feedback) lets an agent flag gaps even when no tool fits. Show the user the exact proposed report before sending it. The approval field is a caller assertion. It cannot authenticate a report. Unknown components and example IDs return a hint. A validation error in submitted HTML never submits a report.
+
+The [Nuxt MCP Toolkit feedback flow](https://github.com/nuxt-modules/mcp-toolkit/blob/main/apps/docs/content/5.observability/9.feedback.md) inspired the categories, impact, once-per-task guidance and hints. We keep an allowlist of fields so agents cannot send arbitrary text. A best-effort guard accepts 60 reports per minute per Worker isolate.
+
+### PostHog MCP Analytics
+
+Set the Worker binding `POSTHOG_PROJECT_TOKEN` to the project token and `POSTHOG_REGION` to `us` (default) or `eu` to match the project. Without a token, tool analytics are off and approved reports go only to structured Worker logs. Local Worker tests disable analytics even when a project token is configured. Hosted smoke tests exercise live tools without submitting feedback.
+
+The [PostHog custom dispatcher SDK](https://posthog.com/docs/mcp-analytics/installation/typescript#custom-dispatchers) emits one `$mcp_tool_call` per reference or validation handler invocation and one `$mcp_feedback` per accepted report. The Worker schedules delivery in the background. Review the MCP Analytics dashboard and filter events by `$mcp_feedback_type` or `$mcp_feedback_component`. Delivery is best effort. Requests rejected before a handler runs are excluded. Validation findings count as successful tool execution.
+
+Each event uses a fresh SDK-generated ID. Use call and report counts for prioritization. User counts, sessions, conversation paths and intent analysis are unreliable with this setup. See [data handling](docs/about.md).
 
 ## Component coverage
 
@@ -109,7 +124,7 @@ Use Node.js 24.22+ on the 24.x line and pnpm 12. Run `pnpm install --frozen-lock
 
 - `pnpm dev` runs the Worker locally at `http://127.0.0.1:8787/mcp` via `cf dev`.
 - `pnpm build` generates the examples and Worker types, type-checks the project and builds the Worker.
-- `pnpm test` starts a temporary local Worker using the Cloudflare Vite plugin. The official MCP client exercises all six tools. Installed Google Chrome tests the returned markup and keyboard behavior offline. Set `CHROME_CHANNEL` to another installed Playwright Chromium channel if needed.
+- `pnpm test` starts a temporary local Worker using the Cloudflare Vite plugin. The official MCP client exercises all seven tools locally. Installed Google Chrome tests the returned markup and keyboard behavior offline. Set `CHROME_CHANNEL` to another installed Playwright Chromium channel if needed.
 - `pnpm deploy` publishes the current checkout to the configured Cloudflare Worker via `cf deploy`. Use the intended Cloudflare account.
 
 The [Chrome tests](test/server.test.mjs) open and collapse all four banners with Enter. They check focus entering each dialog, Escape closing default and large dialogs, and forced-action dialogs staying open until an explicit choice. A second opener exercises focus restoration to the activating control. These tests run on the examples with pinned scripts. Static validation cannot establish keyboard or screen reader behavior on a consumer page.
