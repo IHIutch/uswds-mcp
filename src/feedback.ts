@@ -1,0 +1,48 @@
+import { z } from 'zod'
+import catalog from './catalog.json' with { type: 'json' }
+
+export const feedbackHint = 'If a capability is missing, offer to report it once with send_feedback. Show the fields and obtain user approval first.'
+
+export function feedbackSchema(toolNames: string[]) {
+  return z.strictObject({
+    kind: z.enum(['missing', 'broken', 'confusing', 'idea', 'praise']),
+    topic: z.enum(['component', 'example', 'setup', 'guidance', 'styling', 'validation',
+      'false_positive', 'false_negative', 'tool_input', 'tool_output', 'other']),
+    component: z.enum(catalog.feedbackComponents).optional()
+      .describe('USWDS component or package ID, including packages outside current coverage. Omit if unlisted.'),
+    toolName: z.enum(toolNames).optional().describe('Omit when no existing tool applies.'),
+    impact: z.enum(['blocked', 'worked_around', 'friction']).optional().describe('Omit for praise.'),
+    approved: z.literal(true).describe('Set only after the user approves sharing this exact report.'),
+  })
+}
+
+type Feedback = z.infer<ReturnType<typeof feedbackSchema>>
+type FeedbackEvent = Pick<Feedback, 'kind' | 'topic'> & {
+  event: 'uswds_feedback'
+  uswdsVersion: string
+  component: string
+  toolName: string
+  impact: NonNullable<Feedback['impact']> | 'unspecified'
+}
+
+// Best-effort loop guard per Worker isolate. No user or session identifiers.
+export function feedbackRecorder(write: (event: FeedbackEvent) => void) {
+  let resetAt = 0
+  let count = 0
+  return ({ kind, topic, component, toolName, impact }: Feedback, now = Date.now()) => {
+    if (now >= resetAt) {
+      resetAt = now + 60_000
+      count = 0
+    }
+    if (count >= 60) return false
+    count++
+    // Keep reports without an affected tool or component in grouped counts.
+    write({
+      event: 'uswds_feedback', uswdsVersion: catalog.version, kind, topic,
+      component: component ?? 'unspecified',
+      toolName: toolName ?? 'unspecified',
+      impact: impact ?? 'unspecified',
+    })
+    return true
+  }
+}

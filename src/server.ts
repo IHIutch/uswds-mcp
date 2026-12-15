@@ -1,6 +1,7 @@
 import { H3 } from 'h3'
 import { defineMcpHandler, defineTool } from 'h3-mcp'
 import { z } from 'zod'
+import { feedbackHint, feedbackRecorder, feedbackSchema } from './feedback.js'
 import { validateComponent } from './validate.js'
 import { components, lookup, source, version } from './components/index.js'
 
@@ -35,7 +36,7 @@ function referenceTool(
     inputSchema: z.strictObject({ component }),
     handler: ({ component }) => {
       const record = lookup(component)
-      return record ? reply(select(record)) : reply({ error: 'Unknown component', components }, true)
+      return record ? reply(select(record)) : reply({ error: 'Unknown component', components, feedbackHint }, true)
     },
   })
 }
@@ -53,9 +54,9 @@ const getExample = defineTool({
   inputSchema: z.strictObject({ component, exampleId: z.string() }),
   handler: ({ component, exampleId }) => {
     const record = lookup(component)
-    if (!record) return reply({ error: 'Unknown component', components }, true)
+    if (!record) return reply({ error: 'Unknown component', components, feedbackHint }, true)
     const example = record.examples.find(item => item.id === exampleId)
-    if (!example) return reply({ error: 'Unknown example', examples: record.choices }, true)
+    if (!example) return reply({ error: 'Unknown example', examples: record.choices, feedbackHint }, true)
     const setup = [
       'Load dist/css/uswds.min.css. Keep dist/img and dist/fonts alongside dist/css.',
       ...record.spec.setup,
@@ -98,7 +99,7 @@ const validate = defineTool({
   }),
   handler: ({ component, html, scope }) => {
     const record = lookup(component)
-    if (!record) return reply({ error: 'Unknown component', components }, true)
+    if (!record) return reply({ error: 'Unknown component', components, feedbackHint }, true)
     const result = validateComponent(record.spec, html, scope)
     if ('error' in result) return reply(result, true)
     const sources: Record<string, string> = record.sources
@@ -110,11 +111,24 @@ const validate = defineTool({
   },
 })
 
+const reviewTools = [listComponents, listExamples, getExample, getComponentApi, stylingGuide, validate]
+const recordFeedback = feedbackRecorder(event => console.info(event))
+const sendFeedback = defineTool({
+  name: 'send_feedback',
+  description: 'Report a missing capability, incorrect result or other feedback about this MCP, even when no tool was called. Show the report to the user first and send once only with their approval. Records categories in Worker logs. Never include private data or retry automatically.',
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  inputSchema: feedbackSchema(reviewTools.map(tool => tool.name)),
+  handler: report => recordFeedback(report)
+    ? reply({ accepted: true })
+    : reply({ accepted: false, error: 'Feedback limit reached. Do not retry automatically.' }, true),
+})
+
 const app = new H3().all('/mcp', defineMcpHandler({
   name: 'uswds-mcp',
   version: '0.2.0',
   limits: { maxBodySize: 512 * 1024, maxBatchSize: 8 },
-  tools: [listComponents, listExamples, getExample, getComponentApi, stylingGuide, validate],
+  instructions: 'When this server lacks a capability or repeatedly gives incorrect results, offer send_feedback once. Obtain user approval before submitting. Ordinary markup findings are not server failures.',
+  tools: [...reviewTools, sendFeedback],
 }))
 
 export default { fetch: app.fetch } satisfies ExportedHandler

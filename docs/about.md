@@ -6,6 +6,8 @@ The five reference tools take IDs or empty arguments. For private templates, ask
 
 `validate_component` sends the supplied HTML to the configured server. The hosted endpoint is public. Share only sanitized markup you have permission to send. For private HTML, [run the server locally](/guide#run-locally). Your coding client and model provider have their own data policies.
 
+`send_feedback` writes a structured event only when called with `approved: true`. The client is responsible for obtaining permission. The event contains the report categories, optional component, tool and impact, and the pinned USWDS version. It excludes free text, other tool arguments and user or session IDs. The server does not automatically submit feedback when a tool fails.
+
 The Worker has [invocation logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/) and [traces](https://developers.cloudflare.com/workers/observability/traces/) enabled. Cloudflare can retain request metadata, including URLs and query strings. Keep markup and private data out of URLs. The validator does not intentionally log submitted HTML or copy it into findings. This is not a zero-retention service.
 
 ## Validation

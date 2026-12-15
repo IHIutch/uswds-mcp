@@ -45,3 +45,9 @@ Suppose a `data-open-modal` button has `aria-controls="confirm"` and the dialog 
 - **Still to test** — Open the dialog from each trigger. Focus should enter the dialog and stay inside as you press Tab and Shift+Tab. Escape should close a standard dialog and restore focus to the activating trigger. A forced-action dialog should stay open until you choose an action.
 
 Use the [official modal tests](https://designsystem.digital.gov/components/modal/accessibility-tests/) to plan the remaining checks. Record what you actually tested separately from expected behavior.
+
+## Report a missing capability
+
+> Check whether the USWDS MCP can validate a Date Picker. If that component is missing, show me the fields you would send with send_feedback. Wait for my approval before submitting anything.
+
+If you could finish with another approach, use `worked_around`. Reserve `blocked` for work you could not finish. [See the feedback fields](/tools#send_feedback).

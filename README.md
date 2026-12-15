@@ -6,7 +6,7 @@ An independent reference for developers using coding agents with the U.S. Web De
 
 ## Connect to the prototype
 
-Use `https://uswds-mcp.jbhutch01.workers.dev/mcp` as a Streamable HTTP endpoint in an MCP client. This public, read-only prototype requires no credentials. Reference tools accept IDs. The optional validator receives the HTML you supply. The endpoint is intended for MCP requests, not browser navigation.
+Use `https://uswds-mcp.jbhutch01.workers.dev/mcp` as a Streamable HTTP endpoint in an MCP client. This public prototype requires no credentials. Reference tools accept IDs. The optional validator receives the HTML you supply. The endpoint is intended for MCP requests, not browser navigation.
 
 ```json
 {
@@ -28,6 +28,15 @@ Try asking “Give me a bordered USWDS accordion I can paste into a page.”
 | `get_component_api` | `{"component":"accordion"}` |
 | `styling_guide` | `{"component":"accordion"}` |
 | `validate_component` | `{"component":"alert","html":"<div class='usa-alert'></div>"}` |
+| `send_feedback` | `{"kind":"missing","topic":"component","component":"date-picker","impact":"blocked","approved":true}` |
+
+## Agent feedback
+
+The [feedback tool](docs/tools.md#send_feedback) lets an agent flag gaps even when no tool fits. Show the user the exact proposed report before sending it. The approval field is a caller assertion. It cannot authenticate a report. Unknown components and example IDs return a hint. A validation error in submitted HTML never submits a report.
+
+Each accepted report emits one `uswds_feedback` event through structured console logging. Cloudflare [Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/) indexes these fields. Logs can be sampled or dropped, with up to seven days of retention. The guard limits reports to 60 per minute per Worker isolate. It cannot enforce a global quota. Treat results as unverified signals from a public endpoint.
+
+With Cloudflare CLI access, run `pnpm feedback:report` to group the past week by kind, topic and component. Replace the last dimension with `pnpm feedback:report impact`, `pnpm feedback:report toolName` or `pnpm feedback:report uswdsVersion`. Counts measure submitted reports. They cannot establish unique users or failure rates. The hosted smoke suite avoids feedback writes.
 
 ## Component coverage
 
@@ -109,7 +118,7 @@ Use Node.js 24.22+ on the 24.x line and pnpm 12. Run `pnpm install --frozen-lock
 
 - `pnpm dev` runs the Worker locally at `http://127.0.0.1:8787/mcp` via `cf dev`.
 - `pnpm build` generates the examples and Worker types, type-checks the project and builds the Worker.
-- `pnpm test` starts a temporary local Worker using the Cloudflare Vite plugin. The official MCP client exercises all six tools. Installed Google Chrome tests the returned markup and keyboard behavior offline. Set `CHROME_CHANNEL` to another installed Playwright Chromium channel if needed.
+- `pnpm test` starts a temporary local Worker using the Cloudflare Vite plugin. The official MCP client exercises all seven tools locally. Installed Google Chrome tests the returned markup and keyboard behavior offline. Set `CHROME_CHANNEL` to another installed Playwright Chromium channel if needed.
 - `pnpm deploy` publishes the current checkout to the configured Cloudflare Worker via `cf deploy`. Use the intended Cloudflare account.
 
 The [Chrome tests](test/server.test.mjs) open and collapse all four banners with Enter. They check focus entering each dialog, Escape closing default and large dialogs, and forced-action dialogs staying open until an explicit choice. A second opener exercises focus restoration to the activating control. These tests run on the examples with pinned scripts. Static validation cannot establish keyboard or screen reader behavior on a consumer page.

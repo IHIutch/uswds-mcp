@@ -1,6 +1,6 @@
 # MCP tools
 
-All six tools use the same pinned USWDS release. Call the first five with IDs or empty arguments. Only the last one accepts markup.
+The first five tools retrieve reference material. Only `validate_component` accepts HTML. The optional `send_feedback` tool writes a report after user approval.
 
 ## list_components
 
@@ -57,6 +57,33 @@ The hosted tool receives the supplied HTML. Use shareable markup only. For priva
 This example triggers `button.parts.root.attributes.type.required`. Add `type="button"` for a non-submitting action or `type="submit"` to submit a form.
 
 The result includes the instance count, findings with locations, potential impact and fixes, and `manualChecks` with steps and expected outcomes. The default scope is `fragment`. See [how to interpret results](/about#validation).
+
+## send_feedback
+
+```json
+{
+  "kind": "missing",
+  "topic": "component",
+  "component": "date-picker",
+  "impact": "blocked",
+  "approved": true
+}
+```
+
+Use this tool when a capability is missing, a result is wrong or instructions are unclear. A report can describe a gap even when there was no tool to call. Ordinary validation findings are expected behavior.
+
+Show the proposed fields to the user and obtain approval before setting `approved` to `true`. Submit once. Never add a prompt, source, URL, error text or identifying details.
+
+| Field | Accepted values |
+| --- | --- |
+| `kind` | `missing`, `broken`, `confusing`, `idea`, `praise` |
+| `topic` | `component`, `example`, `setup`, `guidance`, `styling`, `validation`, `false_positive`, `false_negative`, `tool_input`, `tool_output`, `other` |
+| `approved` | Required. The caller confirms that the user approved this report. |
+| `component` | Optional. Use an ID in the tool schema, including USWDS packages outside current coverage. |
+| `toolName` | Optional. One of the six other tools. Omit if no tool applies. |
+| `impact` | Optional. `blocked`, `worked_around` or `friction`. |
+
+`accepted: true` means the server emitted a structured log event. It does not guarantee retention or create an issue. If the report is declined, do not retry automatically. See [data handling](/about).
 
 ## Reading the evidence
 
