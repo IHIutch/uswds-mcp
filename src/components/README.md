@@ -46,7 +46,7 @@ The validator matches class selectors and attribute presence selectors such as `
 
 `classes` requires companion classes on the same element. A root with `composedBy` directly inside the named host uses the host specification. For example, [Banner](banner.ts) owns its embedded accordion and uses a header in place of a standalone accordion heading. Its IDs still participate in document-wide checks.
 
-The validator checks direct parent relationships in the parsed DOM. Declare `multiple: false` for a single child per parent. Undeclared modifiers are outside the checks. See [validation scope and privacy](../../README.md#validate-rendered-html).
+The validator checks direct parent relationships in the parsed DOM. Declare `multiple: false` for a single child per parent. Undeclared modifiers are outside the checks. See [validation scope and privacy](../../docs/tools.md#validate_component).
 
 `pairedAfterParent` adds one-to-one pairing to an ID reference. In the supported accordion pattern the next element after each heading is its panel. Comments and whitespace are ignored. A mismatched trigger points to the expected panel location when available. Unreferenced panels remain inconclusive in incomplete fragments. Modal triggers deliberately allow many openers for the same dialog.
 
