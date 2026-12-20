@@ -146,6 +146,10 @@ export async function capture(config: AnalyticsEnv, event: FeedbackEvent | ToolU
     const { toolName, isError, component, exampleId, html, scope, outcome, structuredContent } = event
     const { markupBytes, ...summary } = outcome ?? {}
     const knownComponent = catalog.feedbackComponents.includes(component ?? '') ? component : undefined
+    const errorType = outcome && 'failureReason' in outcome ? outcome.failureReason : undefined
+    const feedbackOpportunity = errorType === 'unknown_component' || errorType === 'unknown_example'
+      ? errorType
+      : toolName === 'list_components' && !isError ? 'coverage_list' : undefined
     const parameters = { component, exampleId, scope, markupBytes, html }
     // structuredContent is the response without the duplicate JSON text block.
     // Only forward the handler's fixed error messages, never a thrown exception.
@@ -153,11 +157,11 @@ export async function capture(config: AnalyticsEnv, event: FeedbackEvent | ToolU
       ...fields, toolName, isError,
       intent: fields.intent ?? intentFallback(toolName, knownComponent),
       intentSource: fields.intentSource ?? 'inferred',
-      errorType: outcome && 'failureReason' in outcome ? outcome.failureReason : undefined,
+      errorType,
       error: structuredContent?.error,
       parameters: Object.values(parameters).some(value => value !== undefined) ? parameters : undefined,
       response: structuredContent || outcome ? { ...structuredContent, ...summary } : undefined,
-      properties: { ...fields.properties, component: knownComponent },
+      properties: { ...fields.properties, component: knownComponent, feedbackOpportunity },
     })
   }
   await client.shutdown(2500)

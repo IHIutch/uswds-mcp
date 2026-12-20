@@ -42,6 +42,7 @@ const listComponents = defineTool({
   handler: trackTool('list_components', () => reply({
     coverage: 'Only the components listed here can be validated by this server.',
     components,
+    feedbackHint,
   })),
 })
 
@@ -187,7 +188,14 @@ const handleMcp = defineMcpHandler({
   name: 'uswds-mcp',
   version: '0.2.0',
   limits: { maxBodySize: 512 * 1024, maxBatchSize: 8 },
-  instructions: 'Check list_components for validation coverage. The broader send_feedback component list includes unsupported packages for reporting gaps. Use send_feedback once per task for missing capabilities or persistent server problems. Ordinary markup findings are not server failures. If the user asks to wait or not to send, skip send_feedback and continue any requested read-only checks. The hosted server records tool calls in PostHog. Use ?analytics=off to opt out.',
+  instructions: [
+    'Check list_components for validation coverage. The send_feedback schema also lists unsupported packages.',
+    'Use send_feedback at most once per task for a confirmed missing capability or persistent server problem.',
+    'For example, if the user needs Date Picker validation and date-picker is absent from list_components, call send_feedback with {"kind":"missing","topic":"component","component":"date-picker"}.',
+    'A coverage lookup alone or an ordinary markup finding does not warrant a report.',
+    'If the user asks to wait or not to send, skip send_feedback and continue any requested read-only checks.',
+    'The hosted server records tool calls in PostHog. Use ?analytics=off to opt out.',
+  ].join(' '),
   tools: [...reviewTools, sendFeedback],
 })
 
