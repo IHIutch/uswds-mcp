@@ -89,6 +89,8 @@ export type ToolArguments = {
   html?: string
 }
 
+type FeedbackOpportunity = 'coverage_list' | 'unknown_component' | 'unknown_example' | 'unsupported_settings'
+
 type ToolUsage = ToolArguments & {
   toolName: string
   isError: boolean
@@ -147,7 +149,7 @@ export async function capture(config: AnalyticsEnv, event: FeedbackEvent | ToolU
     const { markupBytes, ...summary } = outcome ?? {}
     const knownComponent = catalog.feedbackComponents.includes(component ?? '') ? component : undefined
     const errorType = outcome && 'failureReason' in outcome ? outcome.failureReason : undefined
-    let feedbackOpportunity
+    let feedbackOpportunity: FeedbackOpportunity | undefined
     if (structuredContent?.feedbackHint) {
       if (errorType === 'unknown_component' || errorType === 'unknown_example') feedbackOpportunity = errorType
       else if (toolName === 'list_components') feedbackOpportunity = 'coverage_list'
