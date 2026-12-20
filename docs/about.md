@@ -9,7 +9,7 @@ USWDS MCP is a free, open-source personal project. You can [review the analytics
 
 ## What I collect
 
-I use PostHog to see which tools people use and where they get stuck. It keeps tool inputs, results, errors and feedback for one year. Calls can include a task summary, client and model details, and a session ID that groups related calls. I may keep de-identified examples as regression tests.
+I use PostHog to see which tools people use and where they get stuck. It keeps tool inputs, results, errors and feedback for one year. Calls can include a task summary, client and model details, and a session ID that groups related calls. If the agent omits the task summary or leaves it blank, the server infers one from the tool name and any recognized component ID. I may keep de-identified examples as regression tests.
 
 **PostHog can receive the HTML you submit**, including text and form values. Please leave out secrets, personal information and private code.
 
