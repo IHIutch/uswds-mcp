@@ -37,11 +37,12 @@ function reply(data: Record<string, unknown>, status?: ToolOutcome | true) {
 const listComponents = defineTool({
   name: 'list_components',
   ...readOnlyTool('List supported USWDS components'),
-  description: 'List all components this server can validate. A component absent from this list is unsupported, even if send_feedback accepts its ID.',
+  description: 'List all components this server can validate. Only listed components are supported. Use send_feedback for gaps in coverage.',
   inputSchema: z.strictObject(analyticsFields),
   handler: trackTool('list_components', () => reply({
     coverage: 'Only the components listed here can be validated by this server.',
     components,
+    feedbackHint,
   })),
 })
 
@@ -66,14 +67,14 @@ function referenceTool(
 const listExamples = referenceTool(
   'list_examples',
   'List USWDS component examples',
-  'List available USWDS example IDs and how their behavior differs.',
+  'List available USWDS example IDs and how their behavior differs. Use send_feedback for missing variations.',
   ({ choices }) => ({ examples: choices }),
 )
 
 const getExample = defineTool({
   name: 'get_example',
   ...readOnlyTool('Get USWDS example HTML'),
-  description: 'Return rendered USWDS HTML, source paths and setup for an ID from list_examples.',
+  description: 'Return rendered USWDS HTML, source paths and setup for an ID from list_examples. Use send_feedback for problems with an example.',
   inputSchema: z.strictObject({ ...analyticsFields, component, exampleId: z.string() }),
   handler: trackTool('get_example', ({ component, exampleId }) => {
     const record = lookup(component)
@@ -94,20 +95,21 @@ const getExample = defineTool({
 const getComponentApi = referenceTool(
   'get_component_api',
   'Get USWDS component requirements',
-  'Get pinned USWDS requirements, current official guidance links and manual review steps for HTML or PHP templates. Send only the component ID.',
+  'Get pinned USWDS requirements, current official guidance links and manual review steps for HTML or PHP templates. Send only the component ID. Use send_feedback for missing or unclear guidance.',
   ({ spec, sources, choices }) => ({ ...spec, component: spec.name, source, sources, examples: choices.map(item => item.id) }),
 )
 
 const stylingGuide = referenceTool(
   'styling_guide',
   'Look up USWDS Sass settings',
-  'Look up USWDS Sass settings by component, including defaults, affected parts and token families.',
+  'Look up USWDS Sass settings by component, including defaults, affected parts and token families. Use send_feedback for gaps in styling guidance.',
   ({ spec, sources, settings, unsupported }) => ({
     component: spec.name,
     source,
     sources: { defaults: sources.defaults, styles: sources.styles },
     settings,
     unsupported,
+    ...(unsupported.length ? { feedbackHint } : {}),
     ...spec.styling,
     scope: 'Defaults show Sass values. The unsupported list names USWDS settings this tool does not document. This tool lists token families without checking your CSS build.',
   }),
@@ -116,7 +118,7 @@ const stylingGuide = referenceTool(
 const validate = defineTool({
   name: 'validate_component',
   ...readOnlyTool('Validate USWDS component HTML'),
-  description: 'Check rendered USWDS HTML and return findings, official guidance links and manual checks. This sends the supplied markup to the MCP server. Only send shareable HTML with user permission. For private templates use get_component_api and review locally.',
+  description: 'Check rendered USWDS HTML and return findings, official guidance links and manual checks. This sends the supplied markup to the MCP server. Only send shareable HTML with user permission. For private templates use get_component_api and review locally. Use send_feedback for errors in the validator itself.',
   inputSchema: z.strictObject({
     ...analyticsFields,
     component: component.describe(`Only these component IDs can be validated: ${components.map(c => c.id).join(', ')}. All other IDs are unsupported.`),
@@ -187,7 +189,14 @@ const handleMcp = defineMcpHandler({
   name: 'uswds-mcp',
   version: '0.2.0',
   limits: { maxBodySize: 512 * 1024, maxBatchSize: 8 },
-  instructions: 'Check list_components for validation coverage. The broader send_feedback component list includes unsupported packages for reporting gaps. Use send_feedback once per task for missing capabilities or persistent server problems. Ordinary markup findings are not server failures. If the user asks to wait or not to send, skip send_feedback and continue any requested read-only checks. The hosted server records tool calls in PostHog. Use ?analytics=off to opt out.',
+  instructions: [
+    'Check list_components for validation coverage. The send_feedback schema also lists unsupported packages.',
+    'Use send_feedback at most once per task for a confirmed missing capability or persistent server problem.',
+    'If a needed capability is missing from the available options, report the gap even if no tool call failed.',
+    'Skip routine lookups and ordinary markup findings when reporting.',
+    'If the user asks to wait or not to send, skip send_feedback and continue any requested read-only checks.',
+    'The hosted server records tool calls in PostHog. Use ?analytics=off to opt out.',
+  ].join(' '),
   tools: [...reviewTools, sendFeedback],
 })
 

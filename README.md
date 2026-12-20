@@ -33,6 +33,22 @@ Add or update tests for behavior changes and run `pnpm check` before opening a p
 
 Set `POSTHOG_PROJECT_TOKEN` to send tool calls and feedback to PostHog. Tracking starts in the tool handler, so calls that H3 rejects during input validation are missing from analytics. See [what gets recorded](src/analytics.ts) and [how I use it](docs/about.md).
 
+Each `$mcp_tool_call` that returns a feedback hint includes a `feedbackOpportunity` property. Use this PostHog SQL query to count those responses alongside submitted reports over the last seven days.
+
+```sql
+SELECT
+    countIf(properties.feedbackOpportunity = 'coverage_list') AS coverage_views,
+    countIf(properties.feedbackOpportunity = 'unknown_component') AS unknown_components,
+    countIf(properties.feedbackOpportunity = 'unknown_example') AS unknown_examples,
+    countIf(properties.feedbackOpportunity = 'unsupported_settings') AS partial_styling_views,
+    countIf(event = '$mcp_feedback') AS reports
+FROM events
+WHERE event IN ('$mcp_tool_call', '$mcp_feedback')
+  AND timestamp >= now() - INTERVAL 7 DAY
+```
+
+These counts measure calls. A coverage or styling view can be routine, and an unknown ID can be a typo. A report can also arrive without a tracked lookup, including when analytics are off. Use the counts as separate signals rather than a conversion rate.
+
 ### Langfuse experiments
 
 Use `pnpm eval:cloud` to run synthetic agent prompts and compare traces and scores across runs in Langfuse. See the [eval baseline](evals/baseline.md) for example results.

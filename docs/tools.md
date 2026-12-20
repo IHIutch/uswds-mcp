@@ -15,7 +15,7 @@ All tools accept an optional `llm_model` ID. Read-only tools also accept a short
 {}
 ```
 
-Returns the version and available component IDs with descriptions. Use the exact ID, such as `text-input` or `radio`.
+Returns the version, available component IDs with descriptions, and a `feedbackHint`. If a component you need is missing, you can [report the gap once](/workflows#report-a-missing-capability). Use the exact ID, such as `text-input` or `radio`.
 
 ## list_examples
 
