@@ -12,8 +12,8 @@ importers:
   .:
     dependencies:
       '@posthog/mcp':
-        specifier: 1.15.1
-        version: 1.15.1(@modelcontextprotocol/sdk@1.32.2(@cfworker/json-schema@4.1.8)(supports-color@10.2.2)(zod@4.6.7))(@modelcontextprotocol/server@2.5.0)(posthog-node@6.9.0(@opentelemetry/api@1.9.1))
+        specifier: 1.16.2
+        version: 1.16.2(@modelcontextprotocol/sdk@1.32.2(@cfworker/json-schema@4.1.8)(supports-color@10.2.2)(zod@4.6.7))(@modelcontextprotocol/server@2.5.0)(posthog-node@6.9.0(@opentelemetry/api@1.9.1))
       h3:
         specifier: ^2.1.1
         version: 2.1.1
@@ -752,8 +752,11 @@ packages:
   '@posthog/core@1.73.1':
     resolution: {integrity: sha512-H2R8nVswSH2SJtWgKKcrbM8uCxTSd5TazfFeydvP2FhEqCUquB0eJ/YJRFvPFi9K3YRiRPvxuUBA+i3A+2xICg==}
 
-  '@posthog/mcp@1.15.1':
-    resolution: {integrity: sha512-Cz7yrkUf6/sP/ATOzDN3fVTDtew1WXBFn4/vlFxgtDCuXxS9ERT9ScsGKWq6P511RynOUsxUJL4lF61lAo2wAA==}
+  '@posthog/core@1.74.0':
+    resolution: {integrity: sha512-QQpSwEfm7rV/ZLx+/u73T42FBfzGsbqH6A5KixApnWm6qFvfssSSTHq9kCM87s5FsYUw0R02NllrWsCrSqPLcQ==}
+
+  '@posthog/mcp@1.16.2':
+    resolution: {integrity: sha512-xj4ZCIfD0jEqGeMoQQbNG1tBzLzLXXlzyoowQlBFzN21jE/2HDoo9iWa/koZLepJQwWlrXcfoRAxjCWmDZn5fg==}
     engines: {node: '>=22.22.0'}
     peerDependencies:
       '@modelcontextprotocol/sdk': '>=1.26.0'
@@ -767,6 +770,9 @@ packages:
 
   '@posthog/types@1.428.2':
     resolution: {integrity: sha512-Kq5nLcQ6BZIaDms7hvKYBePVopuCaivYCVu0OWxjRetjav0jjoiYGLMJkRYd5rNDnmYhEoeQ3GWdVdK9z3u0pw==}
+
+  '@posthog/types@1.430.2':
+    resolution: {integrity: sha512-lArG9BNKELOS0nf2POs5muxeouUjc8ZkLx/Dy5dVk0dLoL5v8UygaySyGfMdTlw9GsbLRspNVw+0Ctz86rYwCA==}
 
   '@rolldown/binding-android-arm-eabi@1.4.0':
     resolution: {integrity: sha512-XvouOmCwiV6erLhn4u3gtzT3RE/tXmtG+0HS4r7t1sbUmSLzK4ZUsi8/dexfb/jGEgmjdh+9vWjsOz6pjpHw0Q==}
@@ -2787,15 +2793,21 @@ snapshots:
     dependencies:
       '@posthog/types': 1.428.2
 
-  '@posthog/mcp@1.15.1(@modelcontextprotocol/sdk@1.32.2(@cfworker/json-schema@4.1.8)(supports-color@10.2.2)(zod@4.6.7))(@modelcontextprotocol/server@2.5.0)(posthog-node@6.9.0(@opentelemetry/api@1.9.1))':
+  '@posthog/core@1.74.0':
     dependencies:
-      '@posthog/core': 1.73.1
+      '@posthog/types': 1.430.2
+
+  '@posthog/mcp@1.16.2(@modelcontextprotocol/sdk@1.32.2(@cfworker/json-schema@4.1.8)(supports-color@10.2.2)(zod@4.6.7))(@modelcontextprotocol/server@2.5.0)(posthog-node@6.9.0(@opentelemetry/api@1.9.1))':
+    dependencies:
+      '@posthog/core': 1.74.0
       posthog-node: 6.9.0(@opentelemetry/api@1.9.1)
     optionalDependencies:
       '@modelcontextprotocol/sdk': 1.32.2(@cfworker/json-schema@4.1.8)(supports-color@10.2.2)(zod@4.6.7)
       '@modelcontextprotocol/server': 2.5.0
 
   '@posthog/types@1.428.2': {}
+
+  '@posthog/types@1.430.2': {}
 
   '@rolldown/binding-android-arm-eabi@1.4.0':
     optional: true

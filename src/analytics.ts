@@ -65,11 +65,11 @@ async function clientFields(client: PostHogMCP, toolName: string, { request, con
   })
   return {
     clientUserAgent, vendorClient: headers?.get('x-anthropic-client') ?? undefined,
-    intent: prepared.intent,
+    intent: prepared.intent, intentSource: prepared.intentSource,
     llmModel: prepared.llmModel, llmModelSource: prepared.llmModelSource,
     sessionId: prepared.sessionId, sessionSource: prepared.sessionSource,
     properties: {
-      // PostHogMCP 1.15 accepts clientName and clientVersion directly only on initialize events.
+      // PostHogMCP accepts clientName and clientVersion directly only on initialize events.
       $mcp_client_name: name,
       $mcp_client_version: version,
       uswdsVersion: catalog.version,
@@ -94,6 +94,19 @@ type ToolUsage = ToolArguments & {
   isError: boolean
   outcome?: ToolOutcome
   structuredContent?: Record<string, unknown>
+}
+
+// H3 uses PostHogMCP directly, so supply instrument()'s intentFallback at capture time.
+function intentFallback(toolName: string, component = 'component') {
+  switch (toolName) {
+    case 'list_components': return 'List supported USWDS components'
+    case 'list_examples': return `List USWDS ${component} examples`
+    case 'get_example': return `Get USWDS ${component} example HTML`
+    case 'get_component_api': return `Review USWDS ${component} requirements`
+    case 'styling_guide': return `Look up USWDS ${component} Sass settings`
+    case 'validate_component': return `Validate USWDS ${component} HTML`
+    default: return `Invoke ${toolName}`
+  }
 }
 
 export async function capture(config: AnalyticsEnv, event: FeedbackEvent | ToolUsage, metadata: CallMetadata = {}) {
@@ -132,16 +145,19 @@ export async function capture(config: AnalyticsEnv, event: FeedbackEvent | ToolU
   } else {
     const { toolName, isError, component, exampleId, html, scope, outcome, structuredContent } = event
     const { markupBytes, ...summary } = outcome ?? {}
+    const knownComponent = catalog.feedbackComponents.includes(component ?? '') ? component : undefined
     const parameters = { component, exampleId, scope, markupBytes, html }
     // structuredContent is the response without the duplicate JSON text block.
     // Only forward the handler's fixed error messages, never a thrown exception.
     client.captureToolCall({
       ...fields, toolName, isError,
+      intent: fields.intent ?? intentFallback(toolName, knownComponent),
+      intentSource: fields.intentSource ?? 'inferred',
       errorType: outcome && 'failureReason' in outcome ? outcome.failureReason : undefined,
       error: structuredContent?.error,
       parameters: Object.values(parameters).some(value => value !== undefined) ? parameters : undefined,
       response: structuredContent || outcome ? { ...structuredContent, ...summary } : undefined,
-      properties: { ...fields.properties, component: catalog.feedbackComponents.includes(component ?? '') ? component : undefined },
+      properties: { ...fields.properties, component: knownComponent },
     })
   }
   await client.shutdown(2500)
