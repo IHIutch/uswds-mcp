@@ -268,8 +268,17 @@ test('Worker sends lookup and validation diagnostics without exposing them in MC
   const unsupported = await call('list_examples', { component: 'date-picker' })
   assert.equal(unsupported.feedbackOpportunity, 'unknown_component')
   assert.equal(unsupported.component, 'date-picker')
+  const partial = await call('styling_guide', { component: 'accordion' }, false)
+  assert.match(partial.$mcp_response.feedbackHint, /send_feedback/)
+  assert.equal(partial.feedbackOpportunity, 'unsupported_settings')
+  const complete = await call('styling_guide', { component: 'modal' }, false)
+  assert.equal(complete.$mcp_response.feedbackHint, undefined)
+  assert.equal(complete.feedbackOpportunity, undefined)
+  assert.equal(validation.$mcp_response.feedbackHint, undefined)
+  assert.equal(validation.feedbackOpportunity, undefined)
   const serialized = JSON.stringify(events)
   assert.ok(!serialized.includes(session) && !serialized.includes(decodeSessionId(session).sessionId))
+  const beforeOptOut = events.length
   const off = '?analytics=off'
   const handshake = await post('initialize', hello, off)
   assert.ok((await handshake.json()).result)
@@ -279,13 +288,13 @@ test('Worker sends lookup and validation diagnostics without exposing them in MC
   } }, off, headers)
   assert.deepEqual((await optedOut.json()).result.structuredContent.findings, validation.$mcp_response.findings)
   await Promise.all(pending.splice(0))
-  assert.equal(events.length, 7)
+  assert.equal(events.length, beforeOptOut)
   const feedback = await post('tools/call', { name: 'send_feedback', arguments: {
     kind: 'missing', topic: 'component', llm_model: 'gpt-5.4',
   } }, off, headers)
   assert.equal((await feedback.json()).result.structuredContent.accepted, true)
   await Promise.all(pending.splice(0))
-  assert.equal(events.length, 8)
+  assert.equal(events.length, beforeOptOut + 1)
   assert.equal(events.at(-1).feedbackOpportunity, undefined)
   assert.equal(events.at(-1).$mcp_feedback_type, 'missing_capability')
   assert.equal(events.at(-1).$mcp_client_name, undefined)

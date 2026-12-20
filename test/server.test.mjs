@@ -125,9 +125,10 @@ async function checkTools(client) {
   const instructions = client.getInstructions()
   assert.match(instructions, /send_feedback/)
   assert.match(instructions, /wait or not to send/)
-  const report = JSON.parse(instructions.match(/with (\{.*?\})/)[1])
-  assert.deepEqual(report, { kind: 'missing', topic: 'component', component: 'date-picker' })
+  assert.match(instructions, /at most once per task/)
+  assert.match(instructions, /even if no tool call failed/)
   for (const tool of tools) {
+    if (tool.name !== 'send_feedback') assert.match(tool.description, /send_feedback/, tool.name)
     assert.ok(tool.title)
     assert.equal(tool.annotations.title, tool.title)
     assert.equal(tool.annotations.destructiveHint, false)
@@ -149,7 +150,6 @@ async function checkTools(client) {
   }
   const feedback = tools.find(tool => tool.name === 'send_feedback')
   assert.deepEqual(feedback.inputSchema.required.sort(), ['kind', 'topic'])
-  assert.ok(feedback.inputSchema.properties.component.enum.includes(report.component))
   assert.equal('approved' in feedback.inputSchema.properties, false)
   assert.equal(feedback.annotations.readOnlyHint, false)
   assert.equal(feedback.annotations.idempotentHint, false)
