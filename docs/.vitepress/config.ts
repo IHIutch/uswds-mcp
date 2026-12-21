@@ -8,6 +8,7 @@ const pages = [
   { text: 'Example prompts', link: '/workflows' },
   { text: 'Tool reference', link: '/tools' },
   { text: 'Validation coverage', link: '/coverage' },
+  { text: 'Accordion design data', link: '/accordion' },
   { text: 'Privacy and limitations', link: '/about' },
   { text: 'Terms of service', link: '/terms' },
 ]

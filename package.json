@@ -18,9 +18,10 @@
     "eval:sync-and-run": "pnpm eval:sync && pnpm eval:cloud",
     "eval:rescore": "node --env-file-if-exists=.env.langfuse evals/rescore.mjs",
     "check": "pnpm typecheck && pnpm test",
+    "check:accordion-schema": "pnpm generate && node scripts/check-accordion-schema.mjs",
     "test": "pnpm generate && node --test",
-    "docs:dev": "vitepress dev docs --host 127.0.0.1",
-    "docs:build": "vitepress build docs",
+    "docs:dev": "pnpm generate && vitepress dev docs --host 127.0.0.1",
+    "docs:build": "pnpm generate && vitepress build docs",
     "docs:test": "pnpm build && node scripts/check-docs.mjs",
     "docs:preview": "vitepress preview docs --host 127.0.0.1"
   },

@@ -52,6 +52,11 @@ function elements(node) {
 const attr = (node, key) => node.attrs?.find(a => a.name === key)?.value
 
 try {
+  const declaration = JSON.parse(await get('/design-data/accordion.json'))
+  assert.equal(declaration.$extensions['com.uswds-mcp'].version, version)
+  const accordion = await get('/accordion')
+  assert.ok(accordion.includes('Markup for USWDS ' + version))
+  assert.ok(accordion.includes('$theme-accordion-icon-position'))
   const sitemap = await get('/sitemap.xml')
   const urls = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), match => match[1])
   assert.deepEqual(urls.sort(), paths.map(path => origin + path).sort())
@@ -90,6 +95,7 @@ try {
   assert.equal(titles.size, paths.length)
   assert.equal(descriptions.size, paths.length)
   for (const url of links) {
+    if (url.href === declaration.$id) continue
     assert.ok(ids.has(url.pathname), url.href)
     if (url.hash) assert.ok(ids.get(url.pathname).has(decodeURIComponent(url.hash.slice(1))), url.href)
   }

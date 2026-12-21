@@ -39,7 +39,7 @@ Returns rendered HTML, setup instructions and source paths. This modal example r
 { "component": "accordion" }
 ```
 
-Returns the component's markup requirements and variants. The `review` field lists the manual checks. Use this tool to review a template without sending its contents.
+Returns the component's markup requirements and variants. The `review` field lists the manual checks. For the [accordion](/accordion), `options` describes the choices, `variants` maps them to HTML, and `activation` lists expected changes in open panels. Use this tool to review a template without sending its contents.
 
 ## styling_guide
 

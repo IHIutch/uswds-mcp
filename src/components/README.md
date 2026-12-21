@@ -1,6 +1,6 @@
 # Component specifications
 
-Start with the [accordion](accordion.ts), [alert](alert.ts), and [checkbox](checkbox.ts) specs. Each exports plain data. TypeScript uses [`defineComponent`](define-component.ts) to infer the part names allowed in parents, references, and variants.
+For Accordion, edit the [design data](../design-data/accordion.ts). The [adapter](accordion.ts) exposes the Core bindings at the paths used by the validator and MCP. For the other components, start with the [alert](alert.ts) and [checkbox](checkbox.ts) specs. TypeScript uses [`defineComponent`](define-component.ts) to infer the part names allowed in parents, references, and variants.
 
 ## Reading a part
 
@@ -53,3 +53,11 @@ The validator checks direct parent relationships in the parsed DOM. Declare `mul
 `evidence` names a key in the pinned `sources` map. Attribute and variant rules can select a behavior script or a dedicated example template. Pairing comes from the rendered structure in the component template. The MCP adds the corresponding relative `source` to the finding. `impact` describes the potential user consequence without echoing input.
 
 For Button, `button.parts.root.attributes.href.required` applies to anchors. Its `links` evidence key identifies the standalone link template, while native button type checks use the default template. Treat existence in a template as evidence of a supported pattern. It does not establish that every alternative is inaccessible. When changing the pinned version, verify each selected source contains the relevant markup or behavior. If evidence is missing, remove the automated requirement or keep it as a manual review item until verified.
+
+## Accordion design data
+
+The `component` object targets Adobe’s [draft component schema](https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json). The independent `com.uswds-mcp` extension holds implementation rules, interaction cases, and evidence. Treat `documentBlocks` as summaries of the current guidance links. Check markup and behavior against the pinned release.
+
+Run `pnpm generate` to render the Twig examples, extract Sass defaults, and write the standalone declaration to `docs/public/design-data/accordion.json`. The [reference page](../../docs/accordion.md) includes generated tables from the same data. Regenerate after editing the declaration. Keep the generated files out of Git.
+
+Run `pnpm check` offline to verify references and exercise the activation cases in Chrome. Run `pnpm check:accordion-schema` with network access to check the top level against Adobe’s published draft. Adobe’s schema permits vendor extensions without validating their contents.

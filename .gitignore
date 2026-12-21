@@ -9,3 +9,6 @@ src/catalog.json
 docs/.vitepress/cache/
 
 .eval-results/
+
+docs/public/design-data/accordion.json
+docs/.vitepress/accordion.generated.md

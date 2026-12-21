@@ -6,6 +6,9 @@ import { decodeSessionId } from '@posthog/mcp'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { chromium } from 'playwright-core'
+import declaration from '../docs/public/design-data/accordion.json' with { type: 'json' }
+
+const { core, activation } = declaration.$extensions['com.uswds-mcp']
 
 test('discover and use USWDS examples over Streamable HTTP', async t => {
   let endpoint = process.env.MCP_URL
@@ -50,6 +53,16 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
   const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
   t.after(() => browser.close())
   const page = await browser.newPage({ offline: true })
+  await t.test('accordion content remains visible with CSS and no JavaScript', async () => {
+    for (const { html } of core.examples) {
+      await page.goto('about:blank')
+      await page.setContent(html)
+      await page.addStyleTag({ path: 'node_modules/@uswds/uswds/dist/css/uswds.min.css' })
+      const panels = page.locator(core.parts.content.selector)
+      assert.ok(await panels.count() > 1)
+      for (const panel of await panels.all()) assert.ok(await panel.isVisible())
+    }
+  })
   for (const { id } of choices) {
     const result = await client.callTool({ name: 'get_example', arguments: { component: 'accordion', exampleId: id } })
     const { html, version, fixture, template, setup } = result.structuredContent
@@ -57,6 +70,7 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
     assert.match(fixture, /\.json$/)
     assert.match(template, /\.twig$/)
     assert.match(setup.join(' '), /uswds.min.js/)
+    assert.equal(html, core.examples.find(example => example.id === id).html)
     await render(page, html)
     const buttons = page.locator('.usa-accordion__button')
     assert.ok(await buttons.count() > 1)
@@ -104,14 +118,51 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
       assert.ok(await page.locator(broken ? '#after' : '[data-open-modal]').evaluate(el => el === document.activeElement))
     }
   })
+  for (const input of core.activationInputs) {
+    await t.test('accordion activation with ' + input, () => checkActivation(page, input))
+  }
   await t.test('review a repeated PHP accordion against the component API', () => checkTemplate(client, page))
   await t.test('check styling guidance against pinned Sass', () => checkStyling(client))
 })
 
-async function render(page, html) {
+async function checkActivation(page, input) {
+  const { parts, variants, stateBindings } = core
+  const html = core.examples.find(example => example.id === 'bordered').html
+  const buttons = page.locator(parts.trigger.selector)
+  const panels = page.locator(parts.content.selector)
+
+  async function check(open) {
+    for (const [i, button] of (await buttons.all()).entries()) {
+      const expanded = open.includes(i + 1)
+      const state = expanded ? stateBindings.expanded : stateBindings.collapsed
+      assert.equal(await button.getAttribute('aria-expanded'), state['aria-expanded'])
+      assert.equal(await panels.nth(i).getAttribute('hidden'), state.hidden ? '' : null)
+      assert.equal(await panels.nth(i).isVisible(), expanded)
+    }
+  }
+
+  for (const { before, activate, after, allowMultiple } of activation) {
+    await render(page, html, async () => {
+      await page.locator(parts.root.selector).evaluate((root, { attribute, enabled }) => {
+        root.toggleAttribute(attribute, enabled)
+      }, { attribute: variants.multiselectable.attribute, enabled: allowMultiple })
+      await buttons.evaluateAll((items, open) => {
+        items.forEach((item, i) => item.setAttribute('aria-expanded', String(open.includes(i + 1))))
+      }, before)
+    })
+    await check(before)
+    const button = buttons.nth(activate - 1)
+    if (input === 'click') await button.click()
+    else await button.press(input)
+    await check(after)
+  }
+}
+
+async function render(page, html, prepare) {
   const dist = 'node_modules/@uswds/uswds/dist'
   await page.goto('about:blank')
   await page.setContent(html)
+  await prepare?.()
   await page.addScriptTag({ path: dist + '/js/uswds-init.min.js' })
   await page.addStyleTag({ path: dist + '/css/uswds.min.css' })
   await page.addScriptTag({ path: dist + '/js/uswds.min.js' })
@@ -194,7 +245,14 @@ async function reference(client, name) {
 }
 
 async function checkTemplate(client, page) {
-  const { parts, behavior } = await reference(client, 'get_component_api')
+  const api = await reference(client, 'get_component_api')
+  const { parts, behavior } = api
+  for (const key of ['anatomy', 'slots', 'states', 'accessibility', 'options', 'documentBlocks']) {
+    assert.deepEqual(api[key], declaration[key])
+  }
+  assert.deepEqual(api.activation, activation)
+  assert.deepEqual(api.variants, core.variants)
+  assert.deepEqual(parts, core.parts)
   assert.deepEqual(Object.keys(parts).sort(), ['content', 'heading', 'root', 'trigger'])
   assert.equal(parts.trigger.attributes['aria-controls'].references, 'content.id')
   assert.equal(parts.content.attributes.id.unique, true)
@@ -241,7 +299,13 @@ async function checkStyling(client) {
   assert.equal(button.default, 'base-lightest')
   assert.equal(button.type, 'color-token')
   assert.deepEqual(button.tokenFamilies, ['theme color (primary)', 'system color (blue-60v)'])
-  assert.deepEqual(unsupported, ['$theme-accordion-font-family', '$theme-accordion-icon-position'])
+  assert.deepEqual(settings, core.settings)
+  assert.deepEqual(unsupported, [])
+  const icon = settings.find(s => s.option === 'iconPosition')
+  assert.equal(icon.default, 'start')
+  assert.deepEqual(icon.values, ['start', 'end'])
+  assert.equal(icon.part, 'trigger')
+  assert.equal(settings.find(s => s.type === 'font-family').default, 'body')
 }
 
 async function checkStatic(client, page, component) {

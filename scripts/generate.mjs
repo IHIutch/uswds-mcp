@@ -1,5 +1,7 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import Twig from 'twig'
+import { accordionData } from '../src/design-data/accordion.ts'
+import { writeAccordion } from './write-accordion.mjs'
 
 const read = path => readFileSync(`node_modules/@uswds/uswds/${path}`, 'utf8')
 const { version } = JSON.parse(read('package.json'))
@@ -19,13 +21,7 @@ const examples = {
     large: 'Wide dialog.',
     'forced-action': 'Require an explicit choice to dismiss the dialog.',
   },
-  accordion: {
-    default: 'Opening a panel closes its siblings.',
-    bordered: 'Add a border around each panel.',
-    multiselectable: 'Allow multiple panels to stay open.',
-    'icon-start': 'Place icons at the start of the button.',
-    'icon-end': 'Place icons at the end of the button.',
-  },
+  accordion: accordionData.examples,
   alert: {
     default: 'Plain message without a heading.',
     info: 'Informational message.',
@@ -79,6 +75,11 @@ const spacing = { type: 'spacing-unit', tokenFamilies: ['USWDS spacing units'] }
 const color = { type: 'color-token', tokenFamilies: ['theme color (primary)', 'system color (blue-60v)'] }
 const radius = { type: 'radius', tokenFamilies: ['USWDS radius tokens'] }
 const width = { type: 'spacing-unit', tokenFamilies: ['USWDS named widths'] }
+const accordionTypes = {
+  spacing, color,
+  family: { type: 'font-family', tokenFamilies: ['USWDS font family tokens'] },
+  position: { type: 'string', tokenFamilies: [] },
+}
 const definitions = {
   '$theme-banner-background-color': { ...color, target: 'banner background' },
   '$theme-modal-border-radius': { ...radius, target: 'dialog corners' },
@@ -95,10 +96,8 @@ const definitions = {
   '$theme-card-border-color': { ...color, target: 'container border' },
   '$theme-card-border-radius': { ...radius, target: 'container corners' },
   '$theme-card-gap': { ...spacing, target: 'space between cards' },
-  '$theme-accordion-background-color': { ...color, target: 'panel background' },
-  '$theme-accordion-border-color': { ...color, target: 'bordered panel border' },
-  '$theme-accordion-border-width': { ...spacing, target: 'bordered panel border' },
-  '$theme-accordion-button-background-color': { ...color, target: 'button background' },
+  ...Object.fromEntries(Object.entries(accordionData.settings).map(([name, { kind, ...binding }]) =>
+    [name, { ...accordionTypes[kind], ...binding }])),
   '$theme-alert-padding-x': { ...spacing, target: 'horizontal body padding' },
   '$theme-checkbox-border-radius': { ...radius, target: 'checkbox corners' },
 }
@@ -170,3 +169,4 @@ const feedbackComponents = readdirSync('node_modules/@uswds/uswds/packages')
   .map(name => name === 'usa-input' ? 'text-input' : name.slice(4))
   .sort()
 writeFileSync('src/catalog.json', JSON.stringify({ version, components, feedbackComponents }, null, 2) + '\n')
+writeAccordion(version, components.accordion)

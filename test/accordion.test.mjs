@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import data from '../docs/public/design-data/accordion.json' with { type: 'json' }
+import { validateComponent } from '../src/validate.ts'
+
+const { core, guidance, activation } = data.$extensions['com.uswds-mcp']
+
+test('accordion anatomy, slots and states resolve to Core bindings', () => {
+  const parts = data.anatomy.map(part => part.name)
+  assert.deepEqual(parts.sort(), Object.keys(core.parts).sort())
+  for (const part of data.anatomy) {
+    assert.equal(core.parts[part.name].required, part.required)
+    for (const child of part.contains ?? []) assert.equal(core.parts[child].parent, part.name)
+  }
+  for (const slot of data.slots) assert.ok(parts.includes(slot.part))
+  assert.deepEqual(data.states.map(state => state.name).sort(), Object.keys(core.stateBindings).sort())
+  assert.ok(activation.some(step => step.allowMultiple))
+  assert.ok(activation.some(step => !step.allowMultiple))
+})
+
+test('accordion options connect to markup and Sass settings', () => {
+  const variants = Object.values(core.variants)
+  for (const [name, option] of Object.entries(data.options)) {
+    const values = variants.filter(v => v.option === name).map(v => v.value)
+    const expected = option.type === 'boolean' ? [!option.default] : option.values.map(item => item.value)
+    assert.deepEqual(values.sort(), expected.sort(), name)
+  }
+  for (const variant of variants) {
+    assert.ok(data.options[variant.option])
+    const part = core.parts[variant.part]
+    if (variant.attribute) assert.equal(part.attributes[variant.attribute].type, 'presence')
+    assert.ok(core.examples.some(example => example.html.includes(variant.class ?? variant.attribute)))
+  }
+  for (const setting of core.settings) {
+    assert.ok(core.parts[setting.part], setting.name)
+    assert.ok(setting.type, setting.name)
+    if (setting.option) {
+      assert.deepEqual(setting.values, data.options[setting.option].values.map(item => item.value))
+      assert.ok(setting.values.includes(setting.default))
+    }
+    for (const [key, value] of Object.entries(setting.when ?? {})) {
+      assert.ok(variants.some(v => v.option === key && v.value === value))
+    }
+  }
+})
+
+test('standalone JSON supports static checks without the MCP server', () => {
+  const spec = { ...core, name: data.name, guidance }
+  for (const example of core.examples) {
+    assert.equal(validateComponent(spec, example.html, 'document').valid, true, example.id)
+    const broken = example.html.replace('aria-controls=', 'missing=')
+    const { findings } = validateComponent(spec, broken, 'document')
+    assert.ok(findings.some(f => f.rule === 'accordion.parts.trigger.attributes.aria-controls.required'))
+  }
+})

@@ -268,7 +268,7 @@ test('Worker sends lookup and validation diagnostics without exposing them in MC
   const unsupported = await call('list_examples', { component: 'date-picker' })
   assert.equal(unsupported.feedbackOpportunity, 'unknown_component')
   assert.equal(unsupported.component, 'date-picker')
-  const partial = await call('styling_guide', { component: 'accordion' }, false)
+  const partial = await call('styling_guide', { component: 'button' }, false)
   assert.match(partial.$mcp_response.feedbackHint, /send_feedback/)
   assert.equal(partial.feedbackOpportunity, 'unsupported_settings')
   const complete = await call('styling_guide', { component: 'modal' }, false)

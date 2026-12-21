@@ -14,6 +14,10 @@ The hosted validator receives the HTML you submit even if you [opt out of analyt
 
 [Getting started](https://uswds-mcp.com/guide) · [Component coverage](https://uswds-mcp.com/coverage) · [Example workflows](https://uswds-mcp.com/workflows)
 
+## Accordion design data
+
+Use the [accordion declaration](src/design-data/accordion.ts) independently of MCP. After installing dependencies, run `pnpm generate` to produce `docs/public/design-data/accordion.json`. It includes the options, HTML rules, interaction cases, Sass settings, and rendered examples for the pinned USWDS release. See the [format and verification notes](src/components/README.md#accordion-design-data).
+
 ## Contribute
 
 Browse [open issues](https://github.com/IHIutch/uswds-mcp/issues) to find work. If you find a bug, open an issue with a minimal, sanitized example and describe what you expected to happen.
