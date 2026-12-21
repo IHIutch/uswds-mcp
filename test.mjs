@@ -1,20 +1,17 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { Validator } from '@cfworker/json-schema'
+import { validate } from './scripts/validate.mjs'
 import component from './components/accordion.json' with { type: 'json' }
-import schema from './accordion.schema.json' with { type: 'json' }
 import pkg from './package.json' with { type: 'json' }
 import { checkReferences } from './contract.mjs'
 import { tokens, relationships } from './dataset.mjs'
 import { resolveTokens, resolveSettings } from './resolve.mjs'
 
-const validator = new Validator(schema, '7', false)
 const extension = component.$extensions['com.uswds-mcp']
 test('extension shape and references', () => {
-  const result = validator.validate(extension)
-  assert.deepEqual(result.errors, [])
+  validate(component)
+  assert.equal(extension.version, pkg.devDependencies['@uswds/uswds'])
   assert.equal(extension.formatVersion, pkg.version)
-  checkReferences(component)
 })
 test('browser check IDs require consumer assertions', () => {
   assert.deepEqual(extension.checks.filter(c => c.verification === 'browser').map(c => c.id).sort(),
@@ -102,3 +99,46 @@ test('typed aliases, dimensions and inherited Sass defaults must agree', () => {
   copy.$extensions['com.uswds-mcp'].settingBindings['$theme-accordion-icon-position'].default = 'left'
   assert.throws(() => resolveSettings(copy, tokens, relationships), /Invalid icon position/)
 })
+
+function rejectChange(name, change, error) {
+  test(name, () => {
+    const data = structuredClone(component)
+    const extension = data.$extensions['com.uswds-mcp']
+    const scenario = extension.scenarios.find(s => s.id === 'accordion.single-expansion')
+    change(scenario, extension)
+    assert.throws(() => validate(data), error)
+  })
+}
+
+rejectChange('duplicate ID', (s) => {
+  s.id = 'accordion.enter'
+}, /Duplicate ID/)
+rejectChange('unknown source', (s) => {
+  s.source = 'missing'
+}, /unknown source/)
+rejectChange('unknown target', (s) => {
+  s.steps[0].target = 'missing'
+}, /unknown item/)
+rejectChange('invalid open set', (s) => {
+  s.steps[0].expectOpen = ['a', 'b']
+}, /only one open/)
+rejectChange('duplicate open item', (s) => {
+  s.given.open = ['a', 'a']
+}, /Duplicate items/)
+rejectChange('unknown action', (s) => {
+  s.steps[0].action = 'swipe'
+}, /action Instance does not match/)
+rejectChange('missing expectation', (s) => {
+  delete s.steps[0].expectOpen
+}, /expectOpen/)
+rejectChange('empty interaction', (s) => {
+  s.steps = []
+}, /at least one action/)
+
+rejectChange('the default case must omit the multiple option', (s) => {
+  s.given.allowMultiple = false
+}, /mislabeled accordion.single-expansion/)
+
+rejectChange('the panel border must stay conditional', (_, { settingBindings }) => {
+  delete settingBindings['$theme-accordion-border-color'].when
+}, /Invalid relationship options/)

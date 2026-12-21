@@ -11,7 +11,9 @@
     "check:upstream": "node scripts/check-adobe.mjs --upstream",
     "sync": "node scripts/sync.mjs",
     "typecheck": "tsc --noEmit",
-    "test:browser": "vitest run --reporter=verbose"
+    "test:browser": "vitest run --reporter=verbose",
+    "generate": "node scripts/reference.mjs",
+    "check:accordion-data": "pnpm test && pnpm typecheck && node scripts/reference.mjs --check && pnpm test:browser"
   },
   "devDependencies": {
     "@cfworker/json-schema": "4.1.8",
