@@ -29,3 +29,10 @@ test('invalid Core references cannot be published', () => {
   copy.$extensions['com.uswds-mcp'].core.parts.trigger.parent = 'root'
   assert.throws(() => checkReferences(copy), /Invalid child/)
 })
+
+test('a new browser expectation needs an assertion', () => {
+  const copy = structuredClone(component)
+  const { checks } = copy.$extensions['com.uswds-mcp']
+  checks.push({ ...checks[0], id: 'accordion.unimplemented' })
+  assert.throws(() => checkReferences(copy), /No browser assertion/)
+})

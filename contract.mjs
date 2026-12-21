@@ -7,6 +7,10 @@ export function checkReferences(component) {
     ids.add(id)
     if (!Object.hasOwn(evidence, source)) throw new Error(id + ' has unknown source ' + source)
   }
+  for (const { id, verification } of checks) {
+    if (verification === 'browser' && !['accordion.association', 'accordion.expanded'].includes(id))
+      throw new Error('No browser assertion for ' + id)
+  }
   const parts = new Set(component.anatomy.map(part => part.name))
   for (const { name, contains = [] } of component.anatomy) {
     if (!Object.hasOwn(core.parts, name)) throw new Error('Missing Core part ' + name)
