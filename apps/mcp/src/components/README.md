@@ -62,4 +62,4 @@ The declaration targets Adobe’s [draft component schema](https://opensource.ad
 
 From `apps/mcp`, run `pnpm generate` to render the Twig examples, extract Sass defaults, resolve the [token relationships](../../../../packages/design-data/relationships/accordion.json) through the workspace package, and write the standalone declaration to `docs/public/design-data/accordion.json`. The [reference page](../../docs/accordion.md) includes generated tables from the same data. Regenerate after editing the declaration. Keep the generated MCP files out of Git.
 
-Run `pnpm check` offline to verify references and exercise the activation cases in Chrome. Run `pnpm check:accordion-schema` with network access to check the top level against Adobe’s published draft. Adobe’s schema permits vendor extensions without validating their contents.
+Run `pnpm check` offline to verify references and exercise the activation cases in Chrome. Run `pnpm check:accordion-schema` to validate the generated Accordion declaration against the installed Adobe component schema. Adobe’s schema permits vendor extensions without validating their contents.
