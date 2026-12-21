@@ -5,11 +5,14 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
+    "check:css": "node scripts/check-css.mjs",
     "check:adobe": "node scripts/check-adobe.mjs",
     "check:upstream": "node scripts/check-adobe.mjs --upstream",
     "sync": "node scripts/sync.mjs"
   },
   "devDependencies": {
-    "@cfworker/json-schema": "4.1.8"
+    "@cfworker/json-schema": "4.1.8",
+    "@uswds/uswds": "3.14.0",
+    "playwright-core": "1.66.0"
   }
 }
