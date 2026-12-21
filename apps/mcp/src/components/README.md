@@ -1,6 +1,6 @@
 # Component specifications
 
-For Accordion, see the [shared declaration](../../vendor/uswds-design-data/components/accordion.json). The [adapter](accordion.ts) exposes the Core bindings at the paths used by the validator and MCP. For the other components, start with the [alert](alert.ts) and [checkbox](checkbox.ts) specs. TypeScript uses [`defineComponent`](define-component.ts) to infer the part names allowed in parents, references, and variants.
+For Accordion, see the [shared declaration](../../../../packages/design-data/components/accordion.json). The [adapter](accordion.ts) exposes the Core bindings at the paths used by the validator and MCP. For the other components, start with the [alert](alert.ts) and [checkbox](checkbox.ts) specs. TypeScript uses [`defineComponent`](define-component.ts) to infer the part names allowed in parents, references, and variants.
 
 ## Reading a part
 
@@ -56,10 +56,10 @@ For Button, `button.parts.root.attributes.href.required` applies to anchors. Its
 
 ## Accordion design data
 
-USWDS Design Data is the authoring project. To update this pinned snapshot, run `node scripts/sync.mjs --write "$MCP/vendor/uswds-design-data"` there, with `MCP` set to this checkout. Use `--check` to verify the copy. Commit the updated vendor directory together.
+Edit the declaration and shared checks in [USWDS Design Data](../../../../packages/design-data/). The generator imports `uswds-design-data/accordion.json` and `uswds-design-data/validate` at build time. Run `pnpm generate` from the repository root to refresh both the shared comparison and the MCP output.
 
 The declaration targets Adobe’s [draft component schema](https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json). The independent `com.uswds-mcp` extension holds implementation rules, interaction cases, and evidence. Treat `documentBlocks` as summaries of the current guidance links. Check markup and behavior against the pinned release.
 
-Run `pnpm generate` to render the Twig examples, extract Sass defaults, resolve the [token relationships](../../vendor/uswds-design-data/relationships/accordion.json) through the vendored token files, and write the standalone declaration to `docs/public/design-data/accordion.json`. The [reference page](../../docs/accordion.md) includes generated tables from the same data. Regenerate after editing the declaration. Keep the generated files out of Git.
+From `apps/mcp`, run `pnpm generate` to render the Twig examples, extract Sass defaults, resolve the [token relationships](../../../../packages/design-data/relationships/accordion.json) through the workspace package, and write the standalone declaration to `docs/public/design-data/accordion.json`. The [reference page](../../docs/accordion.md) includes generated tables from the same data. Regenerate after editing the declaration. Keep the generated MCP files out of Git.
 
 Run `pnpm check` offline to verify references and exercise the activation cases in Chrome. Run `pnpm check:accordion-schema` with network access to check the top level against Adobe’s published draft. Adobe’s schema permits vendor extensions without validating their contents.

@@ -10,32 +10,50 @@ Add `https://uswds-mcp.com/mcp` to your MCP client as a Streamable HTTP server. 
 
 > Show me a bordered USWDS accordion and explain how to let people open more than one section at a time.
 
-The hosted validator receives the HTML you submit even if you [opt out of analytics](docs/about.md#how-to-opt-out). For private markup, [run the server locally](docs/guide.md#run-locally).
+The hosted validator receives the HTML you submit even if you [opt out of analytics](apps/mcp/docs/about.md#how-to-opt-out). For private markup, [run the server locally](apps/mcp/docs/guide.md#run-locally).
 
 [Getting started](https://uswds-mcp.com/guide) · [Component coverage](https://uswds-mcp.com/coverage) · [Example workflows](https://uswds-mcp.com/workflows)
 
-## Accordion design data
+## Workspace
 
-Use the [accordion declaration](vendor/uswds-design-data/components/accordion.json) independently of MCP. After installing dependencies, run `pnpm generate` to produce `docs/public/design-data/accordion.json`. It includes the options, HTML rules, interaction cases, Sass settings, and rendered examples for the pinned USWDS release. See the [format and verification notes](src/components/README.md#accordion-design-data).
+- [USWDS Design Data](packages/design-data/) owns the [Accordion declaration](packages/design-data/components/accordion.json), tokens, relationships, validation, and [comparison across USWDS, React and vanilla JS](packages/design-data/docs/accordion.md). Its browser suite tests pinned releases of USWDS and USWDS Tailwind through their public APIs.
+- [USWDS MCP](apps/mcp/) owns the Worker, [documentation](apps/mcp/docs/), evaluations and component adapters. Its generator reads the local `uswds-design-data` package through workspace exports. Design Data can be used independently of the server.
+
+The packages have separate versions and share a pnpm lockfile. Run the commands below from the repository root.
 
 ## Contribute
 
 Browse [open issues](https://github.com/IHIutch/uswds-mcp/issues) to find work. If you find a bug, open an issue with a minimal, sanitized example and describe what you expected to happen.
 
-Clone the repository. Use Node.js 24.22+ (24.x) and pnpm 12 to start the server from the repository root.
+Clone the repository and use Node.js 24.22+ (24.x) and pnpm 12.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Connect your client to `http://127.0.0.1:8787/mcp`. For component changes, start with the [component specifications](src/components/README.md). For documentation changes, edit [docs/](docs/) and preview with `pnpm docs:dev`.
+Connect your client to `http://127.0.0.1:8787/mcp`. For component changes, start with the [component specifications](apps/mcp/src/components/README.md). For documentation changes, edit [docs/](apps/mcp/docs/) and preview with `pnpm docs:dev`.
 
-Add or update tests for behavior changes and run `pnpm check` before opening a pull request. The offline suite needs Google Chrome and runs without API keys.
+Install Google Chrome and run `pnpm --filter uswds-design-data exec playwright install chromium` once for the headless comparison suite. The offline checks need no API keys.
+
+| Command | Purpose |
+| --- | --- |
+| `pnpm generate` | Regenerate the tracked Design Data reference and the local MCP artifacts, including `apps/mcp/docs/public/design-data/accordion.json`. |
+| `pnpm check` | Run the Design Data comparison, stock CSS verification and MCP suite. |
+| `pnpm check:accordion-data` | Check the declaration, reference and browser behavior across all three implementations. |
+| `pnpm check:mcp` | Generate and typecheck the server and run its tests. |
+| `pnpm docs:test` | Build and verify the Worker, documentation and routes together. |
+| `pnpm check:adobe` | Validate the dataset against the pinned Adobe schemas with network access. |
+
+After a data change, run `pnpm generate`, review the generated reference and run `pnpm check`. Commit changes to the package, reference and affected consumers together.
+
+### Cloudflare builds
+
+`pnpm build` and `pnpm run deploy` target the MCP app. In Workers Builds, keep the install at the repository root and use `pnpm run deploy` for production. If an existing job invokes `cf deploy` directly, run it from `apps/mcp` or use `pnpm --filter uswds-mcp exec cf deploy` from the root, retaining any deployment flags. The app builds its docs during the Worker build. Keep local Worker bindings in `apps/mcp/.dev.vars`.
 
 ### PostHog MCP Analytics
 
-Set `POSTHOG_PROJECT_TOKEN` to send tool calls and feedback to PostHog. Tracking starts in the tool handler, so calls that H3 rejects during input validation are missing from analytics. See [what gets recorded](src/analytics.ts) and [how I use it](docs/about.md).
+Set `POSTHOG_PROJECT_TOKEN` to send tool calls and feedback to PostHog. Tracking starts in the tool handler, so calls that H3 rejects during input validation are missing from analytics. See [what gets recorded](apps/mcp/src/analytics.ts) and [how I use it](apps/mcp/docs/about.md).
 
 Each `$mcp_tool_call` that returns a feedback hint includes a `feedbackOpportunity` property. Use this PostHog SQL query to count those responses alongside submitted reports over the last seven days.
 
@@ -55,4 +73,4 @@ These counts measure calls. A coverage or styling view can be routine, and an un
 
 ### Langfuse experiments
 
-Use `pnpm eval:cloud` to run synthetic agent prompts and compare traces and scores across runs in Langfuse. See the [eval baseline](evals/baseline.md) for example results.
+The evaluation scripts read `.env.langfuse` from the workspace root or `apps/mcp` and write reports under `apps/mcp/.eval-results/`. Use `pnpm eval:cloud` to run synthetic agent prompts and compare traces and scores across runs in Langfuse. See the [eval baseline](apps/mcp/evals/baseline.md) for example results.

@@ -1,22 +1,26 @@
 # USWDS Design Data
 
-One independent [Accordion declaration](components/accordion.json) for USWDS Core 3.14.0 and the USWDS Tailwind React and vanilla implementations. Read the JSON directly without installing dependencies. This private project is the authoring location. The comparison suite reads the declaration directly and tests published packages. MCP keeps a reviewed, offline snapshot.
+One independent [Accordion declaration](components/accordion.json) for USWDS Core 3.14.0 and the USWDS Tailwind React and vanilla implementations. Read the JSON directly without installing dependencies. This package owns the declaration and tests published implementations. The [MCP generator](../../apps/mcp/scripts/write-accordion.mjs) consumes its exports through a local workspace dependency.
 
 ## Run the Accordion comparison
 
-Read the [generated reference](docs/accordion.md) to compare markup, configuration, styling hooks, expected interactions and manual review steps. All three adapters use public package entry points pinned in [package.json](package.json). No sibling checkout or Tailwind build is required. With Node 24 and pnpm 12, run the following from this repository.
+Read the [generated reference](docs/accordion.md) to compare markup, configuration, styling hooks, expected interactions and manual review steps. All three adapters use public package entry points pinned in [package.json](package.json). No sibling checkout or Tailwind build is required. With Node 24.22+ and pnpm 12, run the following from the repository root.
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm exec playwright install chromium
+pnpm --filter uswds-design-data exec playwright install chromium
 pnpm check:accordion-data
 ```
 
-The [CI workflow](.github/workflows/conformance.yml) runs the same checks. The command runs offline data tests, typechecks the adapters, checks the generated reference for drift and executes the Chromium suite. Use `pnpm exec vitest run uswds.browser` for stock USWDS alone. To update the reference after editing the declaration or changing a package pin, run `pnpm generate` and review the diff.
+The [CI workflow](../../.github/workflows/conformance.yml) runs the same checks. The command runs offline data tests, typechecks the adapters, checks the generated reference for drift and executes the Chromium suite. Use `pnpm --filter uswds-design-data exec vitest run uswds.browser` for stock USWDS alone. To update the reference after editing the declaration or changing a package pin, run `pnpm generate` and review the diff.
 
 The [runner](conformance/accordion/contract.ts) exercises the same scenarios against [stock USWDS](conformance/accordion/uswds.browser.ts), [React](conformance/accordion/react.browser.tsx) and [vanilla JS](conformance/accordion/vanilla.browser.ts). Each scenario mounts a fresh instance. The runner checks the complete open set, visibility, ARIA relationships and expected focus. It locates panels independently of the trigger IDs so swapped associations fail. Run the manual checks on a real page as well.
 
 For a new browser expectation, update the declaration, [reference checks](contract.mjs) and the runner’s assertion registry together. Unknown and missing assertions fail even when running Vitest directly. Library-specific unit tests stay with their implementations. A green comparison covers the pinned releases and says nothing about unpublished changes.
+
+## Package exports
+
+Use `uswds-design-data/accordion.json` for the declaration and `uswds-design-data/accordion.schema.json` for the USWDS extension schema. In Node, `validate` from `uswds-design-data/validate` checks the declaration’s extension and references, then returns the resolved settings as a map. The JSON can be read without the Node validator.
 
 ## Format
 
@@ -55,11 +59,6 @@ The additional audit reports Spectrum vocabulary advisories for `disclosure`, `r
 
 Use Node 24 and pnpm. Run `pnpm check:css` after installation with local Chrome (or set `CHROME_CHANNEL` to an installed Playwright channel). This verifies the upstream Sass defaults and system color map, then loads the distributed USWDS CSS in a browser and checks all six defaults, bordered and unbordered panels, and expanded and collapsed icons in both reading directions.
 
-Run `pnpm install --frozen-lockfile`, `pnpm test` and `pnpm check:adobe`. The last check fetches the [pinned Adobe schemas](https://github.com/adobe/spectrum-design-data/tree/ac2f76e914f3252692bab82fe5544e4a8fc40483/packages/design-data-spec/schemas) and checks standalone states and anatomy parts as well as the complete component. Run `pnpm check:upstream` to detect changes at the published draft URLs before advancing the pin. Run the following from this project with `MCP` set to the MCP checkout root.
+Run `pnpm install --frozen-lockfile`, `pnpm test` and `pnpm check:adobe`. The last check fetches the [pinned Adobe schemas](https://github.com/adobe/spectrum-design-data/tree/ac2f76e914f3252692bab82fe5544e4a8fc40483/packages/design-data-spec/schemas) and checks standalone states and anatomy parts as well as the complete component. Run `pnpm check:upstream` to detect changes at the published draft URLs before advancing the pin.
 
-```sh
-node scripts/sync.mjs --write "$MCP/vendor/uswds-design-data"
-node scripts/sync.mjs --check "$MCP/vendor/uswds-design-data"
-```
-
-Review the snapshot diff. In MCP run `pnpm check`, `pnpm check:accordion-schema` and `pnpm docs:test`. Commit the declaration and its checks together. To roll back, revert that snapshot commit. Tailwind needs no data sync.
+Run `pnpm generate` from the repository root and review [the generated comparison](docs/accordion.md). Verify both packages with `pnpm check`, then run `pnpm check:accordion-schema` and `pnpm docs:test` for the MCP output. Commit any affected consumers alongside the data. Tailwind remains an external implementation.

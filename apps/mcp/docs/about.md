@@ -5,7 +5,7 @@ description: Learn what the hosted USWDS MCP server collects, how to opt out of 
 
 # Privacy policy and validation limits
 
-USWDS MCP is a free, open-source personal project. You can [review the analytics code](https://github.com/IHIutch/uswds-mcp/blob/main/src/analytics.ts) or read the [terms of service](/terms).
+USWDS MCP is a free, open-source personal project. You can [review the analytics code](https://github.com/IHIutch/uswds-mcp/blob/main/apps/mcp/src/analytics.ts) or read the [terms of service](/terms).
 
 ## What I collect
 
