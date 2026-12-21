@@ -55,8 +55,13 @@ export function writeAccordion(version, { sources, examples, settings }) {
   // Preserve literal part names for defineComponent's compile-time reference checks.
   const spec = { component, activation, core, checks }
   writeFileSync('src/accordion.generated.ts', `export const accordionData = ${JSON.stringify(spec, null, 2)} as const\n`)
-  const data = { ...component, $extensions: { 'com.uswds-mcp': extension } }
-  mkdirSync('docs/public/design-data', { recursive: true })
+  const data = {
+    ...component,
+    $id: 'https://uswds-mcp.com/design-data/accordion.json',
+    $extensions: { 'com.uswds-mcp': extension },
+  }
+  mkdirSync('docs/public/design-data/components', { recursive: true })
+  writeFileSync('docs/public/design-data/components/accordion.json', JSON.stringify(component, null, 2) + '\n')
   writeFileSync('docs/public/design-data/accordion.json', JSON.stringify(data, null, 2) + '\n')
   writeFileSync('docs/.vitepress/accordion.generated.md', reference(data, extension))
 }

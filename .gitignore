@@ -12,4 +12,5 @@ apps/mcp/docs/.vitepress/cache/
 .eval-results/
 
 apps/mcp/docs/public/design-data/accordion.json
+apps/mcp/docs/public/design-data/components/accordion.json
 apps/mcp/docs/.vitepress/accordion.generated.md
