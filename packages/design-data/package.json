@@ -9,14 +9,20 @@
     "check:cli": "node scripts/check-cli.mjs",
     "check:adobe": "node scripts/check-adobe.mjs",
     "check:upstream": "node scripts/check-adobe.mjs --upstream",
-    "sync": "node scripts/sync.mjs",
     "typecheck": "tsc --noEmit",
     "test:browser": "vitest run --reporter=verbose",
     "generate": "node scripts/reference.mjs",
     "check:accordion-data": "pnpm test && pnpm typecheck && node scripts/reference.mjs --check && pnpm test:browser"
   },
+  "exports": {
+    "./accordion.json": "./components/accordion.json",
+    "./accordion.schema.json": "./accordion.schema.json",
+    "./validate": "./scripts/validate.mjs"
+  },
+  "dependencies": {
+    "@cfworker/json-schema": "4.1.8"
+  },
   "devDependencies": {
-    "@cfworker/json-schema": "4.1.8",
     "@types/node": "25.0.1",
     "@types/react": "19.2.7",
     "@uswds-tailwind/compat": "2.0.0-beta.2",

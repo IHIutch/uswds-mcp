@@ -51,6 +51,7 @@
     "twig": "3.0.0",
     "typescript": "^6.0.3",
     "vite": "^8.4.2",
-    "vitepress": "1.6.4"
+    "vitepress": "1.6.4",
+    "uswds-design-data": "workspace:*"
   }
 }

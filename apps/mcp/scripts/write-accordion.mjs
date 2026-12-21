@@ -1,19 +1,12 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { Validator } from '@cfworker/json-schema'
-import declaration from '../vendor/uswds-design-data/components/accordion.json' with { type: 'json' }
-import schema from '../vendor/uswds-design-data/accordion.schema.json' with { type: 'json' }
-import { relationships, tokens } from '../vendor/uswds-design-data/dataset.mjs'
-import { resolveSettings } from '../vendor/uswds-design-data/resolve.mjs'
-import { checkReferences } from '../vendor/uswds-design-data/contract.mjs'
+import declaration from 'uswds-design-data/accordion.json' with { type: 'json' }
+import { validate } from 'uswds-design-data/validate'
 import { componentGuidance } from '../src/components/define-component.ts'
 
 export const accordionData = declaration.$extensions['com.uswds-mcp']
-const result = new Validator(schema, '7', false).validate(accordionData)
-if (!result.valid) throw new Error(JSON.stringify(result.errors))
-checkReferences(declaration)
+const resolved = validate(declaration)
 
 export function accordionSettings(settings) {
-  const resolved = resolveSettings(declaration, tokens, relationships)
   for (const [name, binding] of Object.entries(accordionData.settingBindings)) {
     if (settings.find(setting => setting.name === name)?.default !== binding.default)
       throw new Error('Accordion token disagrees with installed Sass for ' + name)

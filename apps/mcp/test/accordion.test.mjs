@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Validator } from '@cfworker/json-schema'
-import schema from '../vendor/uswds-design-data/accordion.schema.json' with { type: 'json' }
-import declaration from '../vendor/uswds-design-data/components/accordion.json' with { type: 'json' }
+import schema from 'uswds-design-data/accordion.schema.json' with { type: 'json' }
+import declaration from 'uswds-design-data/accordion.json' with { type: 'json' }
 import data from '../docs/public/design-data/accordion.json' with { type: 'json' }
 import { accordionSettings } from '../scripts/write-accordion.mjs'
 import { validateComponent } from '../src/validate.ts'
