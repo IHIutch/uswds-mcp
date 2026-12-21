@@ -22,8 +22,7 @@ export function checkReferences(component) {
     if (!parts.has(setting.part)) throw new Error('Unknown setting part ' + setting.part)
   }
   const [implementation] = component.implementations
-  if (component.implementations.length !== 1 || implementation.implementation !== mappings.uswds.implementation
-    || implementation.package !== '@uswds/uswds')
+  if (component.implementations.length !== 1 || implementation.package !== '@uswds/uswds')
     throw new Error('Expected only the official USWDS package')
   for (const source of mappings.uswds.sources) {
     if (!Object.hasOwn(evidence, source)) throw new Error('Unknown USWDS source ' + source)

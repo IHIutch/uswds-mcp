@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { validate } from './scripts/validate.mjs'
-import component from './components/accordion.json' with { type: 'json' }
+import component from './accordion-with-contract.mjs'
 import pkg from './package.json' with { type: 'json' }
 import { checkReferences } from './contract.mjs'
 import { tokens, relationships } from './dataset.mjs'

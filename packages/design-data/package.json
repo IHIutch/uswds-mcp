@@ -17,7 +17,8 @@
   "exports": {
     "./accordion.json": "./components/accordion.json",
     "./accordion.schema.json": "./accordion.schema.json",
-    "./validate": "./scripts/validate.mjs"
+    "./validate": "./scripts/validate.mjs",
+    "./accordion-with-contract": "./accordion-with-contract.mjs"
   },
   "dependencies": {
     "@cfworker/json-schema": "4.1.8"

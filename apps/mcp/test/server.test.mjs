@@ -30,6 +30,10 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
       const result = await get('accordion')
       assert.deepEqual(result.structuredContent, accordion)
       assert.deepEqual(JSON.parse(result.content[0].text), accordion)
+      assert.equal('$extensions' in result.structuredContent, false)
+      assert.deepEqual(result.structuredContent.implementations, [
+        { platform: 'web', componentName: 'usa-accordion', package: '@uswds/uswds' },
+      ])
       assert.equal((await get('button')).isError, true)
     })
   }

@@ -1,5 +1,5 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
-import declaration from 'uswds-design-data/accordion.json' with { type: 'json' }
+import declaration from 'uswds-design-data/accordion-with-contract'
 import { validate } from 'uswds-design-data/validate'
 import { componentGuidance } from '../src/components/define-component.ts'
 

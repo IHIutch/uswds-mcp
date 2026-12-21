@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { chromium } from 'playwright-core'
-import component from '../components/accordion.json' with { type: 'json' }
+import component from '../accordion-with-contract.mjs'
 import { resolveSettings } from '../resolve.mjs'
 import { relationships, tokens } from '../dataset.mjs'
 

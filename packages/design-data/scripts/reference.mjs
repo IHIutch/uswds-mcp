@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import process from 'node:process'
-import component from '../components/accordion.json' with { type: 'json' }
+import component from '../accordion-with-contract.mjs'
 import comparison from '../conformance/accordion/comparison.json' with { type: 'json' }
 import pkg from '../package.json' with { type: 'json' }
 import { validate } from './validate.mjs'

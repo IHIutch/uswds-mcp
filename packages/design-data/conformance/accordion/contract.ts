@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
-import component from '../../components/accordion.json'
+import component from '../../accordion-with-contract.mjs'
 import comparison from './comparison.json'
 import { checkReferences } from '../../contract.mjs'
 
