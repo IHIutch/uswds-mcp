@@ -9,7 +9,7 @@ if (!['--check', '--write'].includes(mode) || !targets.length)
 const root = new URL('../', import.meta.url)
 execFileSync(process.execPath, ['--test'], { cwd: root, stdio: 'inherit' })
 for (const target of targets) {
-  for (const file of ['components/accordion.json', 'accordion.schema.json', 'contract.mjs', 'dataset.mjs', ...tokenFiles]) {
+  for (const file of ['components/accordion.json', 'accordion.schema.json', 'contract.mjs', 'dataset.mjs', 'colors.mjs', ...tokenFiles]) {
     const data = readFileSync(new URL(file, root))
     const destination = resolve(target, file)
     if (mode === '--write') {

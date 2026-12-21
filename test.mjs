@@ -36,3 +36,31 @@ test('a new browser expectation needs an assertion', () => {
   checks.push({ ...checks[0], id: 'accordion.unimplemented' })
   assert.throws(() => checkReferences(copy), /No browser assertion/)
 })
+
+import { tokens } from './dataset.mjs'
+import { resolveColors } from './colors.mjs'
+
+const primitive = tokens.find(t => t.name.legacyKey === 'gray-5')
+const alias = tokens.find(t => t.name.legacyKey === 'base-lightest')
+test('resolve the theme by UUID independently of file order', () => {
+  assert.deepEqual(resolveColors([...tokens].reverse()).get(alias.uuid),
+    { tokenPath: ['base-lightest', 'gray-5'], resolvedValue: '#f0f0f0' })
+})
+
+test('follow multi-hop aliases and reject cycles', () => {
+  const other = { ...alias, name: { ...alias.name, colorRole: 'accent', legacyKey: 'accent' },
+    uuid: crypto.randomUUID(), $ref: alias.uuid }
+  assert.deepEqual(resolveColors([other, ...tokens]).get(other.uuid).tokenPath,
+    ['accent', 'base-lightest', 'gray-5'])
+  assert.throws(() => resolveColors([other, { ...alias, $ref: other.uuid }]), /Circular/)
+})
+
+test('reject ambiguous identities, dangling references and incompatible values', () => {
+  assert.throws(() => resolveColors([]), /Empty/)
+  assert.throws(() => resolveColors([alias]), /Unknown color reference/)
+  assert.throws(() => resolveColors([...tokens, alias]), /Duplicate UUID/)
+  assert.throws(() => resolveColors([...tokens, { ...alias, uuid: crypto.randomUUID() }]), /duplicate Sass key/)
+  assert.throws(() => resolveColors([{ ...alias, value: 'red' }]), /Unsupported color/)
+  assert.throws(() => resolveColors([{ ...primitive, name: { ...primitive.name, property: 'width' } }]), /Unsupported color/)
+  assert.throws(() => resolveColors([{ ...primitive, value: 'rgb(300, 4, 8)' }]), /Invalid RGB/)
+})
