@@ -13,6 +13,16 @@ test('extension shape and references', () => {
   assert.equal(extension.version, pkg.devDependencies['@uswds/uswds'])
   assert.equal(extension.formatVersion, pkg.version)
 })
+test('the declaration only describes the official USWDS package', () => {
+  const copy = structuredClone(component)
+  copy.implementations.push({ ...copy.implementations[0], package: 'other' })
+  assert.throws(() => validate(copy), /only the official USWDS package/)
+  const mappings = structuredClone(component)
+  mappings.$extensions['com.uswds-mcp'].mappings.other = extension.mappings.uswds
+  assert.throws(() => validate(mappings), /mappings/)
+  assert.doesNotMatch(JSON.stringify(component), /uswds-tailwind|local-implementation/)
+})
+
 test('browser check IDs require consumer assertions', () => {
   assert.deepEqual(extension.checks.filter(c => c.verification === 'browser').map(c => c.id).sort(),
     ['accordion.association', 'accordion.expanded'])

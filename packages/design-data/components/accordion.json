@@ -43,20 +43,6 @@
       "implementation": "uswds-core",
       "componentName": "usa-accordion",
       "package": "@uswds/uswds"
-    },
-    {
-      "platform": "web",
-      "implementation": "uswds-tailwind-react",
-      "componentName": "Accordion",
-      "package": "@uswds-tailwind/react",
-      "importPath": "@uswds-tailwind/react/accordion"
-    },
-    {
-      "platform": "web",
-      "implementation": "uswds-tailwind-vanilla",
-      "componentName": "Accordion",
-      "package": "@uswds-tailwind/compat",
-      "importPath": "@uswds-tailwind/compat/accordion"
     }
   ],
   "options": {
@@ -430,52 +416,6 @@
             "name": "data-allow-multiple",
             "description": "Presence enables it, even with the string \"false\"."
           }
-        },
-        "react": {
-          "label": "React",
-          "classification": "local-implementation",
-          "sources": [
-            "react",
-            "connector"
-          ],
-          "parts": {
-            "root": "Accordion.Root",
-            "item": "Accordion.Item",
-            "trigger": "Accordion.ItemTrigger",
-            "heading": "Author-supplied heading",
-            "content": "Accordion.ItemContent"
-          },
-          "initial": "Pass an array of item values to defaultValue on Root.",
-          "styling": "Item, trigger and panel expose data-state=\"open\" or \"closed\". ItemIndicator is optional.",
-          "implementation": "uswds-tailwind-react",
-          "allowMultiple": {
-            "kind": "prop",
-            "name": "multiple",
-            "description": "Pass true to Root. The prop does not emit data-multiple."
-          }
-        },
-        "vanilla": {
-          "label": "Vanilla JS",
-          "classification": "local-implementation",
-          "sources": [
-            "vanilla",
-            "connector"
-          ],
-          "parts": {
-            "root": "data-scope=\"accordion\" data-part=\"root\"",
-            "item": "data-part=\"item\"",
-            "trigger": "data-part=\"item-trigger\"",
-            "heading": "Author-supplied heading",
-            "content": "data-part=\"item-content\""
-          },
-          "initial": "Give each item a unique data-value and mark open items with data-state=\"open\".",
-          "styling": "Item, trigger and panel expose data-state=\"open\" or \"closed\".",
-          "implementation": "uswds-tailwind-vanilla",
-          "allowMultiple": {
-            "kind": "attribute",
-            "name": "data-multiple",
-            "description": "Add to the root. Omission or the exact string \"false\" disables it."
-          }
         }
       },
       "evidence": {
@@ -500,18 +440,6 @@
           "title": "USWDS accessibility tests",
           "url": "https://designsystem.digital.gov/components/accordion/accessibility-tests/",
           "checked": "2026-12-20"
-        },
-        "react": {
-          "title": "React Accordion",
-          "url": "https://github.com/IHIutch/uswds-tailwind/blob/next/packages/react/src/accordion/accordion.tsx"
-        },
-        "vanilla": {
-          "title": "Vanilla Accordion",
-          "url": "https://github.com/IHIutch/uswds-tailwind/blob/next/packages/compat/src/accordion.ts"
-        },
-        "connector": {
-          "title": "Shared DOM connector",
-          "url": "https://github.com/IHIutch/uswds-tailwind/blob/next/packages/machines/accordion-compat/src/accordion.connect.ts"
         }
       },
       "core": {

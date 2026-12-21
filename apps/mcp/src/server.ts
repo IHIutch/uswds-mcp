@@ -209,7 +209,7 @@ const app = new H3().all('/mcp', (event) => {
 const getComponent = defineTool({
   name: 'get_component',
   ...readOnlyTool('Get USWDS component design data'),
-  description: 'Read the complete Accordion declaration, including anatomy, options, guidance and implementation mappings.',
+  description: 'Read the Accordion declaration for the official @uswds/uswds library, including anatomy, options, markup and guidance.',
   inputSchema: z.strictObject({ component: z.literal(accordion.name) }),
   handler: () => ({
     structuredContent: accordion,

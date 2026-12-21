@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import component from '../../components/accordion.json'
+import comparison from './comparison.json'
 import { checkReferences } from '../../contract.mjs'
 
 interface Fixture {
@@ -13,8 +14,9 @@ interface Options {
   open: string[]
 }
 
-const { scenarios, mappings, items } = component.$extensions['com.uswds-mcp']
-export { items, mappings }
+const { scenarios, mappings: official, items } = component.$extensions['com.uswds-mcp']
+export const mappings = { ...official, ...comparison.mappings }
+export { items }
 
 // Locate panels by their own content. Following aria-controls would hide swapped IDs.
 function parts(root: HTMLElement, id: string) {

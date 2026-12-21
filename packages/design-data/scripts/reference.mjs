@@ -1,16 +1,20 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import process from 'node:process'
 import component from '../components/accordion.json' with { type: 'json' }
+import comparison from '../conformance/accordion/comparison.json' with { type: 'json' }
 import pkg from '../package.json' with { type: 'json' }
 import { validate } from './validate.mjs'
 
 const resolved = validate(component)
 const { mappings: implementations, core, settingBindings, scenarios, checks: expectations, evidence, version, formatVersion } = component.$extensions['com.uswds-mcp']
 const { allowMultiple } = component.options
-const mappings = Object.values(implementations)
+const mappings = [
+  { ...implementations.uswds, package: component.implementations[0].package },
+  ...Object.values(comparison.mappings),
+]
 
 function link(id) {
-  const { title, url, checked } = evidence[id]
+  const { title, url, checked } = evidence[id] ?? comparison.evidence[id]
   return `[${title}](${url})${checked ? ` (checked ${checked})` : ''}`
 }
 
@@ -44,11 +48,10 @@ The [browser suite](../conformance/accordion/) checks the following public packa
 
 | Implementation | Package | Pinned version |
 | --- | --- | --- |
-${component.implementations.map(({ implementation, package: name }) => {
-  const mapping = mappings.find(m => m.implementation === implementation)
+${mappings.map(({ label, package: name }) => {
   const pinned = pkg.devDependencies[name]
   if (!pinned) throw new Error('Missing conformance dependency ' + name)
-  return `| ${mapping.label} | \`${name}\` | ${pinned} |`
+  return `| ${label} | \`${name}\` | ${pinned} |`
 }).join('\n')}
 
 ${component.description}
