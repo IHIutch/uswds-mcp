@@ -1,0 +1,14 @@
+{
+  "name": "uswds-design-data",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "check:adobe": "node scripts/check-adobe.mjs",
+    "sync": "node scripts/sync.mjs"
+  },
+  "devDependencies": {
+    "@cfworker/json-schema": "4.1.8"
+  }
+}

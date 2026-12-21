@@ -1,0 +1,22 @@
+# USWDS Design Data
+
+One independent [Accordion declaration](components/accordion.json) for USWDS Core 3.14.0 and the USWDS Tailwind React and vanilla implementations. Read the JSON directly without installing dependencies. This private project is the authoring location. Both consumers keep reviewed, offline snapshots.
+
+## Format
+
+Follow Adobe’s [component declaration](https://opensource.adobe.com/spectrum-design-data/spec/component-format/) and [dataset layout](https://opensource.adobe.com/spectrum-design-data/spec/dataset-layout/) when a modeling decision is ambiguous. Each web implementation has its own package and implementation ID. This project targets component-level compatibility. A full Adobe dataset also requires token files. The Sass bindings describe settings and their owners, without claiming a resolved token library.
+
+The `com.uswds-mcp` extension retains the original namespace. Its `formatVersion` is independent of the Adobe draft and the USWDS release (`version`). The [extension schema](accordion.schema.json) checks its shape and [reference checks](contract.mjs) validate links and scenario inputs. A logical item is a trigger and its content, with no mandatory item wrapper. Only `allowMultiple` is shared across all implementations. Border and icon position are Core options.
+
+The scenarios express the observed open sets and focus across multiple DOM elements. They are USWDS conformance cases, separate from Adobe’s [draft behavior format](https://opensource.adobe.com/spectrum-design-data/spec/behavior-contract/). The React and vanilla mappings describe their own inputs and styling hooks. The Core bindings preserve the validator’s rule paths. Pinned implementation evidence and dated guidance are under `evidence`. Manual checks still require people to review a real page.
+
+## Update a release
+
+Use Node 24 and pnpm. Run `pnpm install --frozen-lockfile`, `pnpm test` and `pnpm check:adobe`. Only the last check fetches Adobe schemas. Run the following from this project with the two checkout roots substituted.
+
+```sh
+node scripts/sync.mjs --write "$MCP/vendor/uswds-design-data" "$TAILWIND/packages/design-data/vendor/uswds-design-data"
+node scripts/sync.mjs --check "$MCP/vendor/uswds-design-data" "$TAILWIND/packages/design-data/vendor/uswds-design-data"
+```
+
+Review the snapshot diffs. In MCP run `pnpm check`, `pnpm check:accordion-schema` and `pnpm docs:test`. In Tailwind run `pnpm build:packages`, `pnpm --filter @uswds-tailwind/design-data generate` and `pnpm check:accordion-data`. Keep the declaration and its checks together in each consumer commit. To roll back, revert that consumer commit. No sibling checkout is needed to build either consumer.
