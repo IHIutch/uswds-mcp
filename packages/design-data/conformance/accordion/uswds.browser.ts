@@ -1,11 +1,9 @@
 import accordion from '@uswds/uswds/js/usa-accordion'
 import { expect } from 'vitest'
 import { page } from 'vitest/browser'
-import { mappings, runContract } from './contract'
+import { runContract, uswds } from './contract'
 
-const { uswds } = mappings
-
-runContract('uswds', ({ open, allowMultiple }) => {
+runContract(({ open, allowMultiple }) => {
   const fixture = document.createElement('div')
   fixture.innerHTML = uswds.example.join('\n')
   const root = fixture.querySelector<HTMLElement>(uswds.parts.root)!

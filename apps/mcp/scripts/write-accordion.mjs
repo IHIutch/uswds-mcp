@@ -1,5 +1,5 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
-import declaration from 'uswds-design-data/accordion.json' with { type: 'json' }
+import declaration from 'uswds-design-data/accordion-with-contract'
 import { validate } from 'uswds-design-data/validate'
 import { componentGuidance } from '../src/components/define-component.ts'
 
@@ -33,7 +33,18 @@ function activationCases({ items, scenarios }) {
 
 export function writeAccordion(version, { sources, examples, settings }) {
   if (version !== accordionData.version) throw new Error('Accordion data and installed USWDS versions differ')
-  const { core, checks } = accordionData
+  const { checks } = accordionData
+  // The v1 review workflow refers to templates and tools outside the USWDS declaration.
+  const review = [
+    'Review the template locally. Flag issues you can see in source and identify which checks need rendered HTML or a browser.',
+    'For PHP loops, combine a page-unique accordion prefix with a unique row key. Escape the same ID for both attributes. Check two instances on one page for collisions.',
+    'Flag missing targets, duplicate IDs and booleans output as 1 or an empty string. Check each control against the rendered document.',
+    'Check that the page loads the USWDS styles and scripts. Use get_example for markup and asset paths.',
+    'Tab to each trigger. Focus should be visible. Press Enter and Space in turn. The corresponding panel should open and close, with hidden and aria-expanded matching its visibility.',
+    'Open two panels in one accordion. The first should close unless data-allow-multiple is present. A separate accordion should keep its state.',
+    'With a screen reader, toggle a panel. Expect the trigger name and expanded or collapsed state. Collapsed content should be skipped.',
+  ]
+  const core = { ...accordionData.core, review }
   const activation = activationCases(accordionData)
   const { $extensions, ...component } = declaration
   const source = `https://github.com/uswds/uswds/blob/v${version}/`
@@ -44,8 +55,13 @@ export function writeAccordion(version, { sources, examples, settings }) {
   // Preserve literal part names for defineComponent's compile-time reference checks.
   const spec = { component, activation, core, checks }
   writeFileSync('src/accordion.generated.ts', `export const accordionData = ${JSON.stringify(spec, null, 2)} as const\n`)
-  const data = { ...component, $extensions: { 'com.uswds-mcp': extension } }
-  mkdirSync('docs/public/design-data', { recursive: true })
+  const data = {
+    ...component,
+    $id: 'https://uswds-mcp.com/design-data/accordion.json',
+    $extensions: { 'com.uswds-mcp': extension },
+  }
+  mkdirSync('docs/public/design-data/components', { recursive: true })
+  writeFileSync('docs/public/design-data/components/accordion.json', JSON.stringify(component, null, 2) + '\n')
   writeFileSync('docs/public/design-data/accordion.json', JSON.stringify(data, null, 2) + '\n')
   writeFileSync('docs/.vitepress/accordion.generated.md', reference(data, extension))
 }

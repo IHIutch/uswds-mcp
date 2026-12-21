@@ -14,7 +14,7 @@ export default defineConfig({
     assets: {
       htmlHandling: 'drop-trailing-slash',
       notFoundHandling: '404-page',
-      runWorkerFirst: ['/mcp', '/mcp/'],
+      runWorkerFirst: ['/mcp', '/mcp/', '/mcp/v2', '/mcp/v2/'],
     },
     env: { MCP_SERVER_BUILD: commit ? bindings.text(commit) : undefined },
     observability: { enabled: true, traces: { enabled: true } },

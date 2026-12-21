@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Validator } from '@cfworker/json-schema'
 import schema from 'uswds-design-data/accordion.schema.json' with { type: 'json' }
-import declaration from 'uswds-design-data/accordion.json' with { type: 'json' }
+import declaration from 'uswds-design-data/accordion-with-contract'
 import data from '../docs/public/design-data/accordion.json' with { type: 'json' }
 import { accordionSettings } from '../scripts/write-accordion.mjs'
 import { validateComponent } from '../src/validate.ts'
@@ -61,6 +61,8 @@ test('standalone JSON supports static checks without the MCP server', () => {
 test('the published reference retains the shared scenarios and adds Core defaults and examples', () => {
   const published = data.$extensions['com.uswds-mcp']
   const shared = declaration.$extensions['com.uswds-mcp']
+  assert.equal(shared.core.review, undefined)
+  assert.ok(published.core.review.some(step => step.includes('get_example')))
   const result = new Validator(schema, '7', false).validate(published)
   assert.deepEqual(result.errors, [])
   for (const key of ['scenarios', 'checks', 'mappings', 'evidence']) assert.deepEqual(published[key], shared[key])

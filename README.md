@@ -16,7 +16,7 @@ The hosted validator receives the HTML you submit even if you [opt out of analyt
 
 ## Workspace
 
-- [USWDS Design Data](packages/design-data/) owns the [Accordion declaration](packages/design-data/components/accordion.json), tokens, relationships, validation, and [comparison across USWDS, React and vanilla JS](packages/design-data/docs/accordion.md). Its browser suite tests pinned releases of USWDS and USWDS Tailwind through their public APIs.
+- [USWDS Design Data](packages/design-data/) owns the [Accordion declaration](packages/design-data/components/accordion.json), tokens, relationships, and [conformance reference](packages/design-data/docs/accordion.md). Its browser suite tests the pinned USWDS release.
 - [USWDS MCP](apps/mcp/) owns the Worker, [documentation](apps/mcp/docs/), evaluations and component adapters. Its generator reads the local `uswds-design-data` package through workspace exports. Design Data can be used independently of the server.
 
 The packages have separate versions and share a pnpm lockfile. Run the commands below from the repository root.
@@ -34,13 +34,13 @@ pnpm dev
 
 Connect your client to `http://127.0.0.1:8787/mcp`. For component changes, start with the [component specifications](apps/mcp/src/components/README.md). For documentation changes, edit [docs/](apps/mcp/docs/) and preview with `pnpm docs:dev`.
 
-Install Google Chrome and run `pnpm --filter uswds-design-data exec playwright install chromium` once for the headless comparison suite. The offline checks need no API keys.
+Install Google Chrome and run `pnpm --filter uswds-design-data exec playwright install chromium` once for the headless conformance suite. The offline checks need no API keys.
 
 | Command | Purpose |
 | --- | --- |
 | `pnpm generate` | Regenerate the tracked Design Data reference and the local MCP artifacts, including `apps/mcp/docs/public/design-data/accordion.json`. |
-| `pnpm check` | Run the Design Data comparison, stock CSS verification and MCP suite. |
-| `pnpm check:accordion-data` | Check the declaration, reference and browser behavior across all three implementations. |
+| `pnpm check` | Run the Design Data conformance checks, stock CSS verification and MCP suite. |
+| `pnpm check:accordion-data` | Check the declaration, reference and browser behavior in the pinned USWDS release. |
 | `pnpm check:mcp` | Generate and typecheck the server and run its tests. |
 | `pnpm docs:test` | Build and verify the Worker, documentation and routes together. |
 | `pnpm check:adobe` | Validate the dataset against the pinned Adobe schemas with network access. |

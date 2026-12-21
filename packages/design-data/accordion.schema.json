@@ -51,31 +51,10 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "uswds",
-        "react",
-        "vanilla"
+        "uswds"
       ],
       "properties": {
         "uswds": {
-          "allOf": [
-            {
-              "$ref": "#/definitions/mapping"
-            },
-            {
-              "type": "object",
-              "properties": {
-                "example": {}
-              },
-              "required": [
-                "example"
-              ]
-            }
-          ]
-        },
-        "react": {
-          "$ref": "#/definitions/mapping"
-        },
-        "vanilla": {
           "$ref": "#/definitions/mapping"
         }
       }
@@ -97,8 +76,7 @@
         "javascript",
         "behavior",
         "setup",
-        "styling",
-        "review"
+        "styling"
       ],
       "properties": {
         "parts": {
@@ -338,7 +316,8 @@
         "initial",
         "styling",
         "implementation",
-        "allowMultiple"
+        "allowMultiple",
+        "example"
       ],
       "properties": {
         "example": {
@@ -352,10 +331,7 @@
           "$ref": "#/definitions/text"
         },
         "classification": {
-          "enum": [
-            "local-implementation",
-            "observed-upstream"
-          ]
+          "const": "observed-upstream"
         },
         "sources": {
           "type": "array",
@@ -375,7 +351,7 @@
           "$ref": "#/definitions/text"
         },
         "implementation": {
-          "$ref": "#/definitions/text"
+          "const": "uswds-core"
         },
         "allowMultiple": {
           "type": "object",
@@ -387,10 +363,7 @@
           ],
           "properties": {
             "kind": {
-              "enum": [
-                "prop",
-                "attribute"
-              ]
+              "const": "attribute"
             },
             "name": {
               "$ref": "#/definitions/text"

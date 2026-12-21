@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import component from '../../components/accordion.json'
+import component from '../../accordion-with-contract.mjs'
 import { resolveBrowserChecks } from './contract'
 
 it('rejects a declared browser check without an executable assertion', () => {

@@ -6,6 +6,7 @@ import {
 } from './analytics.ts'
 import { H3, type H3Event } from 'h3'
 import { defineMcpHandler, defineTool } from 'h3-mcp'
+import accordion from 'uswds-design-data/accordion.json' with { type: 'json' }
 import { z } from 'zod'
 import { feedbackHint, feedbackRecorder, feedbackSchema } from './feedback.js'
 import { validateComponent } from './validate.js'
@@ -204,6 +205,24 @@ const app = new H3().all('/mcp', (event) => {
   if (import.meta.env.MODE === 'test' || !(env as AnalyticsEnv).POSTHOG_PROJECT_TOKEN || optedOut(event.req)) return handleMcp(event)
   return withLegacyCallCheck(event, handleMcp)
 })
+
+const getComponent = defineTool({
+  name: 'get_component',
+  ...readOnlyTool('Get USWDS component design data'),
+  description: 'Read the Accordion declaration for the official @uswds/uswds library, including anatomy, options, markup and guidance.',
+  inputSchema: z.strictObject({ component: z.literal(accordion.name) }),
+  handler: () => ({
+    structuredContent: accordion,
+    content: [{ type: 'text', text: JSON.stringify(accordion) }],
+  }),
+})
+
+app.all('/mcp/v2', defineMcpHandler({
+  name: 'uswds-mcp-v2',
+  version: '0.2.0',
+  limits: { maxBodySize: 512 * 1024, maxBatchSize: 8 },
+  tools: [getComponent],
+}))
 
 // Legacy clients send clientInfo at initialize and replay this token on later requests.
 const withSession = withMcpSessionHeader(app.fetch)

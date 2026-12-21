@@ -1,10 +1,10 @@
 # USWDS Design Data
 
-One independent [Accordion declaration](components/accordion.json) for USWDS Core 3.14.0 and the USWDS Tailwind React and vanilla implementations. Read the JSON directly without installing dependencies. This package owns the declaration and tests published implementations. The [MCP generator](../../apps/mcp/scripts/write-accordion.mjs) consumes its exports through a local workspace dependency.
+One independent [Accordion declaration](components/accordion.json) for the official USWDS 3.14.0 library. Read the JSON directly without installing dependencies. This package owns the declaration and tests the pinned USWDS release. The [MCP generator](../../apps/mcp/scripts/write-accordion.mjs) consumes its exports through a local workspace dependency.
 
-## Run the Accordion comparison
+## Run the Accordion conformance checks
 
-Read the [generated reference](docs/accordion.md) to compare markup, configuration, styling hooks, expected interactions and manual review steps. All three adapters use public package entry points pinned in [package.json](package.json). No sibling checkout or Tailwind build is required. With Node 24.22+ and pnpm 12, run the following from the repository root.
+Read the [generated reference](docs/accordion.md) for markup, configuration, styling hooks, expected interactions and manual review steps. The suite uses the public USWDS package pinned in [package.json](package.json). With Node 24.22+ and pnpm 12, run the following from the repository root.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -12,11 +12,11 @@ pnpm --filter uswds-design-data exec playwright install chromium
 pnpm check:accordion-data
 ```
 
-The [CI workflow](../../.github/workflows/conformance.yml) runs the same checks. The command runs offline data tests, typechecks the adapters, checks the generated reference for drift and executes the Chromium suite. Use `pnpm --filter uswds-design-data exec vitest run uswds.browser` for stock USWDS alone. To update the reference after editing the declaration or changing a package pin, run `pnpm generate` and review the diff.
+The [CI workflow](../../.github/workflows/conformance.yml) runs the same checks. The command runs offline data tests, typechecks the browser tests, checks the generated reference for drift and executes the Chromium suite. To update the reference after editing the declaration or changing a package pin, run `pnpm generate` and review the diff.
 
-The [runner](conformance/accordion/contract.ts) exercises the same scenarios against [stock USWDS](conformance/accordion/uswds.browser.ts), [React](conformance/accordion/react.browser.tsx) and [vanilla JS](conformance/accordion/vanilla.browser.ts). Each scenario mounts a fresh instance. The runner checks the complete open set, visibility, ARIA relationships and expected focus. It locates panels independently of the trigger IDs so swapped associations fail. Run the manual checks on a real page as well.
+The [runner](conformance/accordion/contract.ts) exercises the scenarios against [stock USWDS](conformance/accordion/uswds.browser.ts). Each scenario mounts a fresh instance. The runner checks the complete open set, visibility, ARIA relationships and expected focus. It locates panels independently of the trigger IDs so swapped associations fail. Run the manual checks on a real page as well.
 
-For a new browser expectation, update the declaration, [reference checks](contract.mjs) and the runner’s assertion registry together. Unknown and missing assertions fail even when running Vitest directly. Library-specific unit tests stay with their implementations. A green comparison covers the pinned releases and says nothing about unpublished changes.
+For a new browser expectation, update the declaration, [reference checks](contract.mjs) and the runner’s assertion registry together. Unknown and missing assertions fail even when running Vitest directly.
 
 ## Package exports
 
@@ -24,11 +24,11 @@ Use `uswds-design-data/accordion.json` for the declaration and `uswds-design-dat
 
 ## Format
 
-Follow Adobe’s [component declaration](https://opensource.adobe.com/spectrum-design-data/spec/component-format/) and [dataset layout](https://opensource.adobe.com/spectrum-design-data/spec/dataset-layout/) when a modeling decision is ambiguous. Each web implementation has its own package and implementation ID. The [system color](tokens/color-system.tokens.json) supplies a literal RGB value and the [theme color](tokens/color-theme.tokens.json) refers to it by UUID. The structured names follow the [token format](https://opensource.adobe.com/spectrum-design-data/spec/token-format/). The neutral role describes the theme color and `legacyKey` preserves each USWDS Sass key.
+Follow Adobe’s [component declaration](https://opensource.adobe.com/spectrum-design-data/spec/component-format/) and [dataset layout](https://opensource.adobe.com/spectrum-design-data/spec/dataset-layout/) when a modeling decision is ambiguous. The [system color](tokens/color-system.tokens.json) supplies a literal RGB value and the [theme color](tokens/color-theme.tokens.json) refers to it by UUID. The structured names follow the [token format](https://opensource.adobe.com/spectrum-design-data/spec/token-format/). The neutral role describes the theme color and `legacyKey` preserves each USWDS Sass key.
 
-The `com.uswds-mcp` extension retains the original namespace. Its `formatVersion` is independent of the Adobe draft and the USWDS release (`version`). The [extension schema](accordion.schema.json) checks its shape and [reference checks](contract.mjs) validate links and scenario inputs. A logical item is a trigger and its content, with no mandatory item wrapper. Only `allowMultiple` is shared across all implementations. Border and icon position are Core options.
+The `com.uswds-mcp` extension retains the original namespace. Its `formatVersion` is independent of the Adobe draft and the USWDS release (`version`). The [extension schema](accordion.schema.json) checks its shape and [reference checks](contract.mjs) validate links and scenario inputs. A logical item is a trigger and its content, with no mandatory item wrapper.
 
-The scenarios express the observed open sets and focus across multiple DOM elements. They are USWDS conformance cases, separate from Adobe’s [draft behavior format](https://opensource.adobe.com/spectrum-design-data/spec/behavior-contract/). The React and vanilla mappings describe their own inputs and styling hooks. The Core bindings preserve the validator’s rule paths. Pinned implementation evidence and dated guidance are under `evidence`. Manual checks still require people to review a real page.
+The scenarios express the observed open sets and focus across multiple DOM elements. They are USWDS conformance cases, separate from Adobe’s [draft behavior format](https://opensource.adobe.com/spectrum-design-data/spec/behavior-contract/). The Core bindings preserve the validator’s rule paths. Pinned implementation evidence and dated guidance are under `evidence`. Manual checks still require people to review a real page.
 
 ## Accordion defaults
 
@@ -61,7 +61,7 @@ Use Node 24 and pnpm. Run `pnpm check:css` after installation with local Chrome 
 
 Run `pnpm install --frozen-lockfile`, `pnpm test` and `pnpm check:adobe`. The last check fetches the [pinned Adobe schemas](https://github.com/adobe/spectrum-design-data/tree/ac2f76e914f3252692bab82fe5544e4a8fc40483/packages/design-data-spec/schemas) and checks standalone states and anatomy parts as well as the complete component. Run `pnpm check:upstream` to detect changes at the published draft URLs before advancing the pin.
 
-Run `pnpm generate` from the repository root and review [the generated comparison](docs/accordion.md). Verify both packages with `pnpm check`, then run `pnpm check:accordion-schema` and `pnpm docs:test` for the MCP output. Commit any affected consumers alongside the data. Tailwind remains an external implementation.
+Run `pnpm generate` from the repository root and review [the generated reference](docs/accordion.md). Verify both packages with `pnpm check`, then run `pnpm check:accordion-schema` and `pnpm docs:test` for the MCP output. Commit any affected consumers alongside the data.
 
 ## Earlier file history
 

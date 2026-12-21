@@ -1,13 +1,16 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import process from 'node:process'
-import component from '../components/accordion.json' with { type: 'json' }
+import component from '../accordion-with-contract.mjs'
 import pkg from '../package.json' with { type: 'json' }
 import { validate } from './validate.mjs'
 
 const resolved = validate(component)
 const { mappings: implementations, core, settingBindings, scenarios, checks: expectations, evidence, version, formatVersion } = component.$extensions['com.uswds-mcp']
 const { allowMultiple } = component.options
-const mappings = Object.values(implementations)
+const { uswds } = implementations
+const { package: packageName } = component.implementations[0]
+const pinned = pkg.devDependencies[packageName]
+if (!pinned) throw new Error('Missing conformance dependency ' + packageName)
 
 function link(id) {
   const { title, url, checked } = evidence[id]
@@ -40,16 +43,11 @@ const markdown = `# ${component.displayName}
 
 Independent reference for USWDS ${version} · Data format ${formatVersion}
 
-The [browser suite](../conformance/accordion/) checks the following public packages.
+The [browser suite](../conformance/accordion/) checks the official USWDS package.
 
 | Implementation | Package | Pinned version |
 | --- | --- | --- |
-${component.implementations.map(({ implementation, package: name }) => {
-  const mapping = mappings.find(m => m.implementation === implementation)
-  const pinned = pkg.devDependencies[name]
-  if (!pinned) throw new Error('Missing conformance dependency ' + name)
-  return `| ${mapping.label} | \`${name}\` | ${pinned} |`
-}).join('\n')}
+| ${uswds.label} | \`${packageName}\` | ${pinned} |
 
 ${component.description}
 
@@ -65,14 +63,14 @@ ${link('guidance')}
 
 ## Anatomy
 
-| Part | Purpose | ${mappings.map(m => m.label).join(' | ')} |
+| Part | Purpose | ${uswds.label} |
 | --- | --- | --- | --- | --- |
 ${component.anatomy.map(({ name: part, description }) =>
-  `| ${part} | ${description} | ${mappings.map(m => `\`${m.parts[part]}\``).join(' | ')} |`).join('\n')}
+  `| ${part} | ${description} | \`${uswds.parts[part]}\` |`).join('\n')}
 
 ## USWDS Core defaults
 
-These values describe the stock Core stylesheet. Use the anatomy table to find the corresponding React and vanilla styling hooks. Either implementation can apply its own theme.
+These values describe the stock Core stylesheet.
 
 | Sass setting | Default | Part | Applies to | Token path | Stock value |
 | --- | --- | --- | --- | --- | --- |
@@ -85,13 +83,11 @@ ${core.styling.icon}
 
 ## Configuration
 
-${mappings.map(m => `### ${m.label}
-
-- **Item** — \`${m.parts.item}\`
-- **Multiple** — \`${m.allowMultiple.name}\` (${m.allowMultiple.kind}). ${m.allowMultiple.description}
-- **Initially open** — ${m.initial}
-- **Styling** — ${m.styling}
-- **Sources** — ${m.sources.map(link).join(' · ')}`).join('\n\n')}
+- **Item** — \`${uswds.parts.item}\`
+- **Multiple** — \`${uswds.allowMultiple.name}\` (${uswds.allowMultiple.kind}). ${uswds.allowMultiple.description}
+- **Initially open** — ${uswds.initial}
+- **Styling** — ${uswds.styling}
+- **Sources** — ${uswds.sources.map(link).join(' · ')}
 
 ## Two sections in stock USWDS
 
@@ -100,7 +96,7 @@ ${core.setup.join(' ')}
 Load the USWDS JavaScript and stylesheet. Replace the test labels with descriptive headings for your content.
 
 \`\`\`html
-${implementations.uswds.example.join('\n')}
+${uswds.example.join('\n')}
 \`\`\`
 
 ## Browser expectations

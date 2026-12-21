@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import component from '../components/accordion.json' with { type: 'json' }
+import component from '../accordion-with-contract.mjs'
 import { resolveSettings } from '../resolve.mjs'
 import { tokens, relationships } from '../dataset.mjs'
 

@@ -5,7 +5,7 @@ description: Explore USWDS accordion options, HTML requirements, panel behavior,
 
 # Accordion design data
 
-[Download the JSON declaration](/design-data/accordion.json) to use it without an MCP server. This independent draft shares interaction cases with the React and vanilla implementations in USWDS Tailwind. The markup validator covers USWDS Core.
+[Download the JSON declaration](/design-data/accordion.json) to use it without an MCP server. The markup validator covers USWDS Core.
 
 <!--@include: ./.vitepress/accordion.generated.md-->
 

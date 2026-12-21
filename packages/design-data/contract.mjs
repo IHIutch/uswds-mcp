@@ -21,14 +21,12 @@ export function checkReferences(component) {
   for (const setting of Object.values(settingBindings)) {
     if (!parts.has(setting.part)) throw new Error('Unknown setting part ' + setting.part)
   }
-  const implementations = new Set(component.implementations.map(row => row.implementation))
-  for (const mapping of Object.values(mappings)) {
-    if (!implementations.delete(mapping.implementation)) throw new Error('Unknown or repeated implementation ' + mapping.implementation)
-    for (const source of mapping.sources) {
-      if (!Object.hasOwn(evidence, source)) throw new Error(mapping.label + ' has unknown source ' + source)
-    }
+  const [implementation] = component.implementations
+  if (component.implementations.length !== 1 || implementation.package !== '@uswds/uswds')
+    throw new Error('Expected only the official USWDS package')
+  for (const source of mappings.uswds.sources) {
+    if (!Object.hasOwn(evidence, source)) throw new Error('Unknown USWDS source ' + source)
   }
-  if (implementations.size) throw new Error('Unmapped implementation')
   if (component.options.allowMultiple.default !== false) throw new Error('Expected single expansion by default')
   for (const { id, given, steps } of scenarios) {
     if (!steps.length && id !== 'accordion.initial-state') throw new Error(id + ' needs at least one action')
