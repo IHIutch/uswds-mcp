@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { Validator } from '@cfworker/json-schema'
-import { cascades, tokens } from '../dataset.mjs'
+import { cascades, tokens, relationshipSets } from '../dataset.mjs'
 import declaration from '../components/accordion.json' with { type: 'json' }
 
 // Revisit the pin deliberately. Draft v0 URLs can change in place.
@@ -26,7 +26,7 @@ async function load(name) {
 
 const schemas = new Map(await Promise.all([
   'component', 'token', 'accessibility', 'document-block', 'value-types/color',
-  'state-declaration', 'anatomy-part', 'cascade-file',
+  'state-declaration', 'anatomy-part', 'cascade-file', 'relationship',
 ].map(load)))
 
 function validate(name, records) {
@@ -45,3 +45,4 @@ validate('state-declaration', declaration.states)
 validate('anatomy-part', declaration.anatomy)
 validate('cascade-file', cascades)
 validate('value-types/color', tokens.filter(token => 'value' in token).map(token => token.value))
+validate('relationship', relationshipSets)

@@ -11,6 +11,10 @@
   },
   "documentBlocks": [
     {
+      "type": "purpose",
+      "content": "Let people expand a section to read its contents and collapse it when they are done."
+    },
+    {
       "type": "guideline",
       "content": "Use an accordion when people can identify the few sections they need by scanning the headings."
     },
@@ -133,7 +137,7 @@
   },
   "$extensions": {
     "com.uswds-mcp": {
-      "formatVersion": "0.2.0",
+      "formatVersion": "0.3.0",
       "version": "3.14.0",
       "items": [
         "a",
@@ -634,6 +638,7 @@
           "target": "panel background"
         },
         "$theme-accordion-border-color": {
+          "attribute": "border",
           "kind": "color",
           "part": "content",
           "when": {
@@ -650,6 +655,7 @@
           "target": "bordered panel border"
         },
         "$theme-accordion-button-background-color": {
+          "attribute": "background",
           "kind": "color",
           "part": "trigger",
           "target": "button background"

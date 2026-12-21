@@ -1,0 +1,37 @@
+[
+  {
+    "scope": {
+      "component": "accordion",
+      "part": "trigger",
+      "property": "color",
+      "attribute": "background"
+    },
+    "context": "Background",
+    "$ref": "12a2b5b4-f84e-44a5-b2ee-1d2f01b4c114",
+    "uuid": "369417a8-5f0f-4e22-8534-effdd07cf6d9",
+    "$extensions": {
+      "com.uswds-mcp": {
+        "setting": "$theme-accordion-button-background-color"
+      }
+    }
+  },
+  {
+    "scope": {
+      "component": "accordion",
+      "part": "content",
+      "property": "color",
+      "attribute": "border",
+      "options": {
+        "bordered": true
+      }
+    },
+    "$ref": "12a2b5b4-f84e-44a5-b2ee-1d2f01b4c114",
+    "context": "Border",
+    "uuid": "c94fcb72-1e5a-4235-a201-232a2ced57c7",
+    "$extensions": {
+      "com.uswds-mcp": {
+        "setting": "$theme-accordion-border-color"
+      }
+    }
+  }
+]

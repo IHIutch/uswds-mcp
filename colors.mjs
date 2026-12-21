@@ -58,3 +58,41 @@ export function resolveColors(tokens, ids = new Set()) {
   for (const uuid of index.keys()) visit(uuid)
   return resolved
 }
+
+// Each supported Sass color binding must have one relationship matching its full scope.
+export function resolveSettings(component, tokens, relationships) {
+  const { settingBindings, core } = component.$extensions['com.uswds-mcp']
+  const ids = new Set()
+  const colors = resolveColors(tokens, ids)
+  const parts = new Set(component.anatomy.map(part => part.name))
+  const states = new Set(component.states.map(state => state.name))
+  if (states.size !== component.states.length || states.size !== Object.keys(core.stateBindings).length
+    || [...states].some(name => !Object.hasOwn(core.stateBindings, name)))
+    throw new Error('State declarations do not match Core state bindings')
+  const settings = new Map()
+  for (const record of relationships) {
+    registerId(ids, record.uuid)
+    const { scope, $ref } = record
+    const setting = record.$extensions?.['com.uswds-mcp']?.setting
+    const binding = settingBindings[setting]
+    if (binding?.kind !== 'color' || !binding.attribute || settings.has(setting))
+      throw new Error('Unknown or duplicate color setting ' + setting)
+    if (scope.component !== component.name || !parts.has(scope.part) || scope.part !== binding.part
+      || scope.property !== 'color' || scope.attribute !== binding.attribute
+      || Object.keys(scope).some(key => !['component', 'part', 'property', 'attribute', 'options'].includes(key)))
+      throw new Error('Invalid relationship scope for ' + setting)
+    const options = scope.options ?? {}
+    if (Object.keys(options).length !== Object.keys(binding.when ?? {}).length
+      || Object.entries(options).some(([key, value]) =>
+        component.options[key]?.type !== 'boolean' || typeof value !== 'boolean' || binding.when?.[key] !== value))
+      throw new Error('Invalid relationship options for ' + setting)
+    const color = colors.get($ref)
+    if (!color || color.tokenPath.length < 2 || 'value' in record)
+      throw new Error('Expected a theme alias for ' + setting)
+    settings.set(setting, color)
+  }
+  for (const [key, binding] of Object.entries(settingBindings)) {
+    if (binding.attribute && !settings.has(key)) throw new Error('Missing relationship for ' + key)
+  }
+  return settings
+}
