@@ -62,3 +62,11 @@ Use Node 24 and pnpm. Run `pnpm check:css` after installation with local Chrome 
 Run `pnpm install --frozen-lockfile`, `pnpm test` and `pnpm check:adobe`. The last check fetches the [pinned Adobe schemas](https://github.com/adobe/spectrum-design-data/tree/ac2f76e914f3252692bab82fe5544e4a8fc40483/packages/design-data-spec/schemas) and checks standalone states and anatomy parts as well as the complete component. Run `pnpm check:upstream` to detect changes at the published draft URLs before advancing the pin.
 
 Run `pnpm generate` from the repository root and review [the generated comparison](docs/accordion.md). Verify both packages with `pnpm check`, then run `pnpm check:accordion-schema` and `pnpm docs:test` for the MCP output. Commit any affected consumers alongside the data. Tailwind remains an external implementation.
+
+## Earlier file history
+
+The workspace imported the original repository in merge `6bdd86b`, preserving commit IDs and their original paths. Path-based logs can stop at that merge. From the workspace root, use the original tip and a path relative to the former repository to see earlier changes.
+
+```sh
+git log 4b24a87 -- components/accordion.json
+```
