@@ -6,6 +6,7 @@
   "scripts": {
     "test": "node --test",
     "check:css": "node scripts/check-css.mjs",
+    "check:cli": "node scripts/check-cli.mjs",
     "check:adobe": "node scripts/check-adobe.mjs",
     "check:upstream": "node scripts/check-adobe.mjs --upstream",
     "sync": "node scripts/sync.mjs"

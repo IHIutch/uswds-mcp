@@ -16,11 +16,10 @@ The scenarios express the observed open sets and focus across multiple DOM eleme
 
 ## Adobe CLI checks
 
-With [design-data 0.65.0](https://github.com/adobe/spectrum-design-data/releases/tag/design-data-cli%400.65.0) on PATH, set `SCHEMAS` to the pinned checkout’s `packages/design-data-spec/schemas` directory. Pass both schema paths to enable the CLI’s catalog checks. Explicit component and relationship paths keep the additional audit scoped to USWDS.
+With [design-data 0.65.0](https://github.com/adobe/spectrum-design-data/releases/tag/design-data-cli%400.65.0) on PATH, export `SCHEMAS` to the pinned checkout’s `packages/design-data-spec/schemas` directory. The check runs strict dataset validation and a separate component audit with explicit paths. It also compares each resolved UUID chain and color with Adobe’s [batch resolver](https://github.com/adobe/spectrum-design-data/blob/ac2f76e914f3252692bab82fe5544e4a8fc40483/sdk/cli/README.md#read-only-value-resolution-batches).
 
 ```sh
-design-data validate-dataset . --strict --schema-path "$SCHEMAS" --spec-schemas "$SCHEMAS"
-design-data validate tokens --schema-path "$SCHEMAS" --components-path components --relationships-path relationships
+pnpm check:cli
 ```
 
 The additional audit reports Spectrum vocabulary advisories for `disclosure`, `root` and `trigger` (SPEC-034/035), draft anatomy (SPEC-073), and the absence of a component role or Adobe behavior contract (SPEC-123). The group contains native buttons. Adding a button role to the entire group would misrepresent the markup.
