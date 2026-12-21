@@ -16,16 +16,18 @@ async function read(url) {
 }
 
 async function load(name) {
-  const file = name + '.schema.json'
+  const type = name.startsWith('token-types/')
+  const file = name + (type ? '.json' : '.schema.json')
   const schema = await read(new URL(file, source))
-  assert.equal(schema.$id, new URL(file, declaration.$schema).href)
+  assert.equal(schema.$id, new URL(type ? '../' + file : file, declaration.$schema).href)
   if (checkUpstream)
     assert.deepEqual(await read(schema.$id), schema, 'Adobe draft changed for ' + name)
   return [name, schema]
 }
 
+const tokenTypes = ['color', 'alias', 'dimension', 'font-family'].map(type => 'token-types/' + type)
 const schemas = new Map(await Promise.all([
-  'component', 'token', 'accessibility', 'document-block', 'value-types/color',
+  ...tokenTypes, 'token-types/token', 'component', 'token', 'accessibility', 'document-block', 'value-types/color',
   'state-declaration', 'anatomy-part', 'cascade-file', 'relationship',
 ].map(load)))
 
@@ -44,5 +46,8 @@ validate('component', [declaration])
 validate('state-declaration', declaration.states)
 validate('anatomy-part', declaration.anatomy)
 validate('cascade-file', cascades)
-validate('value-types/color', tokens.filter(token => 'value' in token).map(token => token.value))
+validate('value-types/color', tokens.filter(token => token.name.property === 'color' && 'value' in token).map(token => token.value))
 validate('relationship', relationshipSets)
+
+for (const type of tokenTypes)
+  validate(type, tokens.filter(token => token.$schema === schemas.get(type).$id))

@@ -10,13 +10,24 @@ The `com.uswds-mcp` extension retains the original namespace. Its `formatVersion
 
 The scenarios express the observed open sets and focus across multiple DOM elements. They are USWDS conformance cases, separate from Adobe’s [draft behavior format](https://opensource.adobe.com/spectrum-design-data/spec/behavior-contract/). The React and vanilla mappings describe their own inputs and styling hooks. The Core bindings preserve the validator’s rule paths. Pinned implementation evidence and dated guidance are under `evidence`. Manual checks still require people to review a real page.
 
-## Color relationships
+## Accordion defaults
 
-[Accordion relationships](relationships/accordion.json) follow Adobe’s [relationship format](https://opensource.adobe.com/spectrum-design-data/spec/relationship-format/). The trigger background and the content border when `bordered` is true refer to the same theme alias. The relationship extension identifies the Sass setting. The panel background uses the Sass sentinel `default` and has no token path. [Resolution](colors.mjs) supports this catalog’s unconditional RGB primitives and UUID aliases. A new mode or state-specific color needs explicit cascade support.
+[Accordion relationships](relationships/accordion.json) follow Adobe’s [relationship format](https://opensource.adobe.com/spectrum-design-data/spec/relationship-format/). The trigger background and the content border when `bordered` is true refer to the same theme alias. The relationship extension identifies the Sass setting. The [resolver](resolve.mjs) follows UUID aliases and rejects type mismatches, cycles and incompatible option conditions.
+
+| Sass setting suffix | Default | Stock USWDS behavior |
+| --- | --- | --- |
+| `button-background-color` | `base-lightest` | The resting trigger background uses `gray-5` (#f0f0f0). |
+| `border-color` | `base-lightest` | A bordered panel uses the same gray on the left, right and bottom. |
+| `background-color` | `default` | USWDS looks up the body background. The semantic key `body-background` represents that lookup and resolves to `white` (#ffffff). |
+| `border-width` | `0.5` | The [spacing key](tokens/spacing.tokens.json) `05` is half a grid unit, 0.25rem. |
+| `font-family` | `body` | The [body role](tokens/typography.tokens.json) selects `sans`, then `source-sans-pro`. Source Sans Pro Web leads the fallback stack. |
+| `icon-position` | `start` | This logical option follows reading direction. An explicit start or end modifier overrides it. |
+
+The component declaration records each Sass input. Five settings have Adobe token relationships. The sixth selects an option. The checks cover the stock theme, with the resting colors measured away from hover. Agency overrides require checking the compiled project stylesheet.
 
 ## Adobe CLI checks
 
-With [design-data 0.65.0](https://github.com/adobe/spectrum-design-data/releases/tag/design-data-cli%400.65.0) on PATH, export `SCHEMAS` to the pinned checkout’s `packages/design-data-spec/schemas` directory. The check runs strict dataset validation and a separate component audit with explicit paths. It also compares each resolved UUID chain and color with Adobe’s [batch resolver](https://github.com/adobe/spectrum-design-data/blob/ac2f76e914f3252692bab82fe5544e4a8fc40483/sdk/cli/README.md#read-only-value-resolution-batches).
+With [design-data 0.65.0](https://github.com/adobe/spectrum-design-data/releases/tag/design-data-cli%400.65.0) on PATH, export `SCHEMAS` to the pinned checkout’s `packages/design-data-spec/schemas` directory. The check runs strict dataset validation and a separate component audit with explicit paths. It also compares each resolved UUID chain and value with Adobe’s [batch resolver](https://github.com/adobe/spectrum-design-data/blob/ac2f76e914f3252692bab82fe5544e4a8fc40483/sdk/cli/README.md#read-only-value-resolution-batches).
 
 ```sh
 pnpm check:cli
@@ -26,7 +37,7 @@ The additional audit reports Spectrum vocabulary advisories for `disclosure`, `r
 
 ## Update a release
 
-Use Node 24 and pnpm. Run `pnpm check:css` after installation with local Chrome (or set `CHROME_CHANNEL` to an installed Playwright channel). This verifies the upstream Sass defaults and system color map, then loads the distributed USWDS CSS in a browser and checks the resting trigger background and three panel borders with and without the modifier.
+Use Node 24 and pnpm. Run `pnpm check:css` after installation with local Chrome (or set `CHROME_CHANNEL` to an installed Playwright channel). This verifies the upstream Sass defaults and system color map, then loads the distributed USWDS CSS in a browser and checks all six defaults, bordered and unbordered panels, and expanded and collapsed icons in both reading directions.
 
 Run `pnpm install --frozen-lockfile`, `pnpm test` and `pnpm check:adobe`. The last check fetches the [pinned Adobe schemas](https://github.com/adobe/spectrum-design-data/tree/ac2f76e914f3252692bab82fe5544e4a8fc40483/packages/design-data-spec/schemas) and checks standalone states and anatomy parts as well as the complete component. Run `pnpm check:upstream` to detect changes at the published draft URLs before advancing the pin. Run the following from this project with the two checkout roots substituted.
 

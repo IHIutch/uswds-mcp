@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import component from '../components/accordion.json' with { type: 'json' }
-import { resolveSettings } from '../colors.mjs'
+import { resolveSettings } from '../resolve.mjs'
 import { tokens, relationships } from '../dataset.mjs'
 
 const schemas = process.env.SCHEMAS
@@ -39,7 +39,9 @@ for (const row of relationships) {
   const { tokenPath, resolvedValue } = settings.get(setting)
   const path = tokenPath.map(key => tokens.find(token => token.name.legacyKey === key).uuid)
   assert.deepEqual(result.chain, [row.uuid, ...path])
-  const channels = resolvedValue.slice(1).match(/../g).map(hex => parseInt(hex, 16))
-  assert.equal(result.value, 'rgb(' + channels.join(', ') + ')')
+  if (row.scope.property === 'color') {
+    const channels = resolvedValue.slice(1).match(/../g).map(hex => parseInt(hex, 16))
+    assert.equal(result.value, 'rgb(' + channels.join(', ') + ')')
+  } else assert.equal(result.value, resolvedValue)
   console.log(setting, '→', tokenPath.join(' → '), '→', result.value)
 }

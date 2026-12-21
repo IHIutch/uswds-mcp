@@ -9,7 +9,7 @@ if (!['--check', '--write'].includes(mode) || !targets.length)
 const root = new URL('../', import.meta.url)
 execFileSync(process.execPath, ['--test'], { cwd: root, stdio: 'inherit' })
 const files = ['components/accordion.json', 'accordion.schema.json', 'contract.mjs',
-  'dataset.mjs', 'colors.mjs', ...tokenFiles, ...relationshipFiles]
+  'dataset.mjs', 'resolve.mjs', ...tokenFiles, ...relationshipFiles]
 for (const target of targets) {
   for (const file of globSync(['tokens/**/*.tokens.json', 'relationships/*.json'], { cwd: target })) {
     if (!files.includes(file)) throw new Error('Unexpected snapshot file ' + resolve(target, file))

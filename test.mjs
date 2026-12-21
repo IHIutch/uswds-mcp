@@ -6,7 +6,7 @@ import schema from './accordion.schema.json' with { type: 'json' }
 import pkg from './package.json' with { type: 'json' }
 import { checkReferences } from './contract.mjs'
 import { tokens, relationships } from './dataset.mjs'
-import { resolveColors, resolveSettings } from './colors.mjs'
+import { resolveTokens, resolveSettings } from './resolve.mjs'
 
 const validator = new Validator(schema, '7', false)
 const extension = component.$extensions['com.uswds-mcp']
@@ -43,34 +43,37 @@ test('a new browser expectation needs an assertion', () => {
 const primitive = tokens.find(t => t.name.legacyKey === 'gray-5')
 const alias = tokens.find(t => t.name.legacyKey === 'base-lightest')
 test('resolve the theme by UUID independently of file order', () => {
-  assert.deepEqual(resolveColors([...tokens].reverse()).get(alias.uuid),
+  assert.deepEqual(resolveTokens([...tokens].reverse()).get(alias.uuid),
     { tokenPath: ['base-lightest', 'gray-5'], resolvedValue: '#f0f0f0' })
 })
 
 test('follow multi-hop aliases and reject cycles', () => {
   const other = { ...alias, name: { ...alias.name, colorRole: 'accent', legacyKey: 'accent' },
     uuid: crypto.randomUUID(), $ref: alias.uuid }
-  assert.deepEqual(resolveColors([other, ...tokens]).get(other.uuid).tokenPath,
+  assert.deepEqual(resolveTokens([other, ...tokens]).get(other.uuid).tokenPath,
     ['accent', 'base-lightest', 'gray-5'])
-  assert.throws(() => resolveColors([other, { ...alias, $ref: other.uuid }]), /Circular/)
+  assert.throws(() => resolveTokens([other, { ...alias, $ref: other.uuid }]), /Circular/)
 })
 
 test('reject ambiguous identities, dangling references and incompatible values', () => {
-  assert.throws(() => resolveColors([]), /Empty/)
-  assert.throws(() => resolveColors([alias]), /Unknown color reference/)
-  assert.throws(() => resolveColors([...tokens, alias]), /Duplicate UUID/)
-  assert.throws(() => resolveColors([...tokens, { ...alias, uuid: crypto.randomUUID() }]), /duplicate Sass key/)
-  assert.throws(() => resolveColors([{ ...alias, value: 'red' }]), /Unsupported color/)
-  assert.throws(() => resolveColors([{ ...primitive, name: { ...primitive.name, property: 'width' } }]), /Unsupported color/)
-  assert.throws(() => resolveColors([{ ...primitive, value: 'rgb(300, 4, 8)' }]), /Invalid RGB/)
+  assert.throws(() => resolveTokens([]), /Empty/)
+  assert.throws(() => resolveTokens([alias]), /Unknown token reference/)
+  assert.throws(() => resolveTokens([...tokens, alias]), /Duplicate UUID/)
+  assert.throws(() => resolveTokens([...tokens, { ...alias, uuid: crypto.randomUUID() }]), /duplicate Sass key/)
+  assert.throws(() => resolveTokens([{ ...alias, value: 'red' }]), /Unsupported token/)
+  assert.throws(() => resolveTokens([{ ...primitive, name: { ...primitive.name, property: 'width' } }]), /Unsupported token/)
+  assert.throws(() => resolveTokens([{ ...primitive, value: 'rgb(300, 4, 8)' }]), /Invalid RGB/)
 })
 
 test('the trigger and bordered content use the same default theme color', () => {
   const settings = resolveSettings(component, tokens, relationships)
-  const color = resolveColors(tokens).get(alias.uuid)
+  const color = resolveTokens(tokens).get(alias.uuid)
   assert.deepEqual(settings, new Map([
     ['$theme-accordion-button-background-color', color],
     ['$theme-accordion-border-color', color],
+    ['$theme-accordion-background-color', { tokenPath: ['body-background', 'white'], resolvedValue: '#ffffff' }],
+    ['$theme-accordion-border-width', { tokenPath: ['05'], resolvedValue: '0.25rem' }],
+    ['$theme-accordion-font-family', { tokenPath: ['body', 'sans', 'source-sans-pro'], resolvedValue: 'Source Sans Pro Web' }],
   ]))
 })
 
@@ -81,11 +84,21 @@ test('a relationship must match the declared component, part, attribute, conditi
     { attribute: 'background' }, { property: 'width' }, { options: {} }, { options: { bordered: false } },
     { options: { state: ['missing'] } }])
     assert.throws(() => check({ ...border, scope: { ...border.scope, ...patch } }), /Invalid relationship/)
-  assert.throws(() => check({ ...border, $ref: primitive.uuid }), /theme alias/)
-  assert.throws(() => check({ ...border, $ref: crypto.randomUUID() }), /theme alias/)
+  assert.throws(() => check({ ...border, $ref: primitive.uuid }), /Unexpected Sass default/)
+  assert.throws(() => check({ ...border, $ref: crypto.randomUUID() }), /Invalid token target/)
   assert.throws(() => check({ ...border, uuid: alias.uuid }), /Duplicate UUID/)
   assert.throws(() => check(border), /Missing relationship/)
   const copy = structuredClone(component)
   copy.states[0].name = 'unknown'
   assert.throws(() => resolveSettings(copy, tokens, relationships), /State declarations/)
+})
+
+test('typed aliases, dimensions and inherited Sass defaults must agree', () => {
+  const family = tokens.find(t => t.name.legacyKey === 'body')
+  const spacing = tokens.find(t => t.name.property === 'spacing')
+  assert.throws(() => resolveTokens([primitive, { ...family, $ref: primitive.uuid }]), /Incompatible alias/)
+  assert.throws(() => resolveTokens([{ ...spacing, value: '4' }]), /Invalid spacing/)
+  const copy = structuredClone(component)
+  copy.$extensions['com.uswds-mcp'].settingBindings['$theme-accordion-icon-position'].default = 'left'
+  assert.throws(() => resolveSettings(copy, tokens, relationships), /Invalid icon position/)
 })
