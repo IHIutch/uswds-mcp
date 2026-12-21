@@ -16,11 +16,21 @@
     },
     {
       "type": "guideline",
-      "content": "Use an accordion when people can identify the few sections they need by scanning the headings."
+      "content": "Use an accordion when space is limited and visitors can find the few sections they need by scanning the headings."
     },
     {
       "type": "guideline",
-      "content": "Keep short sections visible when opening them would add unnecessary steps."
+      "content": "Keep short content visible. If most people need every section or need to compare them side by side, use headings and ordinary text."
+    },
+    {
+      "type": "do-dont",
+      "content": "Name each section for what someone will find inside. Make the full heading button clickable and leave space between it and the first link or control in the panel.",
+      "do": "Documents to bring to your appointment",
+      "dont": "Learn more"
+    },
+    {
+      "type": "accessibility",
+      "content": "Choose a heading level that fits the page outline. Put a native button inside each heading. Give its panel a page-unique ID and use that ID in aria-controls. Let aria-expanded convey the state without adding it to the label."
     },
     {
       "type": "accessibility",
@@ -177,7 +187,28 @@
           "source": "accessibility",
           "classification": "documented-guidance",
           "verification": "manual",
-          "description": "At 200% zoom, tab through the triggers and confirm each focus indicator is visible."
+          "description": "At 200% zoom, read each panel without horizontal scrolling. Tab through buttons and links and check that focus stays visible."
+        },
+        {
+          "id": "accordion.target",
+          "source": "guidance",
+          "classification": "documented-guidance",
+          "verification": "manual",
+          "description": "Click near either end of a heading button. Confirm the panel toggles. Activate the first link or control inside the panel and confirm the heading does not toggle."
+        },
+        {
+          "id": "accordion.navigation",
+          "source": "accessibility",
+          "classification": "documented-guidance",
+          "verification": "manual",
+          "description": "Use Tab and Shift+Tab through an open group. Check that focus follows reading order, skips collapsed content and can leave without closing the panel. Hover and focus alone should not toggle a panel."
+        },
+        {
+          "id": "accordion.reading",
+          "source": "accessibility",
+          "classification": "documented-guidance",
+          "verification": "manual",
+          "description": "Navigate by heading with a screen reader. Confirm the level and label of each section, then use Enter and Space to open and close it. Read the revealed content and verify that closed content is skipped."
         }
       ],
       "scenarios": [
@@ -609,7 +640,8 @@
           "multiple": "Add data-allow-multiple to the root to keep panels open, including on bordered accordions. Presence enables it even with value \"false\". Omit it for single-open behavior. A modifier class alone does not enable it."
         },
         "setup": [
-          "Match heading levels to the page. When repeating markup, change panel IDs and matching aria-controls together."
+          "Match heading levels to the page. When repeating markup, change panel IDs and matching aria-controls together.",
+          "To start with a section open, set aria-expanded=\"true\" on its button. In single-open mode, mark at most one section open."
         ],
         "styling": {
           "icon": "USWDS styles the button with CSS background icons for expanded and collapsed states. No separate indicator element is required."
