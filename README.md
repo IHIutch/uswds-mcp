@@ -12,7 +12,7 @@ The scenarios express the observed open sets and focus across multiple DOM eleme
 
 ## Update a release
 
-Use Node 24 and pnpm. Run `pnpm install --frozen-lockfile`, `pnpm test` and `pnpm check:adobe`. Only the last check fetches Adobe schemas. Run the following from this project with the two checkout roots substituted.
+Use Node 24 and pnpm. Run `pnpm install --frozen-lockfile`, `pnpm test` and `pnpm check:adobe`. The last check fetches the [pinned Adobe schemas](https://github.com/adobe/spectrum-design-data/tree/ac2f76e914f3252692bab82fe5544e4a8fc40483/packages/design-data-spec/schemas) and checks standalone states and anatomy parts as well as the complete component. Run `pnpm check:upstream` to detect changes at the published draft URLs before advancing the pin. Run the following from this project with the two checkout roots substituted.
 
 ```sh
 node scripts/sync.mjs --write "$MCP/vendor/uswds-design-data" "$TAILWIND/packages/design-data/vendor/uswds-design-data"

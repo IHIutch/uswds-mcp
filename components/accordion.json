@@ -114,14 +114,12 @@
     {
       "name": "expanded",
       "trigger": "interaction",
-      "description": "The associated panel is visible.",
-      "communicates": "expanded"
+      "description": "The associated panel is visible."
     },
     {
       "name": "collapsed",
       "trigger": "interaction",
-      "description": "The associated panel is hidden.",
-      "communicates": "collapsed"
+      "description": "The associated panel is hidden."
     }
   ],
   "accessibility": {
