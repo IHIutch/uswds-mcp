@@ -4,6 +4,7 @@ import { Validator } from '@cfworker/json-schema'
 import schema from '../vendor/uswds-design-data/accordion.schema.json' with { type: 'json' }
 import declaration from '../vendor/uswds-design-data/components/accordion.json' with { type: 'json' }
 import data from '../docs/public/design-data/accordion.json' with { type: 'json' }
+import { accordionSettings } from '../scripts/write-accordion.mjs'
 import { validateComponent } from '../src/validate.ts'
 
 const { core, guidance, activation } = data.$extensions['com.uswds-mcp']
@@ -68,4 +69,10 @@ test('the published reference retains the shared scenarios and adds Core default
     new Set(['accordion.association', 'accordion.expanded']))
   assert.ok(activation.some(({ allowMultiple, before, after }) => allowMultiple && before.length === 2 && after.length === 1))
   assert.ok(activation.some(({ allowMultiple, before, after }) => !allowMultiple && before.length === 1 && !after.length))
+})
+
+test('generation rejects an Accordion theme alias that disagrees with Sass', () => {
+  const settings = structuredClone(core.settings)
+  settings.find(row => row.name === '$theme-accordion-border-color').default = 'base-dark'
+  assert.throws(() => accordionSettings(settings), /disagrees with installed Sass/)
 })

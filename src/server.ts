@@ -111,7 +111,7 @@ const stylingGuide = referenceTool(
     unsupported,
     ...(unsupported.length ? { feedbackHint } : {}),
     ...spec.styling,
-    scope: 'Defaults show Sass values. The unsupported list names USWDS settings this tool does not document. This tool lists token families without checking your CSS build.',
+    scope: 'Defaults show Sass values. The unsupported list names USWDS settings this tool does not document. When present, tokenPath and resolvedValue describe the stock USWDS theme. This tool cannot inspect your CSS build.',
   }),
 )
 

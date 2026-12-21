@@ -299,6 +299,13 @@ async function checkStyling(client) {
   const button = settings.find(s => s.name === '$theme-accordion-button-background-color')
   assert.equal(button.default, 'base-lightest')
   assert.equal(button.type, 'color-token')
+  const border = settings.find(s => s.name === '$theme-accordion-border-color')
+  assert.deepEqual(border.when, { bordered: true })
+  for (const setting of [button, border]) {
+    assert.deepEqual(setting.tokenPath, ['base-lightest', 'gray-5'])
+    assert.equal(setting.resolvedValue, '#f0f0f0')
+  }
+  assert.equal(settings.filter(s => s.resolvedValue).length, 2)
   assert.deepEqual(button.tokenFamilies, ['theme color (primary)', 'system color (blue-60v)'])
   assert.deepEqual(settings, core.settings)
   assert.deepEqual(unsupported, [])

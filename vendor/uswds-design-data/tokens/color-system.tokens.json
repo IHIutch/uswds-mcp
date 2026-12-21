@@ -1,0 +1,14 @@
+[
+  {
+    "name": {
+      "property": "color",
+      "colorFamily": "gray",
+      "scaleIndex": 5,
+      "legacyKey": "gray-5"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "tokenTier": "primitive",
+    "value": "rgb(240, 240, 240)",
+    "uuid": "cf554f37-740c-4afb-a710-a66910147b38"
+  }
+]

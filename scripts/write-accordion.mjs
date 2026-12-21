@@ -2,6 +2,8 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { Validator } from '@cfworker/json-schema'
 import declaration from '../vendor/uswds-design-data/components/accordion.json' with { type: 'json' }
 import schema from '../vendor/uswds-design-data/accordion.schema.json' with { type: 'json' }
+import { relationships, tokens } from '../vendor/uswds-design-data/dataset.mjs'
+import { resolveSettings } from '../vendor/uswds-design-data/colors.mjs'
 import { checkReferences } from '../vendor/uswds-design-data/contract.mjs'
 import { componentGuidance } from '../src/components/define-component.ts'
 
@@ -9,6 +11,15 @@ export const accordionData = declaration.$extensions['com.uswds-mcp']
 const result = new Validator(schema, '7', false).validate(accordionData)
 if (!result.valid) throw new Error(JSON.stringify(result.errors))
 checkReferences(declaration)
+
+export function accordionSettings(settings) {
+  const colors = resolveSettings(declaration, tokens, relationships)
+  for (const [name, { tokenPath }] of colors) {
+    if (settings.find(setting => setting.name === name)?.default !== tokenPath[0])
+      throw new Error('Accordion token disagrees with installed Sass for ' + name)
+  }
+  return settings.map(setting => ({ ...setting, ...colors.get(setting.name) }))
+}
 
 // Existing API callers use one-based panel numbers. Collapse equivalent keyboard and click steps.
 function activationCases({ items, scenarios }) {
@@ -91,6 +102,14 @@ ${core.styling.icon}
 | Setting | Default | Affects |
 | --- | --- | --- |
 ${rows(core.settings, setting => [code(setting.name), code(JSON.stringify(setting.default)), setting.target])}
+
+### Default colors
+
+| Setting | Theme → system | Resolved color |
+| --- | --- | --- |
+${rows(core.settings.filter(setting => setting.tokenPath), setting => [code(setting.name), setting.tokenPath.map(code).join(' → '), code(setting.resolvedValue)])}
+
+The border applies only to bordered panels. The panel background uses the Sass setting value ${code('default')} and has no token path.
 
 ## Review in context
 

@@ -17,7 +17,7 @@ The top level follows Adobe’s [draft component schema](https://opensource.adob
 - `core.variants` maps each option value to a class or attribute. For a presence attribute, omit it to turn the option off.
 - `scenarios` records setup, input, expected open panels and focus. The `checks` and `mappings` reference sources in `evidence`.
 - `activation` describes which panels are open before and after activating a trigger. Panel numbers start at 1 within each accordion.
-- `core.settings` connects Sass defaults to parts. A `when` condition limits a setting to a particular option value.
+- `core.settings` connects Sass defaults to parts. A `when` condition limits a setting to a particular option value. For the two colors above, `tokenPath` follows the theme alias to its system token and `resolvedValue` gives the hex color in stock USWDS.
 - `core.examples` includes rendered HTML and paths to the source templates and fixtures.
 
 Use [the MCP tools](/tools) to fetch an example or check rendered markup. Static checks cannot verify interaction or screen reader behavior.

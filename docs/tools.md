@@ -47,7 +47,7 @@ Returns the component's markup requirements and variants. The `review` field lis
 { "component": "button" }
 ```
 
-Returns selected Sass settings with defaults, targets, and token families. Check `unsupported` for settings that the server does not document. This tool cannot inspect a custom CSS build.
+Returns selected Sass settings with defaults, targets, and token families. For the [Accordion default colors](/accordion#default-colors), `tokenPath` gives the theme and system keys and `resolvedValue` gives the stock hex color. Check `unsupported` for settings that the server does not document. This tool cannot inspect a custom CSS build.
 
 ## validate_component
 

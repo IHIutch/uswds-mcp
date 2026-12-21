@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import Twig from 'twig'
-import { accordionData, writeAccordion } from './write-accordion.mjs'
+import { accordionData, accordionSettings, writeAccordion } from './write-accordion.mjs'
 
 const read = path => readFileSync(`node_modules/@uswds/uswds/${path}`, 'utf8')
 const { version } = JSON.parse(read('package.json'))
@@ -160,6 +160,7 @@ function generate(name, variants) {
 }
 
 const components = Object.fromEntries(Object.entries(examples).map(([name, variants]) => [name, generate(name, variants)]))
+components.accordion.settings = accordionSettings(components.accordion.settings)
 const count = Object.values(components).reduce((sum, record) => sum + record.settings.length, 0)
 if (count !== Object.keys(definitions).length) throw new Error('Unexpected USWDS settings')
 // Reports must be able to name packages we don't support yet.
