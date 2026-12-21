@@ -1,7 +1,6 @@
 import { expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import component from '../../accordion-with-contract.mjs'
-import comparison from './comparison.json'
 import { checkReferences } from '../../contract.mjs'
 
 interface Fixture {
@@ -14,8 +13,8 @@ interface Options {
   open: string[]
 }
 
-const { scenarios, mappings: official, items } = component.$extensions['com.uswds-mcp']
-export const mappings = { ...official, ...comparison.mappings }
+const { scenarios, mappings, items } = component.$extensions['com.uswds-mcp']
+export const { uswds } = mappings
 export { items }
 
 // Locate panels by their own content. Following aria-controls would hide swapped IDs.
@@ -71,28 +70,15 @@ export async function verifyState(root: HTMLElement, context: string, open: stri
   }
 }
 
-function verifyStyling(root: HTMLElement, open: string[]) {
-  for (const id of items) {
-    const { trigger, panel } = parts(root, id)
-    const item = trigger.element().closest('[data-part="item"]')
-    expect(item).toContainElement(panel.element())
-    for (const element of [item, trigger.element(), panel.element()])
-      expect(element).toHaveAttribute('data-state', open.includes(id) ? 'open' : 'closed')
-  }
-}
-
-export function runContract(implementation: keyof typeof mappings, mount: (options: Options) => Fixture | Promise<Fixture>) {
-  const { label: name } = mappings[implementation]
+export function runContract(mount: (options: Options) => Fixture | Promise<Fixture>) {
   for (const scenario of scenarios) {
-    it(`${name} / ${scenario.id}`, async ({ onTestFinished }) => {
+    it(`${uswds.label} / ${scenario.id}`, async ({ onTestFinished }) => {
       const { root, dispose } = await mount(scenario.given)
       onTestFinished(dispose)
       window.focus()
 
       async function check(step: number, open: string[]) {
-        await verifyState(root, `${name} / ${scenario.id} / step ${step}`, open)
-        if (implementation !== 'uswds')
-          verifyStyling(root, open)
+        await verifyState(root, `${uswds.label} / ${scenario.id} / step ${step}`, open)
       }
 
       await check(0, scenario.given.open)

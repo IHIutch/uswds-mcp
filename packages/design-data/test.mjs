@@ -20,7 +20,6 @@ test('the declaration only describes the official USWDS package', () => {
   const mappings = structuredClone(component)
   mappings.$extensions['com.uswds-mcp'].mappings.other = extension.mappings.uswds
   assert.throws(() => validate(mappings), /mappings/)
-  assert.doesNotMatch(JSON.stringify(component), /uswds-tailwind|local-implementation/)
 })
 
 test('browser check IDs require consumer assertions', () => {

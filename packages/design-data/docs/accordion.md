@@ -2,13 +2,11 @@
 
 Independent reference for USWDS 3.14.0 · Data format 0.4.0
 
-The [browser suite](../conformance/accordion/) checks the following public packages.
+The [browser suite](../conformance/accordion/) checks the official USWDS package.
 
 | Implementation | Package | Pinned version |
 | --- | --- | --- |
 | Stock USWDS | `@uswds/uswds` | 3.14.0 |
-| React | `@uswds-tailwind/react` | 2.0.0-beta.2 |
-| Vanilla JS | `@uswds-tailwind/compat` | 2.0.0-beta.2 |
 
 Show and hide sections of content.
 
@@ -32,16 +30,16 @@ Leave panels visible in the initial HTML so people can read them if JavaScript f
 
 ## Anatomy
 
-| Part | Purpose | Stock USWDS | React | Vanilla JS |
+| Part | Purpose | Stock USWDS |
 | --- | --- | --- | --- | --- |
-| root | Groups the sections that share an expansion policy. | `.usa-accordion` | `Accordion.Root` | `data-scope="accordion" data-part="root"` |
-| heading | Introduces a section. | `.usa-accordion__heading` | `Author-supplied heading` | `Author-supplied heading` |
-| trigger | Toggles the associated panel. | `.usa-accordion__button` | `Accordion.ItemTrigger` | `data-part="item-trigger"` |
-| content | Holds the section’s collapsible content. | `.usa-accordion__content` | `Accordion.ItemContent` | `data-part="item-content"` |
+| root | Groups the sections that share an expansion policy. | `.usa-accordion` |
+| heading | Introduces a section. | `.usa-accordion__heading` |
+| trigger | Toggles the associated panel. | `.usa-accordion__button` |
+| content | Holds the section’s collapsible content. | `.usa-accordion__content` |
 
 ## USWDS Core defaults
 
-These values describe the stock Core stylesheet. Use the anatomy table to find the corresponding React and vanilla styling hooks. Either implementation can apply its own theme.
+These values describe the stock Core stylesheet.
 
 | Sass setting | Default | Part | Applies to | Token path | Stock value |
 | --- | --- | --- | --- | --- | --- |
@@ -56,29 +54,11 @@ The plus and minus icons come from CSS. The theme places them at the start of th
 
 ## Configuration
 
-### Stock USWDS
-
 - **Item** — `Heading and panel siblings`
 - **Multiple** — `data-allow-multiple` (attribute). Presence enables it, even with the string "false".
 - **Initially open** — Set aria-expanded="true" on the trigger.
 - **Styling** — Read aria-expanded on the button.
 - **Sources** — [USWDS template](https://github.com/uswds/uswds/blob/v3.14.0/packages/usa-accordion/src/usa-accordion.twig) · [USWDS initialization and click handling](https://github.com/uswds/uswds/blob/v3.14.0/packages/usa-accordion/src/index.js) · [USWDS toggle helper](https://github.com/uswds/uswds/blob/v3.14.0/packages/uswds-core/src/js/utils/toggle.js)
-
-### React
-
-- **Item** — `Accordion.Item`
-- **Multiple** — `multiple` (prop). Pass true to Root. The prop does not emit data-multiple.
-- **Initially open** — Pass an array of item values to defaultValue on Root.
-- **Styling** — Item, trigger and panel expose data-state="open" or "closed". ItemIndicator is optional.
-- **Sources** — [React Accordion](https://github.com/IHIutch/uswds-tailwind/blob/next/packages/react/src/accordion/accordion.tsx) · [Shared DOM connector](https://github.com/IHIutch/uswds-tailwind/blob/next/packages/machines/accordion-compat/src/accordion.connect.ts)
-
-### Vanilla JS
-
-- **Item** — `data-part="item"`
-- **Multiple** — `data-multiple` (attribute). Add to the root. Omission or the exact string "false" disables it.
-- **Initially open** — Give each item a unique data-value and mark open items with data-state="open".
-- **Styling** — Item, trigger and panel expose data-state="open" or "closed".
-- **Sources** — [Vanilla Accordion](https://github.com/IHIutch/uswds-tailwind/blob/next/packages/compat/src/accordion.ts) · [Shared DOM connector](https://github.com/IHIutch/uswds-tailwind/blob/next/packages/machines/accordion-compat/src/accordion.connect.ts)
 
 ## Two sections in stock USWDS
 
