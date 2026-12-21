@@ -18,12 +18,14 @@
     "./accordion.json": "./components/accordion.json",
     "./accordion.schema.json": "./accordion.schema.json",
     "./validate": "./scripts/validate.mjs",
+    "./validate-adobe": "./scripts/adobe-schemas.mjs",
     "./accordion-with-contract": "./accordion-with-contract.mjs"
   },
   "dependencies": {
     "@cfworker/json-schema": "4.1.8"
   },
   "devDependencies": {
+    "@adobe/design-data-spec": "10.4.0",
     "@types/node": "25.0.1",
     "@uswds/uswds": "3.14.0",
     "@vitest/browser-playwright": "5.0.3",

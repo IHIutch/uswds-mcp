@@ -1,14 +1,11 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
-import { join } from 'node:path'
+import { schemaDirectory } from './adobe-schemas.mjs'
 import component from '../accordion-with-contract.mjs'
 import { resolveSettings } from '../resolve.mjs'
 import { tokens, relationships } from '../dataset.mjs'
 
-const schemas = process.env.SCHEMAS
-if (!schemas || !existsSync(join(schemas, 'component.schema.json')) || !existsSync(join(schemas, 'token-file.json')))
-  throw new Error('Set SCHEMAS to the pinned Adobe design-data-spec/schemas directory')
+const schemas = process.env.SCHEMAS || schemaDirectory
 
 function cli(args, input) {
   return JSON.parse(execFileSync('design-data', args, { encoding: 'utf8', input }))
