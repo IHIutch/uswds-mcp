@@ -1,14 +1,45 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { accordionData } from '../src/design-data/accordion.ts'
-import { accordion } from '../src/components/accordion.ts'
+import { Validator } from '@cfworker/json-schema'
+import declaration from '../vendor/uswds-design-data/components/accordion.json' with { type: 'json' }
+import schema from '../vendor/uswds-design-data/accordion.schema.json' with { type: 'json' }
+import { checkReferences } from '../vendor/uswds-design-data/contract.mjs'
+import { componentGuidance } from '../src/components/define-component.ts'
+
+export const accordionData = declaration.$extensions['com.uswds-mcp']
+const result = new Validator(schema, '7', false).validate(accordionData)
+if (!result.valid) throw new Error(JSON.stringify(result.errors))
+checkReferences(declaration)
+
+// Existing API callers use one-based panel numbers. Collapse equivalent keyboard and click steps.
+function activationCases({ items, scenarios }) {
+  const number = id => items.indexOf(id) + 1
+  const cases = new Map()
+  for (const { given, steps } of scenarios) {
+    let before = given.open.map(number)
+    for (const step of steps) {
+      const after = step.expectOpen.map(number)
+      const allowMultiple = given.allowMultiple ?? declaration.options.allowMultiple.default
+      const row = { allowMultiple, before, activate: number(step.target), after }
+      cases.set(JSON.stringify(row), row)
+      before = after
+    }
+  }
+  return [...cases.values()]
+}
 
 export function writeAccordion(version, { sources, examples, settings }) {
-  const { component, activation, core } = accordionData
+  if (version !== accordionData.version) throw new Error('Accordion data and installed USWDS versions differ')
+  const { core, checks } = accordionData
+  const activation = activationCases(accordionData)
+  const { $extensions, ...component } = declaration
   const source = `https://github.com/uswds/uswds/blob/v${version}/`
   const extension = {
-    formatVersion: '0.1.0', version, source, sources, guidance: accordion.guidance,
+    ...accordionData, source, sources, guidance: componentGuidance(component.name),
     activation, core: { ...core, examples, settings },
   }
+  // Preserve literal part names for defineComponent's compile-time reference checks.
+  const spec = { component, activation, core, checks }
+  writeFileSync('src/accordion.generated.ts', `export const accordionData = ${JSON.stringify(spec, null, 2)} as const\n`)
   const data = { ...component, $extensions: { 'com.uswds-mcp': extension } }
   mkdirSync('docs/public/design-data', { recursive: true })
   writeFileSync('docs/public/design-data/accordion.json', JSON.stringify(data, null, 2) + '\n')

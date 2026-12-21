@@ -251,6 +251,7 @@ async function checkTemplate(client, page) {
     assert.deepEqual(api[key], declaration[key])
   }
   assert.deepEqual(api.activation, activation)
+  assert.deepEqual(api.checks, declaration.$extensions['com.uswds-mcp'].checks)
   assert.deepEqual(api.variants, core.variants)
   assert.deepEqual(parts, core.parts)
   assert.deepEqual(Object.keys(parts).sort(), ['content', 'heading', 'root', 'trigger'])

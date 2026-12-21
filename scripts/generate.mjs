@@ -1,7 +1,6 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import Twig from 'twig'
-import { accordionData } from '../src/design-data/accordion.ts'
-import { writeAccordion } from './write-accordion.mjs'
+import { accordionData, writeAccordion } from './write-accordion.mjs'
 
 const read = path => readFileSync(`node_modules/@uswds/uswds/${path}`, 'utf8')
 const { version } = JSON.parse(read('package.json'))
@@ -21,7 +20,7 @@ const examples = {
     large: 'Wide dialog.',
     'forced-action': 'Require an explicit choice to dismiss the dialog.',
   },
-  accordion: accordionData.examples,
+  accordion: accordionData.exampleDescriptions,
   alert: {
     default: 'Plain message without a heading.',
     info: 'Informational message.',
@@ -96,7 +95,7 @@ const definitions = {
   '$theme-card-border-color': { ...color, target: 'container border' },
   '$theme-card-border-radius': { ...radius, target: 'container corners' },
   '$theme-card-gap': { ...spacing, target: 'space between cards' },
-  ...Object.fromEntries(Object.entries(accordionData.settings).map(([name, { kind, ...binding }]) =>
+  ...Object.fromEntries(Object.entries(accordionData.settingBindings).map(([name, { kind, ...binding }]) =>
     [name, { ...accordionTypes[kind], ...binding }])),
   '$theme-alert-padding-x': { ...spacing, target: 'horizontal body padding' },
   '$theme-checkbox-border-radius': { ...radius, target: 'checkbox corners' },

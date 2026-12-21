@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { Validator } from '@cfworker/json-schema'
+import schema from '../vendor/uswds-design-data/accordion.schema.json' with { type: 'json' }
+import declaration from '../vendor/uswds-design-data/components/accordion.json' with { type: 'json' }
 import data from '../docs/public/design-data/accordion.json' with { type: 'json' }
 import { validateComponent } from '../src/validate.ts'
 
@@ -52,4 +55,17 @@ test('standalone JSON supports static checks without the MCP server', () => {
     const { findings } = validateComponent(spec, broken, 'document')
     assert.ok(findings.some(f => f.rule === 'accordion.parts.trigger.attributes.aria-controls.required'))
   }
+})
+
+test('the published reference retains the shared scenarios and adds Core defaults and examples', () => {
+  const published = data.$extensions['com.uswds-mcp']
+  const shared = declaration.$extensions['com.uswds-mcp']
+  const result = new Validator(schema, '7', false).validate(published)
+  assert.deepEqual(result.errors, [])
+  for (const key of ['scenarios', 'checks', 'mappings', 'evidence']) assert.deepEqual(published[key], shared[key])
+  assert.deepEqual(published.version, shared.version)
+  assert.deepEqual(new Set(shared.checks.filter(c => c.verification === 'browser').map(c => c.id)),
+    new Set(['accordion.association', 'accordion.expanded']))
+  assert.ok(activation.some(({ allowMultiple, before, after }) => allowMultiple && before.length === 2 && after.length === 1))
+  assert.ok(activation.some(({ allowMultiple, before, after }) => !allowMultiple && before.length === 1 && !after.length))
 })

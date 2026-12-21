@@ -16,7 +16,7 @@ The hosted validator receives the HTML you submit even if you [opt out of analyt
 
 ## Accordion design data
 
-Use the [accordion declaration](src/design-data/accordion.ts) independently of MCP. After installing dependencies, run `pnpm generate` to produce `docs/public/design-data/accordion.json`. It includes the options, HTML rules, interaction cases, Sass settings, and rendered examples for the pinned USWDS release. See the [format and verification notes](src/components/README.md#accordion-design-data).
+Use the [accordion declaration](vendor/uswds-design-data/components/accordion.json) independently of MCP. After installing dependencies, run `pnpm generate` to produce `docs/public/design-data/accordion.json`. It includes the options, HTML rules, interaction cases, Sass settings, and rendered examples for the pinned USWDS release. See the [format and verification notes](src/components/README.md#accordion-design-data).
 
 ## Contribute
 

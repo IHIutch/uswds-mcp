@@ -1,6 +1,6 @@
 # Component specifications
 
-For Accordion, edit the [design data](../design-data/accordion.ts). The [adapter](accordion.ts) exposes the Core bindings at the paths used by the validator and MCP. For the other components, start with the [alert](alert.ts) and [checkbox](checkbox.ts) specs. TypeScript uses [`defineComponent`](define-component.ts) to infer the part names allowed in parents, references, and variants.
+For Accordion, see the [shared declaration](../../vendor/uswds-design-data/components/accordion.json). The [adapter](accordion.ts) exposes the Core bindings at the paths used by the validator and MCP. For the other components, start with the [alert](alert.ts) and [checkbox](checkbox.ts) specs. TypeScript uses [`defineComponent`](define-component.ts) to infer the part names allowed in parents, references, and variants.
 
 ## Reading a part
 
@@ -56,7 +56,9 @@ For Button, `button.parts.root.attributes.href.required` applies to anchors. Its
 
 ## Accordion design data
 
-The `component` object targets Adobe’s [draft component schema](https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json). The independent `com.uswds-mcp` extension holds implementation rules, interaction cases, and evidence. Treat `documentBlocks` as summaries of the current guidance links. Check markup and behavior against the pinned release.
+USWDS Design Data is the authoring project. To update this pinned snapshot, run `node scripts/sync.mjs --write "$MCP/vendor/uswds-design-data"` there, with `MCP` set to this checkout. Use `--check` to verify the copy. Commit the updated vendor directory together.
+
+The declaration targets Adobe’s [draft component schema](https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json). The independent `com.uswds-mcp` extension holds implementation rules, interaction cases, and evidence. Treat `documentBlocks` as summaries of the current guidance links. Check markup and behavior against the pinned release.
 
 Run `pnpm generate` to render the Twig examples, extract Sass defaults, and write the standalone declaration to `docs/public/design-data/accordion.json`. The [reference page](../../docs/accordion.md) includes generated tables from the same data. Regenerate after editing the declaration. Keep the generated files out of Git.
 
