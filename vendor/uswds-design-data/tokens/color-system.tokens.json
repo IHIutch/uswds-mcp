@@ -10,5 +10,16 @@
     "tokenTier": "primitive",
     "value": "rgb(240, 240, 240)",
     "uuid": "cf554f37-740c-4afb-a710-a66910147b38"
+  },
+  {
+    "name": {
+      "property": "color",
+      "colorFamily": "white",
+      "legacyKey": "white"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "tokenTier": "primitive",
+    "value": "rgb(255, 255, 255)",
+    "uuid": "681c0ba2-b324-412f-b26c-0ad2f67bb646"
   }
 ]

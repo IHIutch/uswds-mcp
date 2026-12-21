@@ -9,5 +9,16 @@
     "tokenTier": "semantic",
     "$ref": "cf554f37-740c-4afb-a710-a66910147b38",
     "uuid": "12a2b5b4-f84e-44a5-b2ee-1d2f01b4c114"
+  },
+  {
+    "name": {
+      "property": "color",
+      "colorRole": "background",
+      "legacyKey": "body-background"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
+    "tokenTier": "semantic",
+    "$ref": "681c0ba2-b324-412f-b26c-0ad2f67bb646",
+    "uuid": "48dda512-989e-4e07-b87d-3d3f5d209d45"
   }
 ]

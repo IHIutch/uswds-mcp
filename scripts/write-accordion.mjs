@@ -3,7 +3,7 @@ import { Validator } from '@cfworker/json-schema'
 import declaration from '../vendor/uswds-design-data/components/accordion.json' with { type: 'json' }
 import schema from '../vendor/uswds-design-data/accordion.schema.json' with { type: 'json' }
 import { relationships, tokens } from '../vendor/uswds-design-data/dataset.mjs'
-import { resolveSettings } from '../vendor/uswds-design-data/colors.mjs'
+import { resolveSettings } from '../vendor/uswds-design-data/resolve.mjs'
 import { checkReferences } from '../vendor/uswds-design-data/contract.mjs'
 import { componentGuidance } from '../src/components/define-component.ts'
 
@@ -13,12 +13,12 @@ if (!result.valid) throw new Error(JSON.stringify(result.errors))
 checkReferences(declaration)
 
 export function accordionSettings(settings) {
-  const colors = resolveSettings(declaration, tokens, relationships)
-  for (const [name, { tokenPath }] of colors) {
-    if (settings.find(setting => setting.name === name)?.default !== tokenPath[0])
+  const resolved = resolveSettings(declaration, tokens, relationships)
+  for (const [name, binding] of Object.entries(accordionData.settingBindings)) {
+    if (settings.find(setting => setting.name === name)?.default !== binding.default)
       throw new Error('Accordion token disagrees with installed Sass for ' + name)
   }
-  return settings.map(setting => ({ ...setting, ...colors.get(setting.name) }))
+  return settings.map(setting => ({ ...setting, ...resolved.get(setting.name) }))
 }
 
 // Existing API callers use one-based panel numbers. Collapse equivalent keyboard and click steps.
@@ -57,19 +57,29 @@ export function writeAccordion(version, { sources, examples, settings }) {
   writeFileSync('docs/.vitepress/accordion.generated.md', reference(data, extension))
 }
 
-function reference({ anatomy, options, documentBlocks }, { version, core, activation, guidance, source, sources }) {
+function reference({ anatomy, options, documentBlocks }, { version, core, activation, guidance, source, sources, checks, mappings }) {
   const code = value => '`' + value + '`'
   const panels = numbers => numbers.join(', ') || 'None'
   const rows = (items, cells) => items.map(item => '| ' + cells(item).join(' | ') + ' |').join('\n')
   return `## When to use an accordion
 
-${documentBlocks.map(block => block.content).join('\n\n')}
+${documentBlocks.filter(block => block.type !== 'accessibility').map(block => block.type === 'do-dont'
+  ? block.content + '\n\nA useful label is “' + block.do + '”. Avoid labels like “' + block.dont + '”.'
+  : block.content).join('\n\n')}
 
 These recommendations summarize [USWDS guidance](${guidance.usage}) and [accessibility guidance](${guidance.accessibility}). The implementation details below use the pinned release.
 
 ## Markup for USWDS ${version}
 
+${documentBlocks.filter(block => block.type === 'accessibility').map(block => block.content).join('\n\n')}
+
 ${core.setup.join(' ')}
+
+Load the USWDS initialization script in the page head before the stylesheet. Load the USWDS bundle before the closing body tag. The markup below uses test labels. Replace them with descriptive headings for your content.
+
+~~~html
+${mappings.uswds.example.join('\n')}
+~~~
 
 | Part | Selector | Purpose |
 | --- | --- | --- |
@@ -99,17 +109,17 @@ ${rows(activation, step => [step.allowMultiple ? 'Yes' : 'No', panels(step.befor
 
 ${core.styling.icon}
 
-| Setting | Default | Affects |
-| --- | --- | --- |
-${rows(core.settings, setting => [code(setting.name), code(JSON.stringify(setting.default)), setting.target])}
+| Setting | Sass default | Token path | Stock value | Affects |
+| --- | --- | --- | --- | --- |
+${rows(core.settings, setting => [code(setting.name), code(JSON.stringify(setting.default)),
+    setting.tokenPath?.map(code).join(' → ') ?? 'Logical option',
+    code(setting.resolvedValue ?? setting.default), setting.target])}
 
-### Default colors
+The panel’s ${code('default')} background follows the body theme. The bordered variant adds a half-grid-unit border on three sides. Its ${code('0.25rem')} width equals 4px at a 16px root size. The font value names the first family in the fallback stack.
 
-| Setting | Theme → system | Resolved color |
-| --- | --- | --- |
-${rows(core.settings.filter(setting => setting.tokenPath), setting => [code(setting.name), setting.tokenPath.map(code).join(' → '), code(setting.resolvedValue)])}
+## Accessibility checks
 
-The border applies only to bordered panels. The panel background uses the Sass setting value ${code('default')} and has no token path.
+${checks.filter(check => check.verification === 'manual').map(check => '- ' + check.description).join('\n')}
 
 ## Review in context
 

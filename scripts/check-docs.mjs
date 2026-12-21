@@ -57,7 +57,7 @@ try {
   const accordion = await get('/accordion')
   assert.ok(accordion.includes('Markup for USWDS ' + version))
   assert.ok(accordion.includes('$theme-accordion-icon-position'))
-  for (const value of ['base-lightest', 'gray-5', '#f0f0f0']) assert.ok(accordion.includes(value))
+  for (const value of ['base-lightest', 'gray-5', '#f0f0f0', '0.25rem', 'Source Sans Pro Web', '200% zoom', 'body-background']) assert.ok(accordion.includes(value))
   const sitemap = await get('/sitemap.xml')
   const urls = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), match => match[1])
   assert.deepEqual(urls.sort(), paths.map(path => origin + path).sort())
