@@ -1,0 +1,86 @@
+[
+  {
+    "scope": {
+      "component": "accordion",
+      "part": "trigger",
+      "property": "color",
+      "attribute": "background"
+    },
+    "context": "Background",
+    "$ref": "12a2b5b4-f84e-44a5-b2ee-1d2f01b4c114",
+    "uuid": "369417a8-5f0f-4e22-8534-effdd07cf6d9",
+    "$extensions": {
+      "com.uswds-mcp": {
+        "setting": "$theme-accordion-button-background-color"
+      }
+    }
+  },
+  {
+    "scope": {
+      "component": "accordion",
+      "part": "content",
+      "property": "color",
+      "attribute": "border",
+      "options": {
+        "bordered": true
+      }
+    },
+    "$ref": "12a2b5b4-f84e-44a5-b2ee-1d2f01b4c114",
+    "context": "Border",
+    "uuid": "c94fcb72-1e5a-4235-a201-232a2ced57c7",
+    "$extensions": {
+      "com.uswds-mcp": {
+        "setting": "$theme-accordion-border-color"
+      }
+    }
+  },
+  {
+    "scope": {
+      "component": "accordion",
+      "part": "content",
+      "property": "color",
+      "attribute": "background"
+    },
+    "context": "Background",
+    "$ref": "48dda512-989e-4e07-b87d-3d3f5d209d45",
+    "uuid": "08e72612-a770-465b-931d-58aff55c1247",
+    "$extensions": {
+      "com.uswds-mcp": {
+        "setting": "$theme-accordion-background-color"
+      }
+    }
+  },
+  {
+    "scope": {
+      "component": "accordion",
+      "part": "content",
+      "property": "border-width",
+      "options": {
+        "bordered": true
+      }
+    },
+    "context": "Border",
+    "$ref": "eb614fc5-1c40-41dc-8bd9-ab4c3b29c182",
+    "uuid": "e6612de0-66d2-41f8-8156-da72a8244b1a",
+    "$extensions": {
+      "com.uswds-mcp": {
+        "setting": "$theme-accordion-border-width"
+      }
+    }
+  },
+  {
+    "scope": {
+      "component": "accordion",
+      "part": "root",
+      "property": "font-family"
+    },
+    "context": "Value",
+    "$ref": "27aab17d-26d3-4c83-a2b2-7b5a7bd97e5a",
+    "uuid": "3895c078-e0cb-485c-8ad4-b803a7e53086",
+    "$extensions": {
+      "com.uswds-mcp": {
+        "setting": "$theme-accordion-font-family"
+      }
+    }
+  }
+]
