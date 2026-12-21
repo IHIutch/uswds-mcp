@@ -99,7 +99,75 @@
         "setup",
         "styling",
         "review"
-      ]
+      ],
+      "properties": {
+        "parts": {
+          "type": "object",
+          "minProperties": 1
+        },
+        "variants": {
+          "type": "object",
+          "minProperties": 1
+        },
+        "stateBindings": {
+          "type": "object",
+          "minProperties": 1
+        },
+        "activationInputs": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "enum": [
+              "Enter",
+              "Space",
+              "click"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "javascript": {
+          "type": "object",
+          "minProperties": 1
+        },
+        "behavior": {
+          "type": "object",
+          "minProperties": 1
+        },
+        "setup": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "styling": {
+          "type": "object",
+          "minProperties": 1
+        },
+        "review": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "settings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "minProperties": 1
+          }
+        },
+        "examples": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "minProperties": 1
+          }
+        }
+      }
     },
     "exampleDescriptions": {
       "type": "object",
