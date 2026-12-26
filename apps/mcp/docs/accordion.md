@@ -1,11 +1,13 @@
 ---
-title: Accordion design data
+title: Accordion implementation contract
 description: Explore USWDS accordion options, HTML requirements, panel behavior, and Sass settings. Download the machine-readable component declaration.
 ---
 
-# Accordion design data
+# Accordion implementation contract
 
-[Download the JSON declaration](/design-data/accordion.json) to use it without an MCP server. The markup validator covers USWDS Core.
+This page describes the [extended Accordion JSON](/design-data/accordion.json) used for markup checks, interaction tests and Sass settings on `/mcp`.
+
+For the [plain Accordion declaration](/design-data/components/accordion.json) returned by `get_component` on `/mcp/v2`, see the [schema guide](/design-data). Both files describe the same component. Only the extended file includes `$extensions`.
 
 <!--@include: ./.vitepress/accordion.generated.md-->
 

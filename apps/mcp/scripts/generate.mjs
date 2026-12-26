@@ -2,6 +2,7 @@ import { mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 
 import { components as declarations } from 'uswds-design-data/components'
 import Twig from 'twig'
 import { accordionData, accordionSettings, writeAccordion } from './write-accordion.mjs'
+import { writeComponentCatalog } from './write-component-catalog.mjs'
 
 const read = path => readFileSync(`node_modules/@uswds/uswds/${path}`, 'utf8')
 const { version } = JSON.parse(read('package.json'))
@@ -180,3 +181,4 @@ for (const component of Object.values(declarations))
   writeFileSync(`${downloads}/${component.name}.json`, JSON.stringify(component, null, 2) + '\n')
 writeFileSync('src/declarations.generated.json', JSON.stringify(declarations) + '\n')
 writeAccordion(version, components.accordion)
+writeComponentCatalog(version, declarations)
