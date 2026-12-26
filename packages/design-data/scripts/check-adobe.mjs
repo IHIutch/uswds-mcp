@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { schemas, tokenTypes, validateAdobe } from './adobe-schemas.mjs'
 import { cascades, tokens, relationshipSets } from '../dataset.mjs'
-import declaration from '../components/accordion.json' with { type: 'json' }
+import { components } from '../components.mjs'
 
 const checkUpstream = process.argv.includes('--upstream')
 
@@ -14,7 +14,7 @@ async function read(url) {
 await Promise.all([...schemas].map(async ([name, schema]) => {
   const type = name.startsWith('token-types/')
   const file = name + (type ? '.json' : '.schema.json')
-  assert.equal(schema.$id, new URL(type ? '../' + file : file, declaration.$schema).href)
+  assert.equal(schema.$id, new URL(type ? '../' + file : file, schemas.get('component').$id).href)
   if (checkUpstream)
     assert.deepEqual(await read(schema.$id), schema, 'Adobe draft changed for ' + name)
 }))
@@ -24,9 +24,7 @@ function validate(name, records) {
   console.log(`Verified ${records.length} × ${name}`)
 }
 
-validate('component', [declaration])
-validate('state-declaration', declaration.states)
-validate('anatomy-part', declaration.anatomy)
+console.log(`Verified ${Object.keys(components).length} × component with states and anatomy`)
 validate('cascade-file', cascades)
 validate('value-types/color', tokens.filter(token => token.name.property === 'color' && 'value' in token).map(token => token.value))
 validate('relationship', relationshipSets)

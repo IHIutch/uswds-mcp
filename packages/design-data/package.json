@@ -15,6 +15,7 @@
     "check:accordion-data": "pnpm test && pnpm typecheck && node scripts/reference.mjs --check && pnpm test:browser"
   },
   "exports": {
+    "./components": "./components.mjs",
     "./accordion.json": "./components/accordion.json",
     "./accordion.schema.json": "./accordion.schema.json",
     "./validate": "./scripts/validate.mjs",

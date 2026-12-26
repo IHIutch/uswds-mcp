@@ -1,0 +1,112 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/banner.json",
+  "specVersion": "1.0.0-draft",
+  "name": "banner",
+  "displayName": "Banner",
+  "description": "Explain how to recognize an official government website.",
+  "meta": {
+    "category": "disclosure",
+    "documentationUrl": "https://designsystem.digital.gov/components/banner/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Help visitors verify the site’s domain and secure connection."
+    },
+    {
+      "type": "guideline",
+      "content": "Place the banner at the top of the page. Use the wording for the site’s domain and language only where the claims about ownership and HTTPS are accurate."
+    },
+    {
+      "type": "accessibility",
+      "content": "Give the section an accessible name. Connect the disclosure button to the guidance with aria-controls and keep aria-expanded in sync with visibility."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-banner",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "header",
+        "content"
+      ],
+      "description": "Groups the government notice and verification details."
+    },
+    {
+      "name": "header",
+      "required": true,
+      "contains": [
+        "flag",
+        "text",
+        "trigger"
+      ],
+      "description": "Shows the notice and disclosure control."
+    },
+    {
+      "name": "flag",
+      "required": true,
+      "description": "Identifies the country visually."
+    },
+    {
+      "name": "text",
+      "required": true,
+      "description": "States that the site is official."
+    },
+    {
+      "name": "trigger",
+      "required": true,
+      "description": "Shows or hides verification instructions."
+    },
+    {
+      "name": "content",
+      "required": true,
+      "description": "Explains the domain and HTTPS indicators."
+    }
+  ],
+  "slots": [
+    {
+      "name": "text",
+      "part": "text",
+      "description": "The official site notice."
+    },
+    {
+      "name": "trigger",
+      "part": "trigger",
+      "description": "The label for revealing the explanation."
+    },
+    {
+      "name": "content",
+      "part": "content",
+      "description": "Domain and secure connection guidance."
+    }
+  ],
+  "states": [
+    {
+      "name": "expanded",
+      "trigger": "interaction",
+      "description": "Verification details are visible."
+    },
+    {
+      "name": "collapsed",
+      "trigger": "interaction",
+      "description": "Only the banner header is visible."
+    }
+  ],
+  "accessibility": {
+    "intents": [
+      "expand",
+      "collapse"
+    ],
+    "keyboardIntents": [
+      "activate"
+    ]
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/checkbox.json",
+  "specVersion": "1.0.0-draft",
+  "name": "checkbox",
+  "displayName": "Checkbox",
+  "description": "Toggle an independent choice.",
+  "meta": {
+    "category": "inputs",
+    "documentationUrl": "https://designsystem.digital.gov/components/checkbox/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Let someone select any number of items or acknowledge a single statement."
+    },
+    {
+      "type": "guideline",
+      "content": "Make each label meaningful on its own. Use radio buttons when exactly one answer is allowed."
+    },
+    {
+      "type": "accessibility",
+      "content": "Associate each label with its input using a unique ID. Group related choices in a fieldset with a legend. Test toggling each choice with Space."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-checkbox",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "tile": {
+      "type": "boolean",
+      "default": false,
+      "description": "Display the option as a bordered tile."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "control",
+        "label"
+      ],
+      "description": "Pairs the selection control with its label."
+    },
+    {
+      "name": "control",
+      "required": true,
+      "description": "Indicates whether the option is selected."
+    },
+    {
+      "name": "label",
+      "required": true,
+      "contains": [
+        "description"
+      ],
+      "description": "Names the choice and provides a larger activation target."
+    },
+    {
+      "name": "description",
+      "required": false,
+      "description": "Explains a tile option in more detail."
+    }
+  ],
+  "slots": [
+    {
+      "name": "label",
+      "part": "label",
+      "description": "The choice text."
+    },
+    {
+      "name": "description",
+      "part": "description",
+      "description": "Additional details about this choice."
+    }
+  ],
+  "states": [
+    {
+      "name": "checked",
+      "trigger": "interaction",
+      "description": "This option is selected."
+    },
+    {
+      "name": "disabled",
+      "trigger": "prop",
+      "description": "The option cannot be changed."
+    },
+    {
+      "name": "indeterminate",
+      "trigger": "prop",
+      "description": "The control represents a mixed selection."
+    }
+  ],
+  "accessibility": {
+    "role": "checkbox",
+    "intents": [
+      "select"
+    ],
+    "keyboardIntents": [
+      "activate"
+    ],
+    "focusable": true
+  }
+}

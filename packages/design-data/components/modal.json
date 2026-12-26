@@ -1,0 +1,116 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/modal.json",
+  "specVersion": "1.0.0-draft",
+  "name": "modal",
+  "displayName": "Modal",
+  "description": "Focus attention on a decision in a dialog.",
+  "meta": {
+    "category": "containers",
+    "documentationUrl": "https://designsystem.digital.gov/components/modal/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Pause the page while someone confirms an action or handles a short task."
+    },
+    {
+      "type": "guideline",
+      "content": "Reserve interruptions for decisions that need immediate attention. Give multi-step tasks their own page."
+    },
+    {
+      "type": "accessibility",
+      "content": "Use aria-labelledby to reference the heading. Keep focus inside the open dialog and return it to the opener on close. Provide a clear way to leave, including an explicit choice in a forced-action dialog."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-modal",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "large": {
+      "type": "boolean",
+      "default": false,
+      "description": "Use the wider dialog layout."
+    },
+    "forcedAction": {
+      "type": "boolean",
+      "default": false,
+      "description": "Require an explicit choice and prevent dismissal with Escape or the backdrop."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "heading",
+        "content",
+        "footer",
+        "close"
+      ],
+      "description": "Contains the dialog above the underlying page."
+    },
+    {
+      "name": "heading",
+      "required": true,
+      "description": "Identifies the decision or task."
+    },
+    {
+      "name": "content",
+      "required": false,
+      "description": "Explains the consequences or presents fields."
+    },
+    {
+      "name": "footer",
+      "required": false,
+      "description": "Groups the available actions."
+    },
+    {
+      "name": "close",
+      "required": false,
+      "description": "Dismisses a standard dialog."
+    }
+  ],
+  "slots": [
+    {
+      "name": "heading",
+      "part": "heading",
+      "description": "The dialog title."
+    },
+    {
+      "name": "content",
+      "part": "content",
+      "description": "Explanatory text or controls."
+    },
+    {
+      "name": "footer",
+      "part": "footer",
+      "description": "The actions that resolve the dialog."
+    }
+  ],
+  "states": [
+    {
+      "name": "open",
+      "trigger": "interaction",
+      "description": "The dialog is visible and the background is unavailable."
+    },
+    {
+      "name": "closed",
+      "trigger": "interaction",
+      "description": "The dialog is hidden."
+    }
+  ],
+  "accessibility": {
+    "role": "dialog",
+    "intents": [
+      "dismiss"
+    ],
+    "keyboardIntents": [
+      "dismiss"
+    ]
+  }
+}

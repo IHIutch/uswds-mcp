@@ -1,0 +1,113 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/card.json",
+  "specVersion": "1.0.0-draft",
+  "name": "card",
+  "displayName": "Card",
+  "description": "Group information and actions about one subject.",
+  "meta": {
+    "category": "containers",
+    "documentationUrl": "https://designsystem.digital.gov/components/card/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Help readers scan a collection and decide which item to explore."
+    },
+    {
+      "type": "guideline",
+      "content": "Keep each card focused on a single topic. Use a table for information that readers compare across rows."
+    },
+    {
+      "type": "accessibility",
+      "content": "Use a list for a group of cards. Choose heading levels that fit the page and place media after the heading in source order, even when it appears above it."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-card",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "flag": {
+      "type": "boolean",
+      "default": false,
+      "description": "Place the media beside the text."
+    },
+    "mediaRight": {
+      "type": "boolean",
+      "default": false,
+      "description": "Position the media on the right of a flag card."
+    },
+    "headerFirst": {
+      "type": "boolean",
+      "default": false,
+      "description": "Display the heading above the media."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "header",
+        "media",
+        "body",
+        "footer"
+      ],
+      "description": "Groups information about one item."
+    },
+    {
+      "name": "header",
+      "required": true,
+      "contains": [
+        "heading"
+      ],
+      "description": "Introduces the subject."
+    },
+    {
+      "name": "heading",
+      "required": true,
+      "description": "Names the item."
+    },
+    {
+      "name": "media",
+      "required": false,
+      "description": "Illustrates the subject."
+    },
+    {
+      "name": "body",
+      "required": false,
+      "description": "Explains the item."
+    },
+    {
+      "name": "footer",
+      "required": false,
+      "description": "Holds related actions."
+    }
+  ],
+  "slots": [
+    {
+      "name": "heading",
+      "part": "heading",
+      "description": "The item title."
+    },
+    {
+      "name": "media",
+      "part": "media",
+      "description": "An image or illustration."
+    },
+    {
+      "name": "body",
+      "part": "body",
+      "description": "A brief description."
+    },
+    {
+      "name": "footer",
+      "part": "footer",
+      "description": "Links or actions for the item."
+    }
+  ]
+}

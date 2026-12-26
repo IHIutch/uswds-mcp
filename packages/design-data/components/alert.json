@@ -1,0 +1,105 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/alert.json",
+  "specVersion": "1.0.0-draft",
+  "name": "alert",
+  "displayName": "Alert",
+  "description": "Call attention to a change or an outcome.",
+  "meta": {
+    "category": "feedback",
+    "documentationUrl": "https://designsystem.digital.gov/components/alert/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Tell someone what happened and whether they need to act."
+    },
+    {
+      "type": "guideline",
+      "content": "Lead with the kind of message. Explain how to fix errors and repeat field-specific instructions beside the affected controls."
+    },
+    {
+      "type": "accessibility",
+      "content": "Use role=\"alert\" for urgent dynamic messages. Use role=\"status\" for less urgent updates. Convey the meaning in text even when an icon is present."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-alert",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "type": {
+      "type": "string",
+      "values": [
+        {
+          "value": "info"
+        },
+        {
+          "value": "success"
+        },
+        {
+          "value": "warning"
+        },
+        {
+          "value": "error"
+        },
+        {
+          "value": "emergency"
+        }
+      ],
+      "description": "Choose a visual treatment for the message."
+    },
+    "slim": {
+      "type": "boolean",
+      "default": false,
+      "description": "Reduce the vertical space around the message."
+    },
+    "noIcon": {
+      "type": "boolean",
+      "default": false,
+      "description": "Omit the status icon."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "icon",
+        "heading",
+        "text"
+      ],
+      "description": "Groups the message and its visual cues."
+    },
+    {
+      "name": "icon",
+      "required": false,
+      "description": "Signals the type of message."
+    },
+    {
+      "name": "heading",
+      "required": false,
+      "description": "Summarizes the outcome."
+    },
+    {
+      "name": "text",
+      "required": true,
+      "description": "Explains the situation and any next step."
+    }
+  ],
+  "slots": [
+    {
+      "name": "heading",
+      "part": "heading",
+      "description": "A short summary."
+    },
+    {
+      "name": "text",
+      "part": "text",
+      "description": "The message and any relevant link."
+    }
+  ]
+}

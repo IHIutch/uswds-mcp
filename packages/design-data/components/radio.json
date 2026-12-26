@@ -1,0 +1,103 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/radio.json",
+  "specVersion": "1.0.0-draft",
+  "name": "radio",
+  "displayName": "Radio buttons",
+  "description": "Choose one option from a group.",
+  "meta": {
+    "category": "inputs",
+    "documentationUrl": "https://designsystem.digital.gov/components/radio-buttons/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Show mutually exclusive choices together so people can compare them."
+    },
+    {
+      "type": "guideline",
+      "content": "Use checkboxes when people can choose more than one answer. Give every radio in the group the same name."
+    },
+    {
+      "type": "accessibility",
+      "content": "Associate each label with its input using a unique ID. Group related choices in a fieldset with a legend. Test moving between choices with the arrow keys."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-radio",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "tile": {
+      "type": "boolean",
+      "default": false,
+      "description": "Display the option as a bordered tile."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "control",
+        "label"
+      ],
+      "description": "Pairs the selection control with its label."
+    },
+    {
+      "name": "control",
+      "required": true,
+      "description": "Indicates whether the option is selected."
+    },
+    {
+      "name": "label",
+      "required": true,
+      "contains": [
+        "description"
+      ],
+      "description": "Names the choice and provides a larger activation target."
+    },
+    {
+      "name": "description",
+      "required": false,
+      "description": "Explains a tile option in more detail."
+    }
+  ],
+  "slots": [
+    {
+      "name": "label",
+      "part": "label",
+      "description": "The choice text."
+    },
+    {
+      "name": "description",
+      "part": "description",
+      "description": "Additional details about this choice."
+    }
+  ],
+  "states": [
+    {
+      "name": "checked",
+      "trigger": "interaction",
+      "description": "This option is selected."
+    },
+    {
+      "name": "disabled",
+      "trigger": "prop",
+      "description": "The option cannot be changed."
+    }
+  ],
+  "accessibility": {
+    "role": "radio",
+    "intents": [
+      "select"
+    ],
+    "keyboardIntents": [
+      "activate",
+      "navigate-options"
+    ]
+  }
+}
