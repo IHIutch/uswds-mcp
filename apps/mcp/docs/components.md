@@ -5,6 +5,6 @@ description: Search USWDS component names and IDs, download design data as JSON 
 
 # Component catalog
 
-Use **Search** to find a component by name or ID, or browse by category. Each ID works with [`get_component` on `/mcp/v2`](/design-data#look-up-a-button). For HTML checks, see [validation coverage](/coverage).
+Select a component to read its guidance and explore its attributes. Use **Search** to find a component by name, ID or option. Each ID works with [`get_component` on `/mcp/v2`](/design-data#look-up-a-button). For HTML checks, see [validation coverage](/coverage).
 
 <!--@include: ./.vitepress/components.generated.md-->

@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitepress'
+import componentGroups from './component-sidebar.generated.json'
 
 const origin = 'https://uswds-mcp.com'
 const siteName = 'USWDS MCP'
@@ -23,6 +24,7 @@ export default defineConfig({
   title: siteName,
   description: 'Connect your coding agent to the USWDS MCP server and review component implementations.',
   cleanUrls: true,
+  rewrites: { 'components/:name.generated.md': 'components/:name.md' },
   sitemap: { hostname: origin },
   head: [
     ['link', { rel: 'icon', href: '/mark.svg' }],
@@ -57,11 +59,14 @@ export default defineConfig({
     logo: '/mark.svg',
     search: { provider: 'local' },
     nav: [...tools.slice(0, 3), { text: 'Design data', items: designData }],
-    sidebar: [
-      { text: 'MCP tools', items: tools },
-      { text: 'Design data', items: designData },
-      { text: 'About', items: about },
-    ],
+    sidebar: {
+      '/components/': [{ text: 'Design data', items: designData }, ...componentGroups],
+      '/': [
+        { text: 'MCP tools', items: tools },
+        { text: 'Design data', items: designData },
+        { text: 'About', items: about },
+      ],
+    },
     footer: { message: 'Independent project. Unaffiliated with the USWDS team or the U.S. government.' },
   },
 })

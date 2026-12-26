@@ -39,6 +39,7 @@ console.log('Verified component coverage and tool examples.')
 const origin = 'https://uswds-mcp.com'
 const paths = readdirSync('docs').filter(file => file.endsWith('.md'))
   .map(file => file === 'index.md' ? '/' : '/' + file.slice(0, -3))
+paths.push(...Object.keys(declarations).map(name => '/components/' + name))
 const server = await preview({ preview: { host: '127.0.0.1', port: 0 }, logLevel: 'error' })
 const base = server.resolvedUrls.local[0]
 async function get(path, status = 200) {
@@ -50,6 +51,7 @@ async function get(path, status = 200) {
 function elements(node) {
   return [node, ...(node.childNodes ?? []).flatMap(elements)]
 }
+const content = node => elements(node).map(n => n.value).join('')
 const attr = (node, key) => node.attrs?.find(a => a.name === key)?.value
 
 try {
@@ -110,13 +112,38 @@ try {
       const files = anchors.filter(n => attr(n, 'download') != null).map(n => new URL(attr(n, 'href'), origin).href)
       assert.deepEqual(files.sort(), Object.values(declarations).map(c => c.$id).sort())
       for (const { name, meta } of Object.values(declarations)) {
-        one('h3', 'id', name)
+        const heading = one('h3', 'id', name)
+        assert.ok(elements(heading).some(n => attr(n, 'href') === '/components/' + name), name)
         assert.ok(anchors.some(n => attr(n, 'href') === meta.documentationUrl), name)
+      }
+    }
+    if (path.startsWith('/components/')) {
+      const entry = declarations[path.slice('/components/'.length)]
+      const main = one('main')
+      assert.ok(content(one('h1')).includes(entry.displayName), path)
+      assert.equal(attr(one('a', 'download', ''), 'href'), new URL(entry.$id).pathname)
+      assert.deepEqual(JSON.parse(content(one('pre'))), { component: entry.name })
+      const text = content(main)
+      for (const block of entry.documentBlocks) assert.ok(text.includes(block.content), path)
+      const rows = elements(main).filter(n => n.tagName === 'tr').map(content)
+      for (const [name, option] of Object.entries(entry.options ?? {})) {
+        const row = rows.find(r => r.startsWith(name + option.type))
+        assert.ok(row?.includes(option.description), path + ' ' + name)
+        if (option.default != null) assert.ok(row.includes('Default ' + option.default), path)
+        if (option.minimum != null) assert.ok(row.includes('Minimum ' + option.minimum), path)
+        for (const { value } of option.values ?? []) assert.ok(row.includes(value), path)
+      }
+      for (const [section, records] of Object.entries({
+        options: Object.values(entry.options ?? {}), anatomy: entry.anatomy,
+        'content-slots': entry.slots, states: entry.states,
+      })) {
+        assert.equal(ids.get(path).has(section), !!records?.length, path + '#' + section)
+        for (const record of records ?? []) assert.ok(text.includes(record.description), path)
       }
     }
     if (path === '/design-data') {
       const [args, curl, button] = nodes.filter(n => n.tagName === 'pre')
-        .map(pre => elements(pre).map(n => n.value).join(''))
+        .map(content)
       assert.deepEqual(JSON.parse(args), { component: 'button' })
       assert.ok(curl.includes(declarations.button.$id))
       assert.deepEqual(JSON.parse(button), declarations.button)

@@ -16,3 +16,5 @@ apps/mcp/docs/public/design-data/accordion.json
 apps/mcp/docs/public/design-data/components/*.json
 apps/mcp/docs/.vitepress/accordion.generated.md
 apps/mcp/docs/.vitepress/components.generated.md
+apps/mcp/docs/components/*.generated.md
+apps/mcp/docs/.vitepress/component-sidebar.generated.json

@@ -7,7 +7,20 @@ description: Read a USWDS component declaration, download Button JSON and retrie
 
 A **declaration** is a JSON file that describes one USWDS component. Use it to find out what a component does, what content it accepts and how it responds to interaction.
 
-[Browse the component catalog](/components) to find a component ID, download its JSON or read the official USWDS guidance.
+[Browse the component catalog](/components) to read a declaration as a reference page, download its JSON or open the official USWDS guidance.
+
+## Read a component page
+
+Start with the question you have about the component.
+
+| Question | Where to look |
+| --- | --- |
+| How far apart are the time choices? | In [Time picker options](/components/time-picker#options), `step` defaults to 30 minutes and accepts whole numbers starting at 1. |
+| Where does the accordion button go? | In [Accordion anatomy](/components/accordion#anatomy), the required `trigger` sits inside `heading`. Indentation shows which part contains another. |
+| What can I put in a button? | [Button content slots](/components/button#content-slots) describe the `label` and `icon` content. |
+| What makes a button disabled? | [Button states](/components/button#states) show that a property sets `disabled`, while interaction triggers `focus`. |
+
+Option names describe design choices. Follow the **USWDS guidance** link on each page for the corresponding HTML attributes and CSS classes. A missing default means the declaration leaves it unspecified.
 
 ## Look up a Button
 
@@ -35,7 +48,7 @@ The read-only tool returns the same JSON object as the download in `structuredCo
 
 :::
 
-Look at `options.variant.values`. The entry with `"value": "secondary"` confirms that Button supports a secondary treatment. To label it **Save draft**, use the `label` slot. The slot’s `part` points to the matching entry in `anatomy`.
+Open [Button’s options](/components/button#options) or look at `options.variant.values` in the JSON. The entry with `"value": "secondary"` confirms that Button supports a secondary treatment. To label it **Save draft**, use the `label` slot. The slot’s `part` points to the matching entry in `anatomy`.
 
 To discover accepted IDs, inspect the `component` choices in the tool’s input schema. An unknown ID returns a tool error.
 
@@ -59,10 +72,10 @@ The declarations follow Adobe’s [component format](https://opensource.adobe.co
 | `options` | Check each option’s type, allowed values and default when specified. |
 | `anatomy` | Find the named parts, which are required and which other parts they contain. |
 | `slots` | Find where to supply content such as a label or icon. |
-| `states` | See what changes during interaction or when a property is set. Button focus comes from interaction, while disabled is set by a property. |
+| `states` | See what changes during interaction or when a property is set. |
 | `accessibility` | Check the declared role, focus behavior and interaction intents. Test the rendered component with a keyboard and assistive technology. |
 
-Fields vary by component. For example, [Data visualizations](/components#data-visualizations) provides guidance only. Its declaration omits `implementations` and `anatomy`. Treat missing fields as unspecified.
+Fields vary by component. For example, [Data visualizations](/components/data-visualizations) provides guidance only. Its declaration omits `implementations` and `anatomy`. Treat missing fields as unspecified.
 
 ## Accordion’s extended file
 
@@ -70,6 +83,6 @@ The [plain Accordion JSON](/design-data/components/accordion.json) follows the s
 
 ## Maintain the catalog
 
-Edit the source declarations in `packages/design-data/components`. Run `pnpm generate` from the repository root to rebuild the catalog, downloads and MCP data. The Button example reads the generated JSON directly.
+Edit the source declarations in `packages/design-data/components`. Run `pnpm generate` from the repository root to rebuild the component pages, catalog, downloads and MCP data. The Button example reads the generated JSON directly.
 
 Run `pnpm check:adobe` to validate the declarations against the installed Adobe schemas. Run `pnpm docs:test` to build the site and compare each catalog download with its MCP response.
