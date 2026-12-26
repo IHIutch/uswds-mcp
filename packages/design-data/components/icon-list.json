@@ -1,0 +1,84 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/icon-list.json",
+  "specVersion": "1.0.0-draft",
+  "name": "icon-list",
+  "displayName": "Icon list",
+  "description": "Reinforce each list item with a leading icon.",
+  "meta": {
+    "category": "containers",
+    "documentationUrl": "https://designsystem.digital.gov/components/icon-list/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Make features or recommendations easier to scan."
+    },
+    {
+      "type": "guideline",
+      "content": "Choose icons that support each item’s text. Use an ordered list for instructions that depend on sequence."
+    },
+    {
+      "type": "accessibility",
+      "content": "Keep the meaning in the words. Hide redundant icons from assistive technology and check their contrast."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-icon-list",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "color": {
+      "type": "string",
+      "description": "USWDS color token for the list icons."
+    },
+    "size": {
+      "type": "string",
+      "description": "Type size token used to scale the list."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "item"
+      ],
+      "description": "Groups the related items."
+    },
+    {
+      "name": "item",
+      "required": true,
+      "contains": [
+        "icon",
+        "content"
+      ],
+      "description": "Pairs a visual cue with text."
+    },
+    {
+      "name": "icon",
+      "required": true,
+      "description": "Reinforces the item’s meaning."
+    },
+    {
+      "name": "content",
+      "required": true,
+      "description": "States the full message."
+    }
+  ],
+  "slots": [
+    {
+      "name": "icon",
+      "part": "icon",
+      "description": "The leading symbol."
+    },
+    {
+      "name": "content",
+      "part": "content",
+      "description": "The item text."
+    }
+  ]
+}

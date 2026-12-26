@@ -47,7 +47,7 @@ The component declaration records each Sass input. Five settings have Adobe toke
 
 ## Adobe CLI checks
 
-With [design-data 0.65.0](https://github.com/adobe/spectrum-design-data/releases/tag/design-data-cli%400.65.0) on PATH, export `SCHEMAS` to the pinned checkout’s `packages/design-data-spec/schemas` directory. The check runs strict dataset validation and a separate component audit with explicit paths. It also compares each resolved UUID chain and value with Adobe’s [batch resolver](https://github.com/adobe/spectrum-design-data/blob/ac2f76e914f3252692bab82fe5544e4a8fc40483/sdk/cli/README.md#read-only-value-resolution-batches).
+With [design-data 0.65.0](https://github.com/adobe/spectrum-design-data/releases/tag/design-data-cli%400.65.0) on PATH, run the check using the schemas from the installed spec package. Set `SCHEMAS` to override that directory. The check runs strict dataset validation and a separate component audit. It also compares each resolved UUID chain and value with Adobe’s [batch resolver](https://github.com/adobe/spectrum-design-data/blob/ac2f76e914f3252692bab82fe5544e4a8fc40483/sdk/cli/README.md#read-only-value-resolution-batches).
 
 ```sh
 pnpm check:cli
@@ -59,7 +59,7 @@ The additional audit reports Spectrum vocabulary advisories for `disclosure`, `r
 
 Use Node 24 and pnpm. Run `pnpm check:css` after installation with local Chrome (or set `CHROME_CHANNEL` to an installed Playwright channel). This verifies the upstream Sass defaults and system color map, then loads the distributed USWDS CSS in a browser and checks all six defaults, bordered and unbordered panels, and expanded and collapsed icons in both reading directions.
 
-Run `pnpm install --frozen-lockfile`, `pnpm test` and `pnpm check:adobe`. The last check fetches the [pinned Adobe schemas](https://github.com/adobe/spectrum-design-data/tree/ac2f76e914f3252692bab82fe5544e4a8fc40483/packages/design-data-spec/schemas) and checks standalone states and anatomy parts as well as the complete component. Run `pnpm check:upstream` to detect changes at the published draft URLs before advancing the pin.
+Run `pnpm install --frozen-lockfile`, `pnpm test` and `pnpm check:adobe`. The Adobe check uses the pinned [`@adobe/design-data-spec`](https://www.npmjs.com/package/@adobe/design-data-spec) package to validate the dataset offline, including standalone states and anatomy parts. Run `pnpm check:upstream` to compare the installed schemas with the published draft URLs before updating the package.
 
 Run `pnpm generate` from the repository root and review [the generated reference](docs/accordion.md). Verify both packages with `pnpm check`, then run `pnpm check:accordion-schema` and `pnpm docs:test` for the MCP output. Commit any affected consumers alongside the data.
 

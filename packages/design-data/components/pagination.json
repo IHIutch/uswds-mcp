@@ -1,0 +1,98 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/pagination.json",
+  "specVersion": "1.0.0-draft",
+  "name": "pagination",
+  "displayName": "Pagination",
+  "description": "Move between pages of results.",
+  "meta": {
+    "category": "navigation",
+    "documentationUrl": "https://designsystem.digital.gov/components/pagination/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Give readers direct links to other pages and show their position in the result set."
+    },
+    {
+      "type": "guideline",
+      "content": "Omit Previous on the first page and Next at the end. Use the unbounded pattern when the total page count is unknown."
+    },
+    {
+      "type": "accessibility",
+      "content": "Label the navigation landmark. Give numbered links accessible page names, set aria-current=\"page\" on the current page and explain gaps in the page sequence."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-pagination",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "unbounded": {
+      "type": "boolean",
+      "default": false,
+      "description": "Show page links without a known final page."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "list"
+      ],
+      "description": "Identifies navigation through a result set."
+    },
+    {
+      "name": "list",
+      "required": true,
+      "contains": [
+        "previous",
+        "page",
+        "overflow",
+        "next"
+      ],
+      "description": "Orders the available page destinations."
+    },
+    {
+      "name": "previous",
+      "required": false,
+      "description": "Links to the preceding page."
+    },
+    {
+      "name": "page",
+      "required": true,
+      "description": "Identifies a numbered page."
+    },
+    {
+      "name": "overflow",
+      "required": false,
+      "description": "Marks pages omitted from the visible sequence."
+    },
+    {
+      "name": "next",
+      "required": false,
+      "description": "Links to the following page."
+    }
+  ],
+  "slots": [
+    {
+      "name": "previous",
+      "part": "previous",
+      "description": "The previous-page label."
+    },
+    {
+      "name": "next",
+      "part": "next",
+      "description": "The next-page label."
+    }
+  ],
+  "accessibility": {
+    "intents": [
+      "navigate"
+    ]
+  }
+}

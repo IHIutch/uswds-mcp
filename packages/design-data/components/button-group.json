@@ -1,0 +1,78 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/button-group.json",
+  "specVersion": "1.0.0-draft",
+  "name": "button-group",
+  "displayName": "Button group",
+  "description": "Present related actions together.",
+  "meta": {
+    "category": "actions",
+    "documentationUrl": "https://designsystem.digital.gov/components/button-group/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Help someone choose between actions in the same context, such as going back or continuing."
+    },
+    {
+      "type": "guideline",
+      "content": "Separate destructive actions from routine ones. Use the segmented treatment for closely related controls."
+    },
+    {
+      "type": "accessibility",
+      "content": "Use a list or a named group to express the relationship. Give each button an action label and use a native button for commands."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-button-group",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "segmented": {
+      "type": "boolean",
+      "default": false,
+      "description": "Join adjacent controls into a single visual group."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "item"
+      ],
+      "description": "Groups related controls."
+    },
+    {
+      "name": "item",
+      "required": true,
+      "contains": [
+        "button"
+      ],
+      "description": "Holds one action in sequence."
+    },
+    {
+      "name": "button",
+      "required": true,
+      "description": "Invokes the action."
+    }
+  ],
+  "slots": [
+    {
+      "name": "button",
+      "part": "button",
+      "description": "A labeled action control."
+    }
+  ],
+  "accessibility": {
+    "intents": [
+      "trigger"
+    ],
+    "keyboardIntents": [
+      "activate"
+    ]
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/list.json",
+  "specVersion": "1.0.0-draft",
+  "name": "list",
+  "displayName": "List",
+  "description": "Organize related items into a sequence or set.",
+  "meta": {
+    "category": "typography",
+    "documentationUrl": "https://designsystem.digital.gov/components/list/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Make a series of short items easier to read and scan."
+    },
+    {
+      "type": "guideline",
+      "content": "Use an ordered list for steps or rankings and an unordered list when sequence has no meaning."
+    },
+    {
+      "type": "accessibility",
+      "content": "Use native list elements with one list item per entry so assistive technology can identify the group and its size."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-list",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "ordered": {
+      "type": "boolean",
+      "default": false,
+      "description": "Number entries to indicate sequence."
+    },
+    "unstyled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Remove the default list styling."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "item"
+      ],
+      "description": "Groups the entries in reading order."
+    },
+    {
+      "name": "item",
+      "required": true,
+      "description": "Represents a single entry."
+    }
+  ],
+  "slots": [
+    {
+      "name": "item",
+      "part": "item",
+      "description": "The content of one entry."
+    }
+  ]
+}

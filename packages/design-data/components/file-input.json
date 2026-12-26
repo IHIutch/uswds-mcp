@@ -1,0 +1,113 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/file-input.json",
+  "specVersion": "1.0.0-draft",
+  "name": "file-input",
+  "displayName": "File input",
+  "description": "Attach files to a form.",
+  "meta": {
+    "category": "inputs",
+    "documentationUrl": "https://designsystem.digital.gov/components/file-input/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Let people browse for files or drop them into a selection area."
+    },
+    {
+      "type": "guideline",
+      "content": "State which documents and file types are needed. The control sends files on form submission and can show a preview before submission."
+    },
+    {
+      "type": "accessibility",
+      "content": "Label the native file input and connect hints or errors with aria-describedby. Make sure browsing for files still works with the keyboard and without JavaScript."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-file-input",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "multiple": {
+      "type": "boolean",
+      "default": false,
+      "description": "Allow more than one file."
+    },
+    "accept": {
+      "type": "string",
+      "description": "File extensions or media types accepted by the chooser."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "label",
+        "hint",
+        "field",
+        "preview",
+        "error"
+      ],
+      "description": "Groups file selection and feedback."
+    },
+    {
+      "name": "label",
+      "required": true,
+      "description": "Identifies the requested document."
+    },
+    {
+      "name": "hint",
+      "required": false,
+      "description": "Explains file requirements."
+    },
+    {
+      "name": "field",
+      "required": true,
+      "description": "Accepts files through the native chooser or enhanced drop target."
+    },
+    {
+      "name": "preview",
+      "required": false,
+      "description": "Shows selected file names and thumbnails."
+    },
+    {
+      "name": "error",
+      "required": false,
+      "description": "Explains why a selection was rejected."
+    }
+  ],
+  "slots": [
+    {
+      "name": "label",
+      "part": "label",
+      "description": "The document name."
+    },
+    {
+      "name": "hint",
+      "part": "hint",
+      "description": "Accepted formats or other requirements."
+    },
+    {
+      "name": "error",
+      "part": "error",
+      "description": "A correction for the file selection."
+    }
+  ],
+  "states": [
+    {
+      "name": "disabled",
+      "trigger": "prop",
+      "description": "File selection is unavailable."
+    }
+  ],
+  "accessibility": {
+    "intents": [
+      "choose"
+    ],
+    "focusable": true
+  }
+}

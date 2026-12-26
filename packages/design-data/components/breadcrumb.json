@@ -1,0 +1,83 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/breadcrumb.json",
+  "specVersion": "1.0.0-draft",
+  "name": "breadcrumb",
+  "displayName": "Breadcrumb",
+  "description": "Show where the current page sits in the site hierarchy.",
+  "meta": {
+    "category": "navigation",
+    "documentationUrl": "https://designsystem.digital.gov/components/breadcrumb/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Give visitors who land on an interior page a path back to broader sections."
+    },
+    {
+      "type": "guideline",
+      "content": "Follow the site structure. Omit the trail on the home page and keep link labels consistent with page titles."
+    },
+    {
+      "type": "accessibility",
+      "content": "Label the navigation landmark and use an ordered list. Mark the current item with aria-current=\"page\" and keep separators out of accessible names."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-breadcrumb",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "truncate": {
+      "type": "boolean",
+      "default": false,
+      "description": "Keep the trail on one line and truncate overflow with an ellipsis."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "list"
+      ],
+      "description": "Identifies the breadcrumb navigation."
+    },
+    {
+      "name": "list",
+      "required": true,
+      "contains": [
+        "item"
+      ],
+      "description": "Orders the path from broadest to most specific."
+    },
+    {
+      "name": "item",
+      "required": true,
+      "contains": [
+        "link"
+      ],
+      "description": "Represents one level of the hierarchy."
+    },
+    {
+      "name": "link",
+      "required": false,
+      "description": "Returns to an ancestor page."
+    }
+  ],
+  "slots": [
+    {
+      "name": "item",
+      "part": "item",
+      "description": "The page title or a link to the corresponding section."
+    }
+  ],
+  "accessibility": {
+    "intents": [
+      "navigate"
+    ]
+  }
+}

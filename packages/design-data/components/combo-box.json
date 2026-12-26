@@ -1,0 +1,134 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/combo-box.json",
+  "specVersion": "1.0.0-draft",
+  "name": "combo-box",
+  "displayName": "Combo box",
+  "description": "Filter a long list by typing and choose one result.",
+  "meta": {
+    "category": "inputs",
+    "documentationUrl": "https://designsystem.digital.gov/components/combo-box/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Help people find a known choice without scrolling through every option."
+    },
+    {
+      "type": "guideline",
+      "content": "Consider a combo box for more than 15 choices. USWDS reports difficulties with assistive technology and recommends considering a native select."
+    },
+    {
+      "type": "accessibility",
+      "content": "Provide a visible label for the underlying select. Keep submission separate from choosing a result. Test typing, moving through results and clearing the selection."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-combo-box",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "defaultValue": {
+      "type": "string",
+      "description": "Initially selected option value."
+    },
+    "placeholder": {
+      "type": "string",
+      "description": "Prompt displayed in the empty field."
+    },
+    "filter": {
+      "type": "string",
+      "description": "Pattern used to match the query to option text."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "label",
+        "field",
+        "toggle",
+        "clear",
+        "list"
+      ],
+      "description": "Combines text entry and a list of choices."
+    },
+    {
+      "name": "label",
+      "required": true,
+      "description": "Names the choice."
+    },
+    {
+      "name": "field",
+      "required": true,
+      "description": "Shows the query or selected value."
+    },
+    {
+      "name": "toggle",
+      "required": true,
+      "description": "Opens or closes the list."
+    },
+    {
+      "name": "clear",
+      "required": false,
+      "description": "Removes the current value."
+    },
+    {
+      "name": "list",
+      "required": true,
+      "contains": [
+        "option"
+      ],
+      "description": "Shows matching choices."
+    },
+    {
+      "name": "option",
+      "required": true,
+      "description": "Represents one selectable result."
+    }
+  ],
+  "slots": [
+    {
+      "name": "label",
+      "part": "label",
+      "description": "The field name."
+    },
+    {
+      "name": "option",
+      "part": "option",
+      "description": "The text of a choice."
+    }
+  ],
+  "states": [
+    {
+      "name": "expanded",
+      "trigger": "interaction",
+      "description": "The list of choices is visible."
+    },
+    {
+      "name": "collapsed",
+      "trigger": "interaction",
+      "description": "The list of choices is hidden."
+    }
+  ],
+  "accessibility": {
+    "role": "combobox",
+    "intents": [
+      "input",
+      "select",
+      "expand",
+      "collapse"
+    ],
+    "keyboardIntents": [
+      "expand",
+      "navigate-options",
+      "activate",
+      "collapse"
+    ],
+    "focusable": true
+  }
+}

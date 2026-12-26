@@ -1,0 +1,108 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/tooltip.json",
+  "specVersion": "1.0.0-draft",
+  "name": "tooltip",
+  "displayName": "Tooltip",
+  "description": "Show a brief description on hover or focus.",
+  "meta": {
+    "category": "feedback",
+    "documentationUrl": "https://designsystem.digital.gov/components/tooltip/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Give extra context about a control without interrupting the task."
+    },
+    {
+      "type": "guideline",
+      "content": "Keep the description short and put essential instructions in visible text. Supply the tooltip text in the trigger’s title attribute for progressive enhancement."
+    },
+    {
+      "type": "accessibility",
+      "content": "Use a keyboard-focusable trigger. The script associates the description with aria-describedby. Check that Escape dismisses the tooltip while focus stays on the trigger."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-tooltip",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "position": {
+      "type": "string",
+      "values": [
+        {
+          "value": "top"
+        },
+        {
+          "value": "right"
+        },
+        {
+          "value": "bottom"
+        },
+        {
+          "value": "left"
+        }
+      ],
+      "description": "Preferred placement relative to the trigger.",
+      "default": "top"
+    }
+  },
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "trigger",
+        "content"
+      ],
+      "description": "Pairs a control with its temporary description."
+    },
+    {
+      "name": "trigger",
+      "required": true,
+      "description": "Reveals the description on hover or focus."
+    },
+    {
+      "name": "content",
+      "required": true,
+      "description": "Displays the supplemental message."
+    }
+  ],
+  "slots": [
+    {
+      "name": "trigger",
+      "part": "trigger",
+      "description": "The control being described."
+    },
+    {
+      "name": "content",
+      "part": "content",
+      "description": "A brief explanation."
+    }
+  ],
+  "states": [
+    {
+      "name": "visible",
+      "trigger": "interaction",
+      "description": "The description is displayed."
+    },
+    {
+      "name": "hidden",
+      "trigger": "interaction",
+      "description": "The description is dismissed."
+    }
+  ],
+  "accessibility": {
+    "role": "tooltip",
+    "intents": [
+      "dismiss"
+    ],
+    "keyboardIntents": [
+      "dismiss"
+    ]
+  }
+}

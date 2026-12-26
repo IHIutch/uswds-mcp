@@ -1,0 +1,134 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/button.json",
+  "specVersion": "1.0.0-draft",
+  "name": "button",
+  "displayName": "Button",
+  "description": "Run an action such as saving a draft or submitting a form.",
+  "meta": {
+    "category": "actions",
+    "documentationUrl": "https://designsystem.digital.gov/components/button/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Make the primary action easy to find and activate."
+    },
+    {
+      "type": "guideline",
+      "content": "Start the label with a verb that describes the outcome. Use links for ordinary navigation between pages."
+    },
+    {
+      "type": "accessibility",
+      "content": "Use a native button with the appropriate type. Keep focus visible and check activation with Enter and Space. Give icon-only controls an accessible name."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-button",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "variant": {
+      "type": "string",
+      "values": [
+        {
+          "value": "secondary"
+        },
+        {
+          "value": "accent-cool"
+        },
+        {
+          "value": "accent-warm"
+        },
+        {
+          "value": "base"
+        },
+        {
+          "value": "outline"
+        },
+        {
+          "value": "unstyled"
+        }
+      ],
+      "description": "Choose a button treatment in place of the primary style."
+    },
+    "inverse": {
+      "type": "boolean",
+      "default": false,
+      "description": "Adapt an outline button for a dark background."
+    },
+    "big": {
+      "type": "boolean",
+      "default": false,
+      "description": "Increase the size of the button."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "label",
+        "icon"
+      ],
+      "description": "Provides the action’s interactive surface."
+    },
+    {
+      "name": "label",
+      "required": false,
+      "description": "Names the action."
+    },
+    {
+      "name": "icon",
+      "required": false,
+      "description": "Adds a visual cue for the action."
+    }
+  ],
+  "slots": [
+    {
+      "name": "label",
+      "part": "label",
+      "description": "A concise action phrase."
+    },
+    {
+      "name": "icon",
+      "part": "icon",
+      "description": "A symbol for the action."
+    }
+  ],
+  "states": [
+    {
+      "name": "hover",
+      "trigger": "interaction",
+      "description": "The pointer is over the button."
+    },
+    {
+      "name": "focus",
+      "trigger": "interaction",
+      "description": "The button has keyboard focus."
+    },
+    {
+      "name": "active",
+      "trigger": "interaction",
+      "description": "The button is being pressed."
+    },
+    {
+      "name": "disabled",
+      "trigger": "prop",
+      "description": "The action is unavailable."
+    }
+  ],
+  "accessibility": {
+    "role": "button",
+    "intents": [
+      "trigger"
+    ],
+    "keyboardIntents": [
+      "activate"
+    ],
+    "focusable": true
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/identifier.json",
+  "specVersion": "1.0.0-draft",
+  "name": "identifier",
+  "displayName": "Identifier",
+  "description": "Identify the parent agency and collect agency information links.",
+  "meta": {
+    "category": "navigation",
+    "documentationUrl": "https://designsystem.digital.gov/components/identifier/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Show visitors which government organization operates the site and where to find its policies."
+    },
+    {
+      "type": "guideline",
+      "content": "Use the parent agency’s identity and keep the links current. Place the identifier below the footer and avoid duplicating its links there."
+    },
+    {
+      "type": "accessibility",
+      "content": "Give each section or navigation landmark a descriptive label. Supply alternative text for agency logos and use role=\"img\" for SVG logos."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-identifier",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "masthead",
+        "links",
+        "usagov"
+      ],
+      "description": "Groups the agency identity and public resources."
+    },
+    {
+      "name": "masthead",
+      "required": true,
+      "contains": [
+        "logo",
+        "identity"
+      ],
+      "description": "Connects the site to its parent agency."
+    },
+    {
+      "name": "logo",
+      "required": false,
+      "description": "Shows the parent agency mark."
+    },
+    {
+      "name": "identity",
+      "required": true,
+      "description": "Names the site and its agency."
+    },
+    {
+      "name": "links",
+      "required": true,
+      "description": "Lists required agency destinations."
+    },
+    {
+      "name": "usagov",
+      "required": false,
+      "description": "Directs visitors to other government services."
+    }
+  ],
+  "slots": [
+    {
+      "name": "identity",
+      "part": "identity",
+      "description": "The site domain and agency attribution."
+    },
+    {
+      "name": "logo",
+      "part": "logo",
+      "description": "An agency logo."
+    },
+    {
+      "name": "links",
+      "part": "links",
+      "description": "Agency information and policy links."
+    },
+    {
+      "name": "usagov",
+      "part": "usagov",
+      "description": "A description and link to USA.gov."
+    }
+  ],
+  "accessibility": {
+    "intents": [
+      "navigate"
+    ]
+  }
+}

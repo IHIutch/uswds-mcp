@@ -1,0 +1,96 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/site-alert.json",
+  "specVersion": "1.0.0-draft",
+  "name": "site-alert",
+  "displayName": "Site alert",
+  "description": "Announce an urgent change across the site.",
+  "meta": {
+    "category": "feedback",
+    "documentationUrl": "https://designsystem.digital.gov/components/site-alert/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Make a service interruption or emergency visible wherever someone enters the site."
+    },
+    {
+      "type": "guideline",
+      "content": "Reserve the site alert for messages relevant across pages. Use a page-level alert for feedback about an individual action."
+    },
+    {
+      "type": "accessibility",
+      "content": "Name the section with aria-label or aria-labelledby. For messages updated during a visit, choose a live region role appropriate to the urgency."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-site-alert",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "type": {
+      "type": "string",
+      "values": [
+        {
+          "value": "info"
+        },
+        {
+          "value": "emergency"
+        }
+      ],
+      "description": "Choose the severity of the announcement."
+    },
+    "slim": {
+      "type": "boolean",
+      "default": false,
+      "description": "Use the compact treatment."
+    },
+    "noIcon": {
+      "type": "boolean",
+      "default": false,
+      "description": "Suppress the status icon."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "icon",
+        "heading",
+        "text"
+      ],
+      "description": "Identifies a sitewide announcement."
+    },
+    {
+      "name": "icon",
+      "required": false,
+      "description": "Signals the type of notice."
+    },
+    {
+      "name": "heading",
+      "required": false,
+      "description": "Summarizes the situation."
+    },
+    {
+      "name": "text",
+      "required": true,
+      "description": "Explains the impact and any action to take."
+    }
+  ],
+  "slots": [
+    {
+      "name": "heading",
+      "part": "heading",
+      "description": "A short summary."
+    },
+    {
+      "name": "text",
+      "part": "text",
+      "description": "The announcement and any relevant links."
+    }
+  ]
+}

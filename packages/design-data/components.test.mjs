@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
+import test from 'node:test'
+import { components } from './components.mjs'
+
+// https://designsystem.digital.gov/components/overview/ at USWDS 3.14.0.
+// The package directory also includes helpers, bundles, templates and layout utilities.
+const catalog = [
+  'accordion', 'alert', 'banner', 'breadcrumb', 'button', 'button-group', 'card', 'character-count',
+  'checkbox', 'collection', 'combo-box', 'data-visualizations', 'date-picker', 'date-range-picker',
+  'file-input', 'footer', 'form', 'header', 'icon', 'icon-list', 'identifier', 'in-page-navigation',
+  'input-mask', 'input-prefix-suffix', 'language-selector', 'link', 'list', 'memorable-date', 'modal',
+  'pagination', 'process-list', 'prose', 'radio', 'range-slider', 'search', 'select', 'side-navigation',
+  'site-alert', 'step-indicator', 'summary-box', 'table', 'tag', 'text-input', 'time-picker', 'tooltip',
+  'typography', 'validation',
+]
+const packages = {
+  'data-visualizations': [],
+  'range-slider': ['usa-range'],
+  'side-navigation': ['usa-sidenav'],
+  'text-input': ['usa-input', 'usa-textarea'],
+  typography: [],
+}
+
+test('cover the USWDS component overview with only official implementations', () => {
+  assert.deepEqual(Object.keys(components).sort(), catalog)
+  for (const component of Object.values(components)) {
+    const { name, meta, documentBlocks } = component
+    const slug = name === 'radio' ? 'radio-buttons' : name
+    assert.equal(meta.documentationUrl, `https://designsystem.digital.gov/components/${slug}/`)
+    assert.ok(documentBlocks.some(block => block.type === 'accessibility'), name)
+    const expected = packages[name] ?? ['usa-' + name]
+    assert.deepEqual(component.implementations ?? [], expected.map(componentName => ({
+      platform: 'web', componentName, package: '@uswds/uswds',
+    })), name)
+    for (const pkg of expected)
+      assert.ok(existsSync(new URL(`node_modules/@uswds/uswds/packages/${pkg}/_index.scss`, import.meta.url)), pkg)
+    if (expected.length) assert.ok(component.anatomy?.length, name)
+  }
+})
+
+test('anatomy and slots refer to declared parts', () => {
+  for (const { name, anatomy = [], slots = [] } of Object.values(components)) {
+    const parts = new Set(anatomy.map(part => part.name))
+    assert.equal(parts.size, anatomy.length, name)
+    for (const part of anatomy)
+      for (const child of part.contains ?? []) assert.ok(parts.has(child), name + '.' + child)
+    for (const slot of slots)
+      if (slot.part) assert.ok(parts.has(slot.part), name + '.' + slot.part)
+  }
+})

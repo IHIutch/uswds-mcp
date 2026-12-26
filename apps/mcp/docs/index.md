@@ -12,8 +12,8 @@ hero:
       text: Connect your client
       link: /guide
     - theme: alt
-      text: Try an example prompt
-      link: /workflows
+      text: Browse component data
+      link: /components
 features:
   - title: Component reference
     details: Look up requirements, markup examples, and Sass defaults by component ID.
@@ -23,6 +23,10 @@ features:
     details: See which components the server validates and which checks you need to run manually.
     link: /coverage
     linkText: View validation coverage
+  - title: Design data
+    details: Read a component’s anatomy, options and guidance as JSON or through MCP.
+    link: /design-data
+    linkText: Explore the schema
   - title: Review private code
     details: Fetch requirements by component ID and compare them locally without sending your template.
     link: /about

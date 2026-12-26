@@ -1,0 +1,26 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/typography.json",
+  "specVersion": "1.0.0-draft",
+  "name": "typography",
+  "displayName": "Typography",
+  "description": "Make text legible and easy to scan.",
+  "meta": {
+    "category": "typography",
+    "documentationUrl": "https://designsystem.digital.gov/components/typography/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Establish a clear hierarchy between headings, body copy and supporting text."
+    },
+    {
+      "type": "guideline",
+      "content": "USWDS provides typesetting guidance, tokens and utilities. For sustained reading, aim for about 66 characters per line and adjust line height to suit the measure."
+    },
+    {
+      "type": "accessibility",
+      "content": "Use a comfortable body size, generally at least 16 effective pixels, and enough contrast. Keep headings in a meaningful order and check readability when text is enlarged."
+    }
+  ]
+}

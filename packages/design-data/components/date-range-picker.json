@@ -1,0 +1,82 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/date-range-picker.json",
+  "specVersion": "1.0.0-draft",
+  "name": "date-range-picker",
+  "displayName": "Date range picker",
+  "description": "Choose the beginning and end of a date range.",
+  "meta": {
+    "category": "inputs",
+    "documentationUrl": "https://designsystem.digital.gov/components/date-range-picker/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Help someone schedule an interval with the calendar context for both dates."
+    },
+    {
+      "type": "guideline",
+      "content": "Group two date pickers in start and end order. Apply shared date limits to the range and explain any restrictions."
+    },
+    {
+      "type": "accessibility",
+      "content": "Give each field a distinct label and format hint. Explain why a date or control is unavailable and allow people to review both dates before submitting."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-date-range-picker",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "minDate": {
+      "type": "string",
+      "description": "Earliest available date in YYYY-MM-DD format."
+    },
+    "maxDate": {
+      "type": "string",
+      "description": "Latest available date in YYYY-MM-DD format."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "start",
+        "end"
+      ],
+      "description": "Coordinates the two dates and their limits."
+    },
+    {
+      "name": "start",
+      "required": true,
+      "description": "Date picker for the beginning of the interval."
+    },
+    {
+      "name": "end",
+      "required": true,
+      "description": "Date picker for the end of the interval."
+    }
+  ],
+  "slots": [
+    {
+      "name": "start",
+      "part": "start",
+      "description": "The starting date picker."
+    },
+    {
+      "name": "end",
+      "part": "end",
+      "description": "The ending date picker."
+    }
+  ],
+  "accessibility": {
+    "intents": [
+      "input",
+      "choose"
+    ]
+  }
+}

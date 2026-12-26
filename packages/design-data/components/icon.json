@@ -1,0 +1,69 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/icon.json",
+  "specVersion": "1.0.0-draft",
+  "name": "icon",
+  "displayName": "Icon",
+  "description": "Reinforce meaning with a familiar symbol.",
+  "meta": {
+    "category": "typography",
+    "documentationUrl": "https://designsystem.digital.gov/components/icon/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Give an action or status a recognizable visual cue."
+    },
+    {
+      "type": "guideline",
+      "content": "Choose an image from the USWDS SVG sprite and pair it with text when the symbol could be ambiguous."
+    },
+    {
+      "type": "accessibility",
+      "content": "Hide decorative icons from assistive technology. Give meaningful standalone icons a text alternative and check contrast against the background."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-icon",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "size": {
+      "type": "integer",
+      "values": [
+        {
+          "value": 3
+        },
+        {
+          "value": 4
+        },
+        {
+          "value": 5
+        },
+        {
+          "value": 6
+        },
+        {
+          "value": 7
+        },
+        {
+          "value": 8
+        },
+        {
+          "value": 9
+        }
+      ],
+      "description": "USWDS size modifier in spacing units."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "description": "Displays the selected symbol."
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/summary-box.json",
+  "specVersion": "1.0.0-draft",
+  "name": "summary-box",
+  "displayName": "Summary box",
+  "description": "Highlight key points or next steps from a long page.",
+  "meta": {
+    "category": "containers",
+    "documentationUrl": "https://designsystem.digital.gov/components/summary-box/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Give readers a short summary they can act on."
+    },
+    {
+      "type": "guideline",
+      "content": "Focus on three to five important details or a short checklist. Use in-page navigation for a list of section links."
+    },
+    {
+      "type": "accessibility",
+      "content": "Use plain language and label the region by referencing its heading with aria-labelledby. Give any links meaningful names."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-summary-box",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "heading",
+        "content"
+      ],
+      "description": "Distinguishes the summary from the surrounding page."
+    },
+    {
+      "name": "heading",
+      "required": true,
+      "description": "Describes the purpose of the summary."
+    },
+    {
+      "name": "content",
+      "required": true,
+      "description": "Contains the key information."
+    }
+  ],
+  "slots": [
+    {
+      "name": "heading",
+      "part": "heading",
+      "description": "A descriptive title."
+    },
+    {
+      "name": "content",
+      "part": "content",
+      "description": "Key points, actions or links."
+    }
+  ]
+}

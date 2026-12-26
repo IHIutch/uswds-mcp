@@ -6,7 +6,7 @@ import { decodeSessionId } from '@posthog/mcp'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { chromium } from 'playwright-core'
-import accordion from 'uswds-design-data/accordion.json' with { type: 'json' }
+import { components as declarations } from 'uswds-design-data/components'
 import declaration from '../docs/public/design-data/accordion.json' with { type: 'json' }
 
 const { core, activation } = declaration.$extensions['com.uswds-mcp']
@@ -20,21 +20,25 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
     t.after(() => server.close())
     await server.listen()
     endpoint = new URL('/mcp', server.resolvedUrls.local[0])
-    await t.test('v2 exposes only the original Accordion declaration', async t => {
+    await t.test('v2 discovers and reads the plain declarations with one read-only tool', async t => {
       const client = new Client({ name: 'design-data', version: '1' })
       await client.connect(new StreamableHTTPClientTransport(new URL('/mcp/v2', endpoint)))
       t.after(() => client.close())
       const { tools } = await client.listTools()
       assert.deepEqual(tools.map(tool => tool.name), ['get_component'])
       const get = component => client.callTool({ name: 'get_component', arguments: { component } })
-      const result = await get('accordion')
-      assert.deepEqual(result.structuredContent, accordion)
-      assert.deepEqual(JSON.parse(result.content[0].text), accordion)
-      assert.equal('$extensions' in result.structuredContent, false)
-      assert.deepEqual(result.structuredContent.implementations, [
-        { platform: 'web', componentName: 'usa-accordion', package: '@uswds/uswds' },
-      ])
-      assert.equal((await get('button')).isError, true)
+      assert.equal(tools[0].annotations.readOnlyHint, true)
+      assert.deepEqual(tools[0].inputSchema.properties.component.enum, Object.keys(declarations).sort())
+      for (const [name, expected] of Object.entries(declarations)) {
+        const result = await get(name)
+        assert.deepEqual(result.structuredContent, expected, name)
+        assert.deepEqual(JSON.parse(result.content[0].text), expected, name)
+      }
+      for (const id of ['unknown', 'fieldset', 'constructor', '__proto__', '../accordion']) {
+        const result = await get(id)
+        assert.equal(result.isError, true, id)
+        assert.equal(result.structuredContent, undefined)
+      }
     })
   }
   const client = new Client({ name: 'smoke', version: '1' })

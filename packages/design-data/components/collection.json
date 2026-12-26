@@ -1,0 +1,108 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/collection.json",
+  "specVersion": "1.0.0-draft",
+  "name": "collection",
+  "displayName": "Collection",
+  "description": "List related resources with links and supporting details.",
+  "meta": {
+    "category": "containers",
+    "documentationUrl": "https://designsystem.digital.gov/components/collection/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Help people choose an article, event or resource from a short set."
+    },
+    {
+      "type": "guideline",
+      "content": "Keep the list compact. Include only details that help distinguish the items, such as a date, source or topic."
+    },
+    {
+      "type": "accessibility",
+      "content": "Use an unordered list, choose heading levels that fit the page and give each destination a distinct link name."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-collection",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "condensed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Reduce spacing for a collection of headings."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "item"
+      ],
+      "description": "Collects related resources."
+    },
+    {
+      "name": "item",
+      "required": true,
+      "contains": [
+        "media",
+        "heading",
+        "description",
+        "metadata"
+      ],
+      "description": "Summarizes one destination."
+    },
+    {
+      "name": "media",
+      "required": false,
+      "description": "Shows a thumbnail or date."
+    },
+    {
+      "name": "heading",
+      "required": true,
+      "description": "Links to the resource."
+    },
+    {
+      "name": "description",
+      "required": false,
+      "description": "Summarizes its content."
+    },
+    {
+      "name": "metadata",
+      "required": false,
+      "description": "Shows details such as author, date or topic."
+    }
+  ],
+  "slots": [
+    {
+      "name": "media",
+      "part": "media",
+      "description": "An image or calendar date."
+    },
+    {
+      "name": "heading",
+      "part": "heading",
+      "description": "The linked title."
+    },
+    {
+      "name": "description",
+      "part": "description",
+      "description": "A brief summary."
+    },
+    {
+      "name": "metadata",
+      "part": "metadata",
+      "description": "Attribution, dates or tags."
+    }
+  ],
+  "accessibility": {
+    "intents": [
+      "navigate"
+    ]
+  }
+}

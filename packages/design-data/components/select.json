@@ -1,0 +1,97 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/select.json",
+  "specVersion": "1.0.0-draft",
+  "name": "select",
+  "displayName": "Select",
+  "description": "Choose a value from a native list of options.",
+  "meta": {
+    "category": "inputs",
+    "documentationUrl": "https://designsystem.digital.gov/components/select/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Present a fixed set of choices in a compact space."
+    },
+    {
+      "type": "guideline",
+      "content": "USWDS suggests a select for roughly seven to fifteen options when space is limited. For shorter lists consider radio buttons."
+    },
+    {
+      "type": "accessibility",
+      "content": "Use a persistent label outside the select. Let people submit separately so moving through choices does not unexpectedly change the page."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-select",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "multiple": {
+      "type": "boolean",
+      "default": false,
+      "description": "Allow multiple selections in the native list."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "label",
+        "field"
+      ],
+      "description": "Pairs a prompt with the selection control."
+    },
+    {
+      "name": "label",
+      "required": true,
+      "description": "Identifies the requested choice."
+    },
+    {
+      "name": "field",
+      "required": true,
+      "contains": [
+        "option"
+      ],
+      "description": "Shows the selection and provides access to available choices."
+    },
+    {
+      "name": "option",
+      "required": true,
+      "description": "Represents one possible value."
+    }
+  ],
+  "slots": [
+    {
+      "name": "label",
+      "part": "label",
+      "description": "The field name."
+    },
+    {
+      "name": "option",
+      "part": "option",
+      "description": "The name of an available choice."
+    }
+  ],
+  "states": [
+    {
+      "name": "disabled",
+      "trigger": "prop",
+      "description": "The control is unavailable."
+    }
+  ],
+  "accessibility": {
+    "intents": [
+      "select"
+    ],
+    "keyboardIntents": [
+      "navigate-options"
+    ],
+    "focusable": true
+  }
+}

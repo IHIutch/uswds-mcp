@@ -1,0 +1,79 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/memorable-date.json",
+  "specVersion": "1.0.0-draft",
+  "name": "memorable-date",
+  "displayName": "Memorable date",
+  "description": "Enter a familiar date in three fields.",
+  "meta": {
+    "category": "inputs",
+    "documentationUrl": "https://designsystem.digital.gov/components/memorable-date/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Let people supply a date they know or can look up, such as a birth date."
+    },
+    {
+      "type": "guideline",
+      "content": "Offer a month select followed by day and year text inputs. Use a calendar when the weekday affects the choice."
+    },
+    {
+      "type": "accessibility",
+      "content": "Group the fields under a legend and label each one. Let users move focus between fields themselves so they can go back and correct a value."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-memorable-date",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "legend",
+        "month",
+        "day",
+        "year"
+      ],
+      "description": "Groups the parts of one date."
+    },
+    {
+      "name": "legend",
+      "required": true,
+      "description": "Names the date."
+    },
+    {
+      "name": "month",
+      "required": true,
+      "description": "Offers months by name."
+    },
+    {
+      "name": "day",
+      "required": true,
+      "description": "Accepts the day of the month."
+    },
+    {
+      "name": "year",
+      "required": true,
+      "description": "Accepts the year."
+    }
+  ],
+  "slots": [
+    {
+      "name": "legend",
+      "part": "legend",
+      "description": "The date being requested."
+    }
+  ],
+  "accessibility": {
+    "intents": [
+      "select",
+      "input"
+    ]
+  }
+}

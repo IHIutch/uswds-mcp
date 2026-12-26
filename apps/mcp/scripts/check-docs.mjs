@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { parse } from 'parse5'
+import { components as declarations } from 'uswds-design-data/components'
 import { preview } from 'vite'
 import { components, lookup, version } from '../src/components/index.ts'
 import { feedbackSchema } from '../src/feedback.ts'
@@ -38,6 +39,7 @@ console.log('Verified component coverage and tool examples.')
 const origin = 'https://uswds-mcp.com'
 const paths = readdirSync('docs').filter(file => file.endsWith('.md'))
   .map(file => file === 'index.md' ? '/' : '/' + file.slice(0, -3))
+paths.push(...Object.keys(declarations).map(name => '/components/' + name))
 const server = await preview({ preview: { host: '127.0.0.1', port: 0 }, logLevel: 'error' })
 const base = server.resolvedUrls.local[0]
 async function get(path, status = 200) {
@@ -49,25 +51,29 @@ async function get(path, status = 200) {
 function elements(node) {
   return [node, ...(node.childNodes ?? []).flatMap(elements)]
 }
+const content = node => elements(node).map(n => n.value).join('')
 const attr = (node, key) => node.attrs?.find(a => a.name === key)?.value
 
 try {
   const declaration = JSON.parse(await get('/design-data/accordion.json'))
   assert.equal(declaration.$id, origin + '/design-data/accordion.json')
   assert.equal(declaration.$extensions['com.uswds-mcp'].version, version)
-  const v2 = await fetch(new URL('/mcp/v2', base), {
-    method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
-    body: JSON.stringify({
-      jsonrpc: '2.0', id: 1, method: 'tools/call',
-      params: { name: 'get_component', arguments: { component: 'accordion' } },
-    }),
-  })
-  assert.equal(v2.status, 200)
-  const { result } = await v2.json()
-  const canonical = result.structuredContent
-  assert.equal(canonical.$id, origin + '/design-data/components/accordion.json')
-  assert.equal('$extensions' in canonical, false)
-  assert.deepEqual(JSON.parse(await get(new URL(canonical.$id).pathname)), canonical)
+  const downloads = new Set([declaration.$id])
+  for (const expected of Object.values(declarations)) {
+    const v2 = await fetch(new URL('/mcp/v2', base), {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
+      body: JSON.stringify({
+        jsonrpc: '2.0', id: 1, method: 'tools/call',
+        params: { name: 'get_component', arguments: { component: expected.name } },
+      }),
+    })
+    assert.equal(v2.status, 200)
+    const { result } = await v2.json()
+    assert.deepEqual(result.structuredContent, expected)
+    assert.deepEqual(JSON.parse(await get(new URL(expected.$id).pathname)), expected)
+    downloads.add(expected.$id)
+  }
+  console.log(`Verified ${Object.keys(declarations).length} canonical downloads and MCP v2 responses.`)
   const accordion = await get('/accordion')
   assert.ok(accordion.includes('Markup for USWDS ' + version))
   assert.ok(accordion.includes('$theme-accordion-icon-position'))
@@ -101,6 +107,47 @@ try {
       assert.equal(attr(one('meta', 'property', 'og:' + key), 'content'), expected)
     }
     ids.set(path, new Set(nodes.map(n => attr(n, 'id')).filter(Boolean)))
+    if (path === '/components') {
+      const anchors = nodes.filter(n => n.tagName === 'a')
+      const files = anchors.filter(n => attr(n, 'download') != null).map(n => new URL(attr(n, 'href'), origin).href)
+      assert.deepEqual(files.sort(), Object.values(declarations).map(c => c.$id).sort())
+      for (const { name, meta } of Object.values(declarations)) {
+        const heading = one('h3', 'id', name)
+        assert.ok(elements(heading).some(n => attr(n, 'href') === '/components/' + name), name)
+        assert.ok(anchors.some(n => attr(n, 'href') === meta.documentationUrl), name)
+      }
+    }
+    if (path.startsWith('/components/')) {
+      const entry = declarations[path.slice('/components/'.length)]
+      const main = one('main')
+      assert.ok(content(one('h1')).includes(entry.displayName), path)
+      assert.equal(attr(one('a', 'download', ''), 'href'), new URL(entry.$id).pathname)
+      assert.deepEqual(JSON.parse(content(one('pre'))), { component: entry.name })
+      const text = content(main)
+      for (const block of entry.documentBlocks) assert.ok(text.includes(block.content), path)
+      const rows = elements(main).filter(n => n.tagName === 'tr').map(content)
+      for (const [name, option] of Object.entries(entry.options ?? {})) {
+        const row = rows.find(r => r.startsWith(name + option.type))
+        assert.ok(row?.includes(option.description), path + ' ' + name)
+        if (option.default != null) assert.ok(row.includes('Default ' + option.default), path)
+        if (option.minimum != null) assert.ok(row.includes('Minimum ' + option.minimum), path)
+        for (const { value } of option.values ?? []) assert.ok(row.includes(value), path)
+      }
+      for (const [section, records] of Object.entries({
+        options: Object.values(entry.options ?? {}), anatomy: entry.anatomy,
+        'content-slots': entry.slots, states: entry.states,
+      })) {
+        assert.equal(ids.get(path).has(section), !!records?.length, path + '#' + section)
+        for (const record of records ?? []) assert.ok(text.includes(record.description), path)
+      }
+    }
+    if (path === '/design-data') {
+      const [args, curl, button] = nodes.filter(n => n.tagName === 'pre')
+        .map(content)
+      assert.deepEqual(JSON.parse(args), { component: 'button' })
+      assert.ok(curl.includes(declarations.button.$id))
+      assert.deepEqual(JSON.parse(button), declarations.button)
+    }
     for (const node of nodes) {
       if (node.tagName !== 'a' || !attr(node, 'href')) continue
       const url = new URL(attr(node, 'href'), origin + path)
@@ -110,7 +157,7 @@ try {
   assert.equal(titles.size, paths.length)
   assert.equal(descriptions.size, paths.length)
   for (const url of links) {
-    if (url.href === declaration.$id) continue
+    if (downloads.has(url.href)) continue
     assert.ok(ids.has(url.pathname), url.href)
     if (url.hash) assert.ok(ids.get(url.pathname).has(decodeURIComponent(url.hash.slice(1))), url.href)
   }

@@ -1,0 +1,108 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/text-input.json",
+  "specVersion": "1.0.0-draft",
+  "name": "text-input",
+  "displayName": "Text input",
+  "description": "Collect a free-form answer on one or more lines.",
+  "meta": {
+    "category": "inputs",
+    "documentationUrl": "https://designsystem.digital.gov/components/text-input/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Let people type an answer that cannot be predicted from a fixed set of choices."
+    },
+    {
+      "type": "guideline",
+      "content": "Match the field width to the expected answer. Use a textarea for longer responses and keep format instructions visible."
+    },
+    {
+      "type": "accessibility",
+      "content": "Associate a visible label with the field. Connect error text with aria-describedby and describe the correction in words."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-input",
+      "package": "@uswds/uswds"
+    },
+    {
+      "platform": "web",
+      "componentName": "usa-textarea",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "multiline": {
+      "type": "boolean",
+      "default": false,
+      "description": "Use a textarea for an answer that spans several lines."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "label",
+        "field",
+        "error"
+      ],
+      "description": "Groups the prompt with the text entry area and feedback."
+    },
+    {
+      "name": "label",
+      "required": true,
+      "description": "Identifies the requested information."
+    },
+    {
+      "name": "field",
+      "required": true,
+      "description": "Displays the editable value."
+    },
+    {
+      "name": "error",
+      "required": false,
+      "description": "Explains how to correct a problem."
+    }
+  ],
+  "slots": [
+    {
+      "name": "label",
+      "part": "label",
+      "description": "The question or field name."
+    },
+    {
+      "name": "error",
+      "part": "error",
+      "description": "A specific correction."
+    }
+  ],
+  "states": [
+    {
+      "name": "error",
+      "trigger": "prop",
+      "description": "The value needs correction."
+    },
+    {
+      "name": "success",
+      "trigger": "prop",
+      "description": "The value has passed validation."
+    },
+    {
+      "name": "disabled",
+      "trigger": "prop",
+      "description": "The field is unavailable."
+    }
+  ],
+  "accessibility": {
+    "role": "textbox",
+    "intents": [
+      "input"
+    ],
+    "focusable": true
+  }
+}

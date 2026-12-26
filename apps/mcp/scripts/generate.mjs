@@ -1,6 +1,8 @@
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs'
+import { components as declarations } from 'uswds-design-data/components'
 import Twig from 'twig'
 import { accordionData, accordionSettings, writeAccordion } from './write-accordion.mjs'
+import { writeComponentCatalog } from './write-component-catalog.mjs'
 
 const read = path => readFileSync(`node_modules/@uswds/uswds/${path}`, 'utf8')
 const { version } = JSON.parse(read('package.json'))
@@ -169,4 +171,14 @@ const feedbackComponents = readdirSync('node_modules/@uswds/uswds/packages')
   .map(name => name === 'usa-input' ? 'text-input' : name.slice(4))
   .sort()
 writeFileSync('src/catalog.json', JSON.stringify({ version, components, feedbackComponents }, null, 2) + '\n')
+// The Worker and the static downloads share the same validated declarations.
+const downloads = 'docs/public/design-data/components'
+mkdirSync(downloads, { recursive: true })
+for (const file of readdirSync(downloads))
+  if (file.endsWith('.json') && !Object.hasOwn(declarations, file.slice(0, -5)))
+    unlinkSync(`${downloads}/${file}`)
+for (const component of Object.values(declarations))
+  writeFileSync(`${downloads}/${component.name}.json`, JSON.stringify(component, null, 2) + '\n')
+writeFileSync('src/declarations.generated.json', JSON.stringify(declarations) + '\n')
 writeAccordion(version, components.accordion)
+writeComponentCatalog(version, declarations)

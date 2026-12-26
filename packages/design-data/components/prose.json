@@ -1,0 +1,47 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/prose.json",
+  "specVersion": "1.0.0-draft",
+  "name": "prose",
+  "displayName": "Prose",
+  "description": "Apply consistent typography to a block of running text.",
+  "meta": {
+    "category": "typography",
+    "documentationUrl": "https://designsystem.digital.gov/components/prose/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Style headings, paragraphs and lists together in content such as an article."
+    },
+    {
+      "type": "guideline",
+      "content": "Apply usa-prose around content when individual elements are difficult to style, such as text from a content management system. Its rules target direct children."
+    },
+    {
+      "type": "accessibility",
+      "content": "Keep semantic headings and lists in the source so readers can navigate the structure independently of the styling."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-prose",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "description": "Sets the typographic context for a block of text."
+    }
+  ],
+  "slots": [
+    {
+      "name": "root",
+      "part": "root",
+      "description": "Headings, paragraphs, lists and other article content."
+    }
+  ]
+}

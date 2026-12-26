@@ -1,0 +1,95 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/input-mask.json",
+  "specVersion": "1.0.0-draft",
+  "name": "input-mask",
+  "displayName": "Input mask",
+  "description": "Guide text entry with a fixed character pattern.",
+  "meta": {
+    "category": "inputs",
+    "documentationUrl": "https://designsystem.digital.gov/components/input-mask/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Show the positions of digits, letters and separators as someone types."
+    },
+    {
+      "type": "guideline",
+      "content": "USWDS advises caution. Use a mask only for a predictable format that covers valid answers. Avoid masks for free-form values such as email addresses."
+    },
+    {
+      "type": "accessibility",
+      "content": "Label the input and associate a visible format example with it. Test error recovery with assistive technology because users can miss feedback about rejected characters."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-input-mask",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "placeholder": {
+      "type": "string",
+      "description": "Mask template applied to the usa-masked input."
+    },
+    "charset": {
+      "type": "string",
+      "description": "Character pattern used to distinguish letters from digits."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "label",
+        "hint",
+        "field",
+        "mask"
+      ],
+      "description": "Pairs a formatted input with instructions."
+    },
+    {
+      "name": "label",
+      "required": true,
+      "description": "Identifies the requested value."
+    },
+    {
+      "name": "hint",
+      "required": false,
+      "description": "Gives an example of a valid entry."
+    },
+    {
+      "name": "field",
+      "required": true,
+      "description": "Receives the typed characters."
+    },
+    {
+      "name": "mask",
+      "required": true,
+      "description": "Shows the remaining pattern as the field fills."
+    }
+  ],
+  "slots": [
+    {
+      "name": "label",
+      "part": "label",
+      "description": "The field name."
+    },
+    {
+      "name": "hint",
+      "part": "hint",
+      "description": "An example in the expected format."
+    }
+  ],
+  "accessibility": {
+    "role": "textbox",
+    "intents": [
+      "input"
+    ],
+    "focusable": true
+  }
+}
