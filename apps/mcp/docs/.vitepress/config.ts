@@ -1,5 +1,5 @@
 import { defineConfig } from 'vitepress'
-import componentGroups from './component-sidebar.generated.json'
+import components from './component-sidebar.generated.json'
 
 const origin = 'https://uswds-mcp.com'
 const siteName = 'USWDS MCP'
@@ -60,7 +60,10 @@ export default defineConfig({
     search: { provider: 'local' },
     nav: [...tools.slice(0, 3), { text: 'Design data', items: designData }],
     sidebar: {
-      '/components/': [{ text: 'Design data', items: designData }, ...componentGroups],
+      '/components/': [
+        { text: 'Design data', items: designData },
+        { text: 'Components', collapsed: false, items: components },
+      ],
       '/': [
         { text: 'MCP tools', items: tools },
         { text: 'Design data', items: designData },

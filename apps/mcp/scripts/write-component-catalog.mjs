@@ -18,12 +18,10 @@ export function writeComponentCatalog(version, declarations) {
   for (const category of Object.keys(categories).sort()) {
     const title = category[0].toUpperCase() + category.slice(1).replaceAll('-', ' ')
     sections.push(`## ${title} {#category-${category}}`)
-    const items = []
-    sidebar.push({ text: title, collapsed: true, items })
     for (const entry of categories[category]) {
       const { name, displayName, description, meta, $id } = entry
       const link = '/components/' + name
-      items.push({ text: displayName, link })
+      sidebar.push({ text: displayName, link })
       writeFileSync(`${pages}/${name}${suffix}`, componentPage(entry, version))
       sections.push(`### [${displayName}](${link}) {#${name}}`)
       const badge = entry.implementations ? '' : ' <Badge type="info" text="Guidance only" />'
@@ -34,6 +32,7 @@ export function writeComponentCatalog(version, declarations) {
     }
   }
 
+  sidebar.sort((a, b) => a.text.localeCompare(b.text, 'en'))
   writeFileSync('docs/.vitepress/component-sidebar.generated.json', JSON.stringify(sidebar))
   writeFileSync('docs/.vitepress/components.generated.md', sections.join('\n\n') + '\n')
 }
