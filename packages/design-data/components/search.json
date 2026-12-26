@@ -1,0 +1,98 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/search.json",
+  "specVersion": "1.0.0-draft",
+  "name": "search",
+  "displayName": "Search",
+  "description": "Find content by submitting a query.",
+  "meta": {
+    "category": "navigation",
+    "documentationUrl": "https://designsystem.digital.gov/components/search/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Give visitors a direct route to information when they know what to look for."
+    },
+    {
+      "type": "guideline",
+      "content": "Place site search where people can find it consistently. Choose the small layout for limited space or the big layout when search is a primary task."
+    },
+    {
+      "type": "accessibility",
+      "content": "Use a search landmark and an associated label for the field. Give the submit button an accessible name that includes “Search” even when only an icon is visible."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-search",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "size": {
+      "type": "string",
+      "values": [
+        {
+          "value": "small"
+        },
+        {
+          "value": "medium"
+        },
+        {
+          "value": "big"
+        }
+      ],
+      "description": "Choose a search layout."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "label",
+        "field",
+        "submit"
+      ],
+      "description": "Groups the search query and action."
+    },
+    {
+      "name": "label",
+      "required": true,
+      "description": "Names the field for assistive technology."
+    },
+    {
+      "name": "field",
+      "required": true,
+      "description": "Accepts the query."
+    },
+    {
+      "name": "submit",
+      "required": true,
+      "description": "Starts the search."
+    }
+  ],
+  "slots": [
+    {
+      "name": "label",
+      "part": "label",
+      "description": "The name of the search field."
+    },
+    {
+      "name": "submit",
+      "part": "submit",
+      "description": "The search action label or labeled icon."
+    }
+  ],
+  "accessibility": {
+    "intents": [
+      "input",
+      "trigger"
+    ],
+    "keyboardIntents": [
+      "activate"
+    ]
+  }
+}

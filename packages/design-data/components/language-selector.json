@@ -1,0 +1,86 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/language-selector.json",
+  "specVersion": "1.0.0-draft",
+  "name": "language-selector",
+  "displayName": "Language selector",
+  "description": "Switch to content in another language.",
+  "meta": {
+    "category": "navigation",
+    "documentationUrl": "https://designsystem.digital.gov/components/language-selector/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Give multilingual visitors a consistent place to find available translations."
+    },
+    {
+      "type": "guideline",
+      "content": "For two languages, show the alternative directly. Offer a list of languages for three or more. Keep the selector in a consistent location across pages."
+    },
+    {
+      "type": "accessibility",
+      "content": "Mark language names with the correct lang attribute. For a dropdown, group links in a list and associate the button with it using aria-controls and aria-expanded."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-language-selector",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "unstyled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Use a text treatment in secondary navigation."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "trigger",
+        "list"
+      ],
+      "description": "Provides the language switch or menu."
+    },
+    {
+      "name": "trigger",
+      "required": true,
+      "description": "Names the other language or reveals the available choices."
+    },
+    {
+      "name": "list",
+      "required": false,
+      "contains": [
+        "option"
+      ],
+      "description": "Groups the available translations."
+    },
+    {
+      "name": "option",
+      "required": false,
+      "description": "Links to content in a particular language."
+    }
+  ],
+  "slots": [
+    {
+      "name": "trigger",
+      "part": "trigger",
+      "description": "The alternate language name or menu label."
+    },
+    {
+      "name": "option",
+      "part": "option",
+      "description": "The language name in its own language."
+    }
+  ],
+  "accessibility": {
+    "intents": [
+      "navigate"
+    ]
+  }
+}

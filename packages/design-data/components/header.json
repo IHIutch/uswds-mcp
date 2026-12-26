@@ -1,0 +1,134 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/header.json",
+  "specVersion": "1.0.0-draft",
+  "name": "header",
+  "displayName": "Header",
+  "description": "Identify a site and expose its main destinations.",
+  "meta": {
+    "category": "navigation",
+    "documentationUrl": "https://designsystem.digital.gov/components/header/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Provide consistent access to the main sections from every page."
+    },
+    {
+      "type": "guideline",
+      "content": "Keep labels short and organize links around visitor needs. Use an extended header when the site title or navigation needs more horizontal space."
+    },
+    {
+      "type": "accessibility",
+      "content": "Label the navigation landmark. Use lists of links and buttons for dropdowns. Ensure keyboard users can reach every top-level item and open menus without hovering."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-header",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "variant": {
+      "type": "string",
+      "values": [
+        {
+          "value": "basic"
+        },
+        {
+          "value": "extended"
+        }
+      ],
+      "description": "Choose the header layout."
+    },
+    "megamenu": {
+      "type": "boolean",
+      "default": false,
+      "description": "Arrange dropdown links in multiple columns."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "title",
+        "menu",
+        "navigation",
+        "search"
+      ],
+      "description": "Groups the site identity and navigation."
+    },
+    {
+      "name": "title",
+      "required": true,
+      "description": "Identifies the site and links home."
+    },
+    {
+      "name": "menu",
+      "required": false,
+      "description": "Opens navigation on smaller screens."
+    },
+    {
+      "name": "navigation",
+      "required": true,
+      "contains": [
+        "item"
+      ],
+      "description": "Organizes the main destinations."
+    },
+    {
+      "name": "item",
+      "required": true,
+      "contains": [
+        "submenu"
+      ],
+      "description": "Links to a section or reveals a group of links."
+    },
+    {
+      "name": "submenu",
+      "required": false,
+      "description": "Lists destinations within one section."
+    },
+    {
+      "name": "search",
+      "required": false,
+      "description": "Offers a site search."
+    }
+  ],
+  "slots": [
+    {
+      "name": "title",
+      "part": "title",
+      "description": "The site name or logo."
+    },
+    {
+      "name": "item",
+      "part": "item",
+      "description": "A section link or dropdown label."
+    },
+    {
+      "name": "submenu",
+      "part": "submenu",
+      "description": "Links for that section."
+    },
+    {
+      "name": "search",
+      "part": "search",
+      "description": "A search form."
+    }
+  ],
+  "accessibility": {
+    "intents": [
+      "navigate",
+      "expand",
+      "collapse"
+    ],
+    "keyboardIntents": [
+      "activate",
+      "dismiss"
+    ]
+  }
+}

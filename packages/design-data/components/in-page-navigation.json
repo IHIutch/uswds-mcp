@@ -1,0 +1,95 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/in-page-navigation.json",
+  "specVersion": "1.0.0-draft",
+  "name": "in-page-navigation",
+  "displayName": "In-page navigation",
+  "description": "Jump to sections within a long page.",
+  "meta": {
+    "category": "navigation",
+    "documentationUrl": "https://designsystem.digital.gov/components/in-page-navigation/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Turn headings in the main content into an outline of the page."
+    },
+    {
+      "type": "guideline",
+      "content": "Use meaningful section headings and leave the page title out of the list. The script builds links from the chosen headings in the content region."
+    },
+    {
+      "type": "accessibility",
+      "content": "Place the navigation before the main content in keyboard order. Check that following a link moves focus to the corresponding section."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-in-page-navigation",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "headingElements": {
+      "type": "string",
+      "default": "h2 h3",
+      "description": "Space-separated heading levels to include."
+    },
+    "mainContentSelector": {
+      "type": "string",
+      "default": "main",
+      "description": "Selector for the content to scan."
+    },
+    "minimumHeadingCount": {
+      "type": "integer",
+      "default": 2,
+      "description": "Fewest headings needed to show the navigation."
+    },
+    "scrollOffset": {
+      "type": "number",
+      "description": "Offset in pixels when jumping to a section."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "heading",
+        "list"
+      ],
+      "description": "Identifies the local navigation area."
+    },
+    {
+      "name": "heading",
+      "required": true,
+      "description": "Names the outline."
+    },
+    {
+      "name": "list",
+      "required": true,
+      "contains": [
+        "link"
+      ],
+      "description": "Mirrors the selected heading hierarchy."
+    },
+    {
+      "name": "link",
+      "required": true,
+      "description": "Jumps to a section with the matching heading."
+    }
+  ],
+  "slots": [
+    {
+      "name": "heading",
+      "part": "heading",
+      "description": "A title for the section links."
+    }
+  ],
+  "accessibility": {
+    "intents": [
+      "navigate"
+    ]
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/step-indicator.json",
+  "specVersion": "1.0.0-draft",
+  "name": "step-indicator",
+  "displayName": "Step indicator",
+  "description": "Show progress through a sequence of steps.",
+  "meta": {
+    "category": "status",
+    "documentationUrl": "https://designsystem.digital.gov/components/step-indicator/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Orient people in a multi-page task with a known number of steps."
+    },
+    {
+      "type": "guideline",
+      "content": "Keep step names short. Provide separate controls for moving between steps and a heading that identifies the current task."
+    },
+    {
+      "type": "accessibility",
+      "content": "Use an ordered list. For labeled segments, mark the current step with aria-current=\"true\" and include visually hidden completion text. Match the heading level to the page."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-step-indicator",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "noLabels": {
+      "type": "boolean",
+      "default": false,
+      "description": "Hide the segment labels."
+    },
+    "counters": {
+      "type": "string",
+      "values": [
+        {
+          "value": "regular"
+        },
+        {
+          "value": "small"
+        }
+      ],
+      "description": "Show numbered circles on the segments."
+    },
+    "center": {
+      "type": "boolean",
+      "default": false,
+      "description": "Center labels beneath their markers."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "segments",
+        "heading"
+      ],
+      "description": "Groups the progress display and current task."
+    },
+    {
+      "name": "segments",
+      "required": true,
+      "contains": [
+        "segment"
+      ],
+      "description": "Shows the sequence of steps."
+    },
+    {
+      "name": "segment",
+      "required": true,
+      "contains": [
+        "label"
+      ],
+      "description": "Represents one completed, current or upcoming step."
+    },
+    {
+      "name": "label",
+      "required": false,
+      "description": "Names a step."
+    },
+    {
+      "name": "heading",
+      "required": true,
+      "contains": [
+        "counter"
+      ],
+      "description": "Identifies the current task."
+    },
+    {
+      "name": "counter",
+      "required": true,
+      "description": "States the current step number and total."
+    }
+  ],
+  "slots": [
+    {
+      "name": "label",
+      "part": "label",
+      "description": "A short step name."
+    },
+    {
+      "name": "heading",
+      "part": "heading",
+      "description": "The current task title."
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/side-navigation.json",
+  "specVersion": "1.0.0-draft",
+  "name": "side-navigation",
+  "displayName": "Side navigation",
+  "description": "Show a section’s hierarchy beside the page content.",
+  "meta": {
+    "category": "navigation",
+    "documentationUrl": "https://designsystem.digital.gov/components/side-navigation/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Help visitors move between nearby pages while keeping their place in the section."
+    },
+    {
+      "type": "guideline",
+      "content": "Use short link names. Test whether people can find lower items before expanding a deep or lengthy hierarchy."
+    },
+    {
+      "type": "accessibility",
+      "content": "Give the navigation landmark a distinct label. Use nested lists for child pages and keep the current location clear as people follow links."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-sidenav",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "list"
+      ],
+      "description": "Identifies the secondary navigation."
+    },
+    {
+      "name": "list",
+      "required": true,
+      "contains": [
+        "item"
+      ],
+      "description": "Groups destinations at one level."
+    },
+    {
+      "name": "item",
+      "required": true,
+      "contains": [
+        "link",
+        "sublist"
+      ],
+      "description": "Represents a page and any children."
+    },
+    {
+      "name": "link",
+      "required": true,
+      "description": "Leads to the named page."
+    },
+    {
+      "name": "sublist",
+      "required": false,
+      "description": "Lists pages beneath the parent item."
+    }
+  ],
+  "slots": [
+    {
+      "name": "link",
+      "part": "link",
+      "description": "A short page title."
+    },
+    {
+      "name": "sublist",
+      "part": "sublist",
+      "description": "Links to child pages."
+    }
+  ],
+  "accessibility": {
+    "intents": [
+      "navigate"
+    ]
+  }
+}

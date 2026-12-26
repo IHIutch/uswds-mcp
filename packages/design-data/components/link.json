@@ -1,0 +1,95 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/link.json",
+  "specVersion": "1.0.0-draft",
+  "name": "link",
+  "displayName": "Link",
+  "description": "Take someone to a page, file or section.",
+  "meta": {
+    "category": "navigation",
+    "documentationUrl": "https://designsystem.digital.gov/components/link/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Connect a passage of text to a related destination."
+    },
+    {
+      "type": "guideline",
+      "content": "Use descriptive words that make sense on their own. Indicate external destinations and tell people when a link opens a new tab."
+    },
+    {
+      "type": "accessibility",
+      "content": "Use an anchor with an href. Keep focus visible, make hover cues available on focus and test following the link with Enter."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-link",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "external": {
+      "type": "boolean",
+      "default": false,
+      "description": "Display the external link indicator."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "label",
+        "icon"
+      ],
+      "description": "Provides the destination’s interactive surface."
+    },
+    {
+      "name": "label",
+      "required": true,
+      "description": "Describes where the link leads."
+    },
+    {
+      "name": "icon",
+      "required": false,
+      "description": "Indicates an external destination."
+    }
+  ],
+  "slots": [
+    {
+      "name": "label",
+      "part": "label",
+      "description": "Descriptive link text."
+    }
+  ],
+  "states": [
+    {
+      "name": "visited",
+      "trigger": "interaction",
+      "description": "The browser recognizes a previously visited destination."
+    },
+    {
+      "name": "hover",
+      "trigger": "interaction",
+      "description": "The pointer is over the link."
+    },
+    {
+      "name": "focus",
+      "trigger": "interaction",
+      "description": "The link has keyboard focus."
+    }
+  ],
+  "accessibility": {
+    "role": "link",
+    "intents": [
+      "navigate"
+    ],
+    "keyboardIntents": [
+      "activate"
+    ],
+    "focusable": true
+  }
+}

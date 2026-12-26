@@ -1,0 +1,111 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/footer.json",
+  "specVersion": "1.0.0-draft",
+  "name": "footer",
+  "displayName": "Footer",
+  "description": "Offer useful destinations at the bottom of a page.",
+  "meta": {
+    "category": "navigation",
+    "documentationUrl": "https://designsystem.digital.gov/components/footer/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Help visitors who reach the end of the page find another route or contact the organization."
+    },
+    {
+      "type": "guideline",
+      "content": "Prioritize frequently needed links. Choose the slim layout for a short list and the big layout for grouped destinations."
+    },
+    {
+      "type": "accessibility",
+      "content": "Label footer navigation and keep links in a logical tab order. Test the expandable groups in the big footer at narrow widths."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-footer",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "size": {
+      "type": "string",
+      "values": [
+        {
+          "value": "slim"
+        },
+        {
+          "value": "medium"
+        },
+        {
+          "value": "big"
+        }
+      ],
+      "description": "Choose the footer layout."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "top",
+        "navigation",
+        "signup",
+        "identity",
+        "contact"
+      ],
+      "description": "Collects site links and contact details."
+    },
+    {
+      "name": "top",
+      "required": false,
+      "description": "Returns to the beginning of the page."
+    },
+    {
+      "name": "navigation",
+      "required": true,
+      "description": "Lists important destinations."
+    },
+    {
+      "name": "signup",
+      "required": false,
+      "description": "Offers email updates in the big footer."
+    },
+    {
+      "name": "identity",
+      "required": true,
+      "description": "Shows the organization’s name and logo."
+    },
+    {
+      "name": "contact",
+      "required": false,
+      "description": "Provides ways to reach the organization."
+    }
+  ],
+  "slots": [
+    {
+      "name": "navigation",
+      "part": "navigation",
+      "description": "Site links grouped by topic when needed."
+    },
+    {
+      "name": "identity",
+      "part": "identity",
+      "description": "The name and logo."
+    },
+    {
+      "name": "contact",
+      "part": "contact",
+      "description": "Contact details and social links."
+    }
+  ],
+  "accessibility": {
+    "intents": [
+      "navigate"
+    ]
+  }
+}
