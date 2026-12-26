@@ -1,0 +1,92 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/form.json",
+  "specVersion": "1.0.0-draft",
+  "name": "form",
+  "displayName": "Form",
+  "description": "Collect related information for submission.",
+  "meta": {
+    "category": "containers",
+    "documentationUrl": "https://designsystem.digital.gov/components/form/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Guide someone through a sequence of questions and actions."
+    },
+    {
+      "type": "guideline",
+      "content": "Use a simple vertical layout. Keep source and visual order aligned and place validation messages near the fields they describe."
+    },
+    {
+      "type": "accessibility",
+      "content": "Give each control an accessible label. Group related controls with a fieldset and a single descriptive legend. Explain how required fields are marked."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-form",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "large": {
+      "type": "boolean",
+      "default": false,
+      "description": "Allow a wider form at larger screen sizes."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "group",
+        "field",
+        "action"
+      ],
+      "description": "Organizes the controls for one submission."
+    },
+    {
+      "name": "group",
+      "required": false,
+      "contains": [
+        "legend"
+      ],
+      "description": "Collects related questions."
+    },
+    {
+      "name": "legend",
+      "required": false,
+      "description": "Identifies a group of controls."
+    },
+    {
+      "name": "field",
+      "required": true,
+      "description": "Presents an individual question and its input."
+    },
+    {
+      "name": "action",
+      "required": false,
+      "description": "Submits the answers or performs a related action."
+    }
+  ],
+  "slots": [
+    {
+      "name": "legend",
+      "part": "legend",
+      "description": "The group question or topic."
+    },
+    {
+      "name": "field",
+      "part": "field",
+      "description": "Labeled form controls and their instructions."
+    },
+    {
+      "name": "action",
+      "part": "action",
+      "description": "Submission and related controls."
+    }
+  ]
+}

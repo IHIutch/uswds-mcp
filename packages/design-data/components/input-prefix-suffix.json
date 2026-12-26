@@ -1,0 +1,100 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/input-prefix-suffix.json",
+  "specVersion": "1.0.0-draft",
+  "name": "input-prefix-suffix",
+  "displayName": "Input prefix/suffix",
+  "description": "Show a unit or symbol beside an input.",
+  "meta": {
+    "category": "inputs",
+    "documentationUrl": "https://designsystem.digital.gov/components/input-prefix-suffix/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Clarify what a number means without making people type the unit."
+    },
+    {
+      "type": "guideline",
+      "content": "Use a familiar symbol or abbreviation. Within usa-input-group, place the prefix before the input and the suffix after it."
+    },
+    {
+      "type": "accessibility",
+      "content": "Hide redundant affixes with aria-hidden=\"true\". Include the unit in the visible label so the field makes sense on its own."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-input-prefix-suffix",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "label",
+        "prefix",
+        "field",
+        "suffix"
+      ],
+      "description": "Groups a value with its unit or symbol."
+    },
+    {
+      "name": "label",
+      "required": true,
+      "description": "Identifies the value and its unit."
+    },
+    {
+      "name": "prefix",
+      "required": false,
+      "description": "Appears before the value."
+    },
+    {
+      "name": "field",
+      "required": true,
+      "description": "Accepts the value without the affix."
+    },
+    {
+      "name": "suffix",
+      "required": false,
+      "description": "Appears after the value."
+    }
+  ],
+  "slots": [
+    {
+      "name": "label",
+      "part": "label",
+      "description": "The field name including units."
+    },
+    {
+      "name": "prefix",
+      "part": "prefix",
+      "description": "A leading symbol or icon."
+    },
+    {
+      "name": "suffix",
+      "part": "suffix",
+      "description": "A trailing unit or icon."
+    }
+  ],
+  "states": [
+    {
+      "name": "error",
+      "trigger": "prop",
+      "description": "The value needs correction."
+    },
+    {
+      "name": "success",
+      "trigger": "prop",
+      "description": "The value has passed validation."
+    }
+  ],
+  "accessibility": {
+    "intents": [
+      "input"
+    ]
+  }
+}

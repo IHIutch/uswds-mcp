@@ -1,0 +1,136 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/time-picker.json",
+  "specVersion": "1.0.0-draft",
+  "name": "time-picker",
+  "displayName": "Time picker",
+  "description": "Filter and select a time from a schedule.",
+  "meta": {
+    "category": "inputs",
+    "documentationUrl": "https://designsystem.digital.gov/components/time-picker/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Offer appointments at regular intervals within the available hours."
+    },
+    {
+      "type": "guideline",
+      "content": "Set the interval to match scheduling needs. Use a text field when recording an exact historical time."
+    },
+    {
+      "type": "accessibility",
+      "content": "Label the field and link instructions for filtering to the input. Let people review their choice before submitting."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-time-picker",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "minTime": {
+      "type": "string",
+      "description": "Earliest time in 24-hour HH:MM format."
+    },
+    "maxTime": {
+      "type": "string",
+      "description": "Latest time in 24-hour HH:MM format."
+    },
+    "step": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 30,
+      "description": "Minutes between choices."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "label",
+        "hint",
+        "field",
+        "toggle",
+        "list"
+      ],
+      "description": "Groups the time entry and available times."
+    },
+    {
+      "name": "label",
+      "required": true,
+      "description": "Identifies the time being requested."
+    },
+    {
+      "name": "hint",
+      "required": false,
+      "description": "Explains how to filter the choices."
+    },
+    {
+      "name": "field",
+      "required": true,
+      "description": "Accepts a query and shows the selected time."
+    },
+    {
+      "name": "toggle",
+      "required": true,
+      "description": "Shows or hides available times."
+    },
+    {
+      "name": "list",
+      "required": true,
+      "contains": [
+        "option"
+      ],
+      "description": "Shows the times matching the query."
+    },
+    {
+      "name": "option",
+      "required": true,
+      "description": "Represents one available time."
+    }
+  ],
+  "slots": [
+    {
+      "name": "label",
+      "part": "label",
+      "description": "The time prompt."
+    },
+    {
+      "name": "hint",
+      "part": "hint",
+      "description": "Instructions for entering a time."
+    }
+  ],
+  "states": [
+    {
+      "name": "expanded",
+      "trigger": "interaction",
+      "description": "The list of choices is visible."
+    },
+    {
+      "name": "collapsed",
+      "trigger": "interaction",
+      "description": "The list of choices is hidden."
+    }
+  ],
+  "accessibility": {
+    "role": "combobox",
+    "intents": [
+      "input",
+      "select",
+      "expand",
+      "collapse"
+    ],
+    "keyboardIntents": [
+      "expand",
+      "navigate-options",
+      "activate",
+      "collapse"
+    ],
+    "focusable": true
+  }
+}

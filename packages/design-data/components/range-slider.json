@@ -1,0 +1,108 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/range-slider.json",
+  "specVersion": "1.0.0-draft",
+  "name": "range-slider",
+  "displayName": "Range slider",
+  "description": "Adjust a numeric value along a track.",
+  "meta": {
+    "category": "inputs",
+    "documentationUrl": "https://designsystem.digital.gov/components/range-slider/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Show where a value falls between two limits."
+    },
+    {
+      "type": "guideline",
+      "content": "Use a slider when relative position matters. Provide a text field when an exact number is essential."
+    },
+    {
+      "type": "accessibility",
+      "content": "Label the range and match its minimum and maximum to the instructions. Supply the unit for screen reader feedback and test adjustment with the arrow keys."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-range",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "min": {
+      "type": "number",
+      "description": "Lowest value."
+    },
+    "max": {
+      "type": "number",
+      "description": "Highest value."
+    },
+    "step": {
+      "type": "number",
+      "description": "Increment between values."
+    },
+    "textUnit": {
+      "type": "string",
+      "description": "Unit announced with the value."
+    },
+    "textPreposition": {
+      "type": "string",
+      "description": "Word connecting the value and its limit."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "label",
+        "track",
+        "value"
+      ],
+      "description": "Groups the range with its prompt."
+    },
+    {
+      "name": "label",
+      "required": true,
+      "description": "Names the quantity."
+    },
+    {
+      "name": "track",
+      "required": true,
+      "contains": [
+        "thumb"
+      ],
+      "description": "Shows the available range."
+    },
+    {
+      "name": "thumb",
+      "required": true,
+      "description": "Marks and changes the current value."
+    },
+    {
+      "name": "value",
+      "required": false,
+      "description": "Displays the current number beside the enhanced slider."
+    }
+  ],
+  "slots": [
+    {
+      "name": "label",
+      "part": "label",
+      "description": "The quantity being adjusted."
+    }
+  ],
+  "accessibility": {
+    "role": "slider",
+    "intents": [
+      "choose"
+    ],
+    "keyboardIntents": [
+      "increment",
+      "decrement"
+    ],
+    "focusable": true
+  }
+}

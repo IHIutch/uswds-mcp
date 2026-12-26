@@ -1,0 +1,86 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/validation.json",
+  "specVersion": "1.0.0-draft",
+  "name": "validation",
+  "displayName": "Validation",
+  "description": "Show which input requirements have been met.",
+  "meta": {
+    "category": "feedback",
+    "documentationUrl": "https://designsystem.digital.gov/components/validation/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Describe the legacy checklist that updates as someone types."
+    },
+    {
+      "type": "guideline",
+      "content": "USWDS ended support after version 3.12.0 and plans to remove this component. Avoid adopting it for new work. For existing forms, check requirements on the server as well."
+    },
+    {
+      "type": "accessibility",
+      "content": "People using screen readers or magnification may miss checklist changes. Give explicit error feedback near the field and test whether people can identify and correct unmet requirements."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-validation",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "validationElement": {
+      "type": "string",
+      "description": "ID of the checklist referenced by the field’s data-validation-element attribute."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "checklist",
+        "label",
+        "field"
+      ],
+      "description": "Pairs a field with a live checklist."
+    },
+    {
+      "name": "checklist",
+      "required": true,
+      "contains": [
+        "requirement"
+      ],
+      "description": "Displays the rules for the value."
+    },
+    {
+      "name": "requirement",
+      "required": true,
+      "description": "Shows whether one rule has been satisfied."
+    },
+    {
+      "name": "label",
+      "required": true,
+      "description": "Names the requested value."
+    },
+    {
+      "name": "field",
+      "required": true,
+      "description": "Supplies the text to check."
+    }
+  ],
+  "slots": [
+    {
+      "name": "requirement",
+      "part": "requirement",
+      "description": "A rule in plain language."
+    },
+    {
+      "name": "label",
+      "part": "label",
+      "description": "The name of the field."
+    }
+  ]
+}
