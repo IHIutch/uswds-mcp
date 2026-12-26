@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { parse } from 'parse5'
+import { components as declarations } from 'uswds-design-data/components'
 import { preview } from 'vite'
 import { components, lookup, version } from '../src/components/index.ts'
 import { feedbackSchema } from '../src/feedback.ts'
@@ -55,19 +56,20 @@ try {
   const declaration = JSON.parse(await get('/design-data/accordion.json'))
   assert.equal(declaration.$id, origin + '/design-data/accordion.json')
   assert.equal(declaration.$extensions['com.uswds-mcp'].version, version)
-  const v2 = await fetch(new URL('/mcp/v2', base), {
-    method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
-    body: JSON.stringify({
-      jsonrpc: '2.0', id: 1, method: 'tools/call',
-      params: { name: 'get_component', arguments: { component: 'accordion' } },
-    }),
-  })
-  assert.equal(v2.status, 200)
-  const { result } = await v2.json()
-  const canonical = result.structuredContent
-  assert.equal(canonical.$id, origin + '/design-data/components/accordion.json')
-  assert.equal('$extensions' in canonical, false)
-  assert.deepEqual(JSON.parse(await get(new URL(canonical.$id).pathname)), canonical)
+  for (const expected of Object.values(declarations)) {
+    const v2 = await fetch(new URL('/mcp/v2', base), {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
+      body: JSON.stringify({
+        jsonrpc: '2.0', id: 1, method: 'tools/call',
+        params: { name: 'get_component', arguments: { component: expected.name } },
+      }),
+    })
+    assert.equal(v2.status, 200)
+    const { result } = await v2.json()
+    assert.deepEqual(result.structuredContent, expected)
+    assert.deepEqual(JSON.parse(await get(new URL(expected.$id).pathname)), expected)
+  }
+  console.log(`Verified ${Object.keys(declarations).length} canonical downloads and MCP v2 responses.`)
   const accordion = await get('/accordion')
   assert.ok(accordion.includes('Markup for USWDS ' + version))
   assert.ok(accordion.includes('$theme-accordion-icon-position'))
