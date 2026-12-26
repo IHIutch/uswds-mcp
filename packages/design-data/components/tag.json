@@ -1,0 +1,54 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/tag.json",
+  "specVersion": "1.0.0-draft",
+  "name": "tag",
+  "displayName": "Tag",
+  "description": "Mark content with a short label.",
+  "meta": {
+    "category": "status",
+    "documentationUrl": "https://designsystem.digital.gov/components/tag/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Help readers recognize an item’s category or notice new material."
+    },
+    {
+      "type": "guideline",
+      "content": "Keep the label brief and place it near the item it describes. Avoid arrangements that make a static tag look like a button."
+    },
+    {
+      "type": "accessibility",
+      "content": "Include the meaning in text. When a tag signals dynamically added content, use a live region to announce the update."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-tag",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "big": {
+      "type": "boolean",
+      "default": false,
+      "description": "Use the larger tag size."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "description": "Displays the label beside the content it describes."
+    }
+  ],
+  "slots": [
+    {
+      "name": "root",
+      "part": "root",
+      "description": "A category or status word."
+    }
+  ]
+}

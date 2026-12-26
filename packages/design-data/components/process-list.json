@@ -1,0 +1,80 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/process-list.json",
+  "specVersion": "1.0.0-draft",
+  "name": "process-list",
+  "displayName": "Process list",
+  "description": "Explain the stages of a process in order.",
+  "meta": {
+    "category": "containers",
+    "documentationUrl": "https://designsystem.digital.gov/components/process-list/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Give people an overview of what to do at each stage."
+    },
+    {
+      "type": "guideline",
+      "content": "Use brief headings and add details where needed. Use a step indicator when people need to track their current place in a multi-page task."
+    },
+    {
+      "type": "accessibility",
+      "content": "Mark up the sequence as an ordered list and choose a heading level for each stage that fits the page outline."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-process-list",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "item"
+      ],
+      "description": "Orders the stages of the process."
+    },
+    {
+      "name": "item",
+      "required": true,
+      "contains": [
+        "marker",
+        "heading",
+        "content"
+      ],
+      "description": "Describes one stage."
+    },
+    {
+      "name": "marker",
+      "required": true,
+      "description": "Shows the step number."
+    },
+    {
+      "name": "heading",
+      "required": true,
+      "description": "Names the step."
+    },
+    {
+      "name": "content",
+      "required": false,
+      "description": "Provides additional instructions."
+    }
+  ],
+  "slots": [
+    {
+      "name": "heading",
+      "part": "heading",
+      "description": "A short action or stage name."
+    },
+    {
+      "name": "content",
+      "part": "content",
+      "description": "Supporting text or a list of tasks."
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/table.json",
+  "specVersion": "1.0.0-draft",
+  "name": "table",
+  "displayName": "Table",
+  "description": "Arrange comparable information in rows and columns.",
+  "meta": {
+    "category": "data-visualization",
+    "documentationUrl": "https://designsystem.digital.gov/components/table/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Help readers look up values or compare the same attributes across records."
+    },
+    {
+      "type": "guideline",
+      "content": "Use compact rows for dense numeric data. Choose horizontal scrolling or stacking for narrow screens. Keep sortable columns out of stacked layouts."
+    },
+    {
+      "type": "accessibility",
+      "content": "Use a caption for the title and scope on simple row and column headers. Associate complex headers by ID. Make the scrolling container focusable with tabindex=\"0\"."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-table",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "borderless": {
+      "type": "boolean",
+      "default": false,
+      "description": "Remove outer and vertical borders."
+    },
+    "compact": {
+      "type": "boolean",
+      "default": false,
+      "description": "Reduce row height."
+    },
+    "striped": {
+      "type": "boolean",
+      "default": false,
+      "description": "Shade alternating rows."
+    },
+    "stickyHeader": {
+      "type": "boolean",
+      "default": false,
+      "description": "Keep the column headings visible during vertical scrolling."
+    },
+    "stacked": {
+      "type": "string",
+      "values": [
+        {
+          "value": "stacked"
+        },
+        {
+          "value": "stacked-header"
+        }
+      ],
+      "description": "Choose the stacked presentation for small screens."
+    },
+    "scrollable": {
+      "type": "boolean",
+      "default": false,
+      "description": "Allow horizontal scrolling in a surrounding container."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "root",
+      "required": true,
+      "contains": [
+        "caption",
+        "row"
+      ],
+      "description": "Organizes related values in a grid."
+    },
+    {
+      "name": "caption",
+      "required": false,
+      "description": "Describes the table as a whole."
+    },
+    {
+      "name": "row",
+      "required": true,
+      "contains": [
+        "header",
+        "cell"
+      ],
+      "description": "Groups the cells on one line."
+    },
+    {
+      "name": "header",
+      "required": true,
+      "contains": [
+        "sort"
+      ],
+      "description": "Labels a column or row."
+    },
+    {
+      "name": "sort",
+      "required": false,
+      "description": "Changes the row order for a sortable column."
+    },
+    {
+      "name": "cell",
+      "required": true,
+      "description": "Displays an individual value."
+    }
+  ],
+  "slots": [
+    {
+      "name": "caption",
+      "part": "caption",
+      "description": "A title and any attribution."
+    },
+    {
+      "name": "header",
+      "part": "header",
+      "description": "The row or column name."
+    },
+    {
+      "name": "cell",
+      "part": "cell",
+      "description": "The corresponding data value."
+    }
+  ],
+  "accessibility": {
+    "intents": [
+      "sort"
+    ],
+    "keyboardIntents": [
+      "activate"
+    ]
+  }
+}

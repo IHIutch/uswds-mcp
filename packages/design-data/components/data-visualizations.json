@@ -1,0 +1,26 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/data-visualizations.json",
+  "specVersion": "1.0.0-draft",
+  "name": "data-visualizations",
+  "displayName": "Data visualizations",
+  "description": "Explain a pattern or relationship in data.",
+  "meta": {
+    "category": "data-visualization",
+    "documentationUrl": "https://designsystem.digital.gov/components/data-visualizations/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Help readers understand the main finding in a data set."
+    },
+    {
+      "type": "guideline",
+      "content": "USWDS provides guidance and examples without a packaged chart component. Choose a familiar chart type, focus on one finding and use color consistently."
+    },
+    {
+      "type": "accessibility",
+      "content": "Explain the takeaway in words and provide an accessible table of the underlying values. Make differences understandable without relying on color alone."
+    }
+  ]
+}
