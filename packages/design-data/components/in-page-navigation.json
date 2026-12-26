@@ -16,7 +16,7 @@
     },
     {
       "type": "guideline",
-      "content": "Use meaningful section headings and leave the page title out of the list. The script builds links from the chosen headings in the content region."
+      "content": "Use meaningful section headings and leave the page title out of the list. The script fills the usa-in-page-nav aside with links to headings in the content region."
     },
     {
       "type": "accessibility",

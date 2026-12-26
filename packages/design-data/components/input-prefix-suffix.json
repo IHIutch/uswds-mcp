@@ -16,7 +16,7 @@
     },
     {
       "type": "guideline",
-      "content": "Use a familiar symbol or abbreviation. Within usa-input-group, place the prefix before the input and the suffix after it."
+      "content": "Use a familiar symbol or abbreviation. Within usa-input-group, place usa-input-prefix before the input and usa-input-suffix after it."
     },
     {
       "type": "accessibility",

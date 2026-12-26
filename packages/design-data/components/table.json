@@ -16,7 +16,7 @@
     },
     {
       "type": "guideline",
-      "content": "Use compact rows for dense numeric data. Choose horizontal scrolling or stacking for narrow screens. Keep sortable columns out of stacked layouts."
+      "content": "Use compact rows for dense numeric data. Choose horizontal scrolling or stacking for narrow screens. For stacked tables, match each cell’s data-label to its column header and avoid sorting. Sticky headers are incompatible with both scrolling and stacking."
     },
     {
       "type": "accessibility",

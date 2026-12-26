@@ -16,7 +16,7 @@
     },
     {
       "type": "guideline",
-      "content": "For two languages, show the alternative directly. Offer a list of languages for three or more. Keep the selector in a consistent location across pages."
+      "content": "For two languages, show the alternative directly. Offer a list of languages for three or more. Place the usa-language-container in a consistent location across pages."
     },
     {
       "type": "accessibility",

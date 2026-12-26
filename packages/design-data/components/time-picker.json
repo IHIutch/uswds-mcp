@@ -4,7 +4,7 @@
   "specVersion": "1.0.0-draft",
   "name": "time-picker",
   "displayName": "Time picker",
-  "description": "Filter and select a time from a schedule.",
+  "description": "Choose a time from a schedule.",
   "meta": {
     "category": "inputs",
     "documentationUrl": "https://designsystem.digital.gov/components/time-picker/"
@@ -16,11 +16,11 @@
     },
     {
       "type": "guideline",
-      "content": "Set the interval to match scheduling needs. Use a text field when recording an exact historical time."
+      "content": "Set the interval to match scheduling needs. Typing moves to the first match while the full list remains available. Use a text field when recording an exact historical time."
     },
     {
       "type": "accessibility",
-      "content": "Label the field and link instructions for filtering to the input. Let people review their choice before submitting."
+      "content": "Label the field and associate the instructions with the input. Let people review their choice before submitting."
     }
   ],
   "implementations": [
@@ -67,7 +67,7 @@
     {
       "name": "hint",
       "required": false,
-      "description": "Explains how to filter the choices."
+      "description": "Explains how to find a time."
     },
     {
       "name": "field",
@@ -85,7 +85,7 @@
       "contains": [
         "option"
       ],
-      "description": "Shows the times matching the query."
+      "description": "Lists the scheduled times in order."
     },
     {
       "name": "option",

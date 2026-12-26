@@ -6,7 +6,7 @@
   "displayName": "Banner",
   "description": "Explain how to recognize an official government website.",
   "meta": {
-    "category": "disclosure",
+    "category": "containers",
     "documentationUrl": "https://designsystem.digital.gov/components/banner/"
   },
   "documentBlocks": [

@@ -12,7 +12,7 @@
   "documentBlocks": [
     {
       "type": "purpose",
-      "content": "Describe the legacy checklist that updates as someone types."
+      "content": "Show each requirement in a usa-checklist and update its status as someone types."
     },
     {
       "type": "guideline",
