@@ -20,7 +20,7 @@
     },
     {
       "type": "accessibility",
-      "content": "Use aria-labelledby to reference the heading. Keep focus inside the open dialog and return it to the opener on close. Provide a clear way to leave, including an explicit choice in a forced-action dialog."
+      "content": "Give the dialog a heading and a description. Make sure aria-labelledby and aria-describedby reference existing elements. Keep focus inside the open dialog and return it to the opener on close. Provide a clear way to leave, including an explicit choice in a forced-action dialog."
     }
   ],
   "implementations": [
@@ -40,6 +40,14 @@
       "type": "boolean",
       "default": false,
       "description": "Require an explicit choice and prevent dismissal with Escape or the backdrop."
+    },
+    "hasHeading": {
+      "type": "boolean",
+      "description": "Whether the dialog includes a visible title."
+    },
+    "hasContent": {
+      "type": "boolean",
+      "description": "Whether a description is supplied for the dialog body."
     },
     "hasFooter": {
       "type": "boolean",
@@ -69,7 +77,10 @@
       "presentWhen": {
         "states": [
           "open"
-        ]
+        ],
+        "options": {
+          "hasHeading": true
+        }
       },
       "description": "Identifies the decision or task."
     },
@@ -79,8 +90,12 @@
       "presentWhen": {
         "states": [
           "open"
-        ]
+        ],
+        "options": {
+          "hasContent": true
+        }
       },
+      "component": "prose",
       "description": "Explains the consequences or presents fields."
     },
     {
@@ -94,7 +109,24 @@
           "hasFooter": true
         }
       },
+      "contains": [
+        "actions"
+      ],
       "description": "Groups the available actions."
+    },
+    {
+      "name": "actions",
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "open"
+        ],
+        "options": {
+          "hasFooter": true
+        }
+      },
+      "component": "button-group",
+      "description": "Presents the buttons that resolve the dialog."
     },
     {
       "name": "close",
