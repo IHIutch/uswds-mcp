@@ -86,6 +86,33 @@ To check a running test server, use
 `EVAL_MCP_URL=http://127.0.0.1:8787/mcp/v2 pnpm eval:v2`. This sends real
 requests to that server. The report identifies it by origin and path only.
 
+### Matched v2 trials
+
+Run `pnpm eval:v2:pairs --case v2-time-picker --seed demo` for three pairs.
+Omit `--case` to include `v2-radio-recovery`. These synthetic probes exercise
+the runner. Their lookup expectations and scripted replies do not grade answer
+quality. Each pair has a seeded order, a fresh TanStack thread, adapter and
+cache key per attempt, the same short system prompt and no external docs or
+other tools. Only B receives the local Worker's unmodified tool. A skipped
+lookup in B still yields a trial.
+
+The default is offline. For paid inference, export `OPENAI_API_KEY`, set
+`EVAL_MODEL` to a dated OpenAI snapshot supporting low reasoning effort and
+add `--live`. The runner checks both delivery probes before inference. Each
+trial allows four model turns of up to 1,500 output tokens each, four tool
+executions and 90 seconds. A single case allows up to 24 model requests and
+36,000 output tokens per invocation. Input tokens depend on returned context.
+The report records usage per turn, totals when available, and UTF-8 bytes of
+tool results. Scripted tokens are estimates. A null value means unavailable.
+
+Resume with `pnpm eval:v2:pairs --resume .eval-results/v2/pairs-<id>.json`
+using the printed path relative to `apps/mcp`. Repeat `--live` for a live run.
+Resume checks the saved build, environment, questions and schedule. It keeps
+completed trials and task failures, including truncated answers. Infrastructure
+errors halt the run. Interrupted attempts and infrastructure failures stay in
+the history when their IDs are retried with a fresh budget. Run one writer per
+report. A new run with the same seed and cases reproduces the order.
+
 ### Langfuse experiments
 
 The evaluation scripts read `.env.langfuse` from the workspace root or `apps/mcp` and write reports under `apps/mcp/.eval-results/`. Use `pnpm eval:cloud` to run synthetic agent prompts and compare traces and scores across runs in Langfuse. See the [eval baseline](apps/mcp/evals/baseline.md) for example results.

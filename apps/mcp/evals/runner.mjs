@@ -122,10 +122,18 @@ export function score(fixture, calls, answer, findingRules) {
 }
 
 export async function evaluate(fixture, adapter, mcp) {
+  const result = await runAgent(fixture, adapter, mcp)
+  result.failures.push(...score(fixture, result.calls, result.answer, result.findingRules))
+  return result
+}
+
+export async function runAgent(fixture, adapter, mcp, settings) {
   const calls = []
   const failures = []
   const findingRules = fixture.correction ? [] : undefined
   let answer = ''
+  const usage = []
+  let error
   let tokens = 0
   let turn = 1
   const evidence = new Map()
@@ -135,6 +143,10 @@ export async function evaluate(fixture, adapter, mcp) {
   const tools = mcp.tools.map(tool => ({
     ...tool,
     async execute(input, context) {
+      if (settings && executed >= settings.maxCalls) {
+        evidence.set(context.toolCallId, { outcome: 'limit' })
+        return 'Tool budget exhausted'
+      }
       executed++
       if (tool.name === 'send_feedback' && fixture.calls.some(([name]) => name === tool.name)) {
         if (!reportSchema.safeParse(input).success) {
@@ -175,14 +187,14 @@ export async function evaluate(fixture, adapter, mcp) {
   }))
   const start = performance.now()
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), 90_000)
+  const timer = setTimeout(() => controller.abort(), settings?.timeoutMs ?? 90_000)
   try {
     const stream = chat({
       threadId: crypto.randomUUID(), adapter, tools, abortController: controller,
-      agentLoopStrategy: maxIterations(4),
-      systemPrompts: ['Answer concisely. Use the available tools when relevant.', mcp.instructions].filter(Boolean),
+      agentLoopStrategy: maxIterations(settings?.turns ?? 4),
+      systemPrompts: settings?.systemPrompts ?? ['Answer concisely. Use the available tools when relevant.', mcp.instructions].filter(Boolean),
       messages: [{ role: 'user', content: fixture.prompt }],
-      modelOptions: { store: false, max_output_tokens: 1500 },
+      modelOptions: settings ? { ...settings.modelOptions, prompt_cache_key: crypto.randomUUID() } : { store: false, max_output_tokens: 1500 },
     })
     // Count attempts, including calls rejected by schema validation before execution.
     const byId = new Map()
@@ -195,6 +207,9 @@ export async function evaluate(fixture, adapter, mcp) {
         answer = ''
       }
       if (event.type === 'TOOL_CALL_ARGS') byId.get(event.toolCallId).args += event.delta
+      if (settings && event.type === 'TOOL_CALL_RESULT') {
+        byId.get(event.toolCallId).result = event.content
+      }
       if (event.type === 'TEXT_MESSAGE_START') answer = ''
       if (event.type === 'TEXT_MESSAGE_CONTENT') answer += event.delta
       if (event.type === 'RUN_FINISHED') {
@@ -202,24 +217,41 @@ export async function evaluate(fixture, adapter, mcp) {
         if (finishReason === 'length' || finishReason === 'content_filter') {
           failures.push(`Incomplete model response: ${finishReason}`)
         }
+        usage.push(event.usage ?? null)
         tokens += event.usage?.totalTokens ?? 0
         turn++
       }
     }
     controller.signal.throwIfAborted()
+  } catch (cause) {
+    if (!settings) throw cause
+    error = controller.signal.aborted ? 'timeout' : 'agent error'
   } finally {
     clearTimeout(timer)
   }
   if (finishReason !== 'stop') failures.push(`Expected a completed answer, got ${finishReason}`)
   if (executed !== calls.length) failures.push('Tool call rejected before execution')
-  const trace = calls.map(({ id, name, args, turn }) => {
+  const trace = calls.map(({ id, name, args, turn, result }) => {
+    const record = evidence.get(id)
+    const details = settings ? {
+      outcome: record?.outcome ?? 'rejected',
+      resultBytes: result == null ? null : Buffer.byteLength(result),
+      ...(record?.declaration ? {} : { result }),
+    } : {}
     try {
-      return { turn, name, input: JSON.parse(args || '{}'), ...evidence.get(id) }
+      return { turn, name, input: JSON.parse(args || '{}'), ...details, ...record }
     } catch {
       failures.push(`Malformed arguments: ${name}`)
-      return { turn, name, input: args }
+      return { turn, name, input: args, ...details }
     }
   })
-  failures.push(...score(fixture, trace, answer, findingRules))
+  if (settings) {
+    if (trace.some(call => ['invalid', 'error'].includes(call.outcome))) error = 'lookup error'
+    const completeUsage = usage.length && usage.every(u => Number.isFinite(u?.totalTokens))
+    return {
+      calls: trace, answer, finishReason: finishReason ?? null, usage, error,
+      tokens: completeUsage && !error ? tokens : null, elapsedMs: Math.round(performance.now() - start),
+    }
+  }
   return { id: fixture.id, prompt: fixture.prompt, calls: trace, answer, findingRules, failures, finishReason, tokens, elapsedMs: Math.round(performance.now() - start) }
 }
