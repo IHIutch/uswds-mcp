@@ -34,11 +34,19 @@ export async function connect(endpoint, version = 'v1') {
       await server.listen()
       endpoint = new URL(v2 ? '/mcp/v2' : '/mcp', server.resolvedUrls.local[0]).href
     }
-    client = await createMCPClient({ transport: { type: 'http', url: endpoint } })
-    const tools = await client.tools()
+    if (v2 && !URL.canParse(endpoint)) throw new Error('Invalid v2 endpoint URL')
+    const url = v2 ? new URL(endpoint) : undefined
+    let tools
+    try {
+      client = await createMCPClient({ transport: { type: 'http', url: endpoint } })
+      tools = await client.tools()
+    } catch (error) {
+      if (!v2) throw error
+      // SDK error causes can contain the complete configured URL.
+      throw new Error(`Failed to discover v2 tools at ${url.origin}${url.pathname}`)
+    }
     if (v2) {
       checkV2Catalog(tools)
-      const url = new URL(endpoint)
       return {
         tools, instructions: client.instructions, close, endpoint: url.origin + url.pathname,
         lookup: (input, signal) => client.callTool('get_component', input, { signal }),
@@ -84,15 +92,16 @@ export function score(fixture, calls, answer, findingRules) {
     if (expected?.[0] === name) {
       if (turn !== undefined && previousTurn === turn) failures.push('Expected separate model steps')
       previousTurn = turn
-      if (fixture.outcomes) {
-        if (!isDeepStrictEqual(input, expected[1])) failures.push('Expected exact lookup arguments')
-        const wanted = fixture.outcomes[index]
+      const [, args, wanted] = expected
+      if (wanted) {
+        if (!isDeepStrictEqual(input, args)) failures.push('Expected exact lookup arguments')
         if (outcome !== wanted) failures.push(`Expected ${wanted} for ${name}, got ${outcome}`)
+      } else {
+        for (const [key, value] of Object.entries(args)) {
+          if (input?.[key] !== value) failures.push(`Wrong ${name}.${key}`)
+        }
       }
       index++
-      for (const [key, value] of Object.entries(expected[1])) {
-        if (input?.[key] !== value) failures.push(`Wrong ${name}.${key}`)
-      }
       if (name === 'validate_component' && input.scope === 'document') failures.push('Expected fragment scope')
     } else if (index > 0 || !optional.delete(name)) {
       failures.push(`Unexpected call: ${name}`)

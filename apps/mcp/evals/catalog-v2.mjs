@@ -18,8 +18,11 @@ export function checkV2Catalog(tools) {
 
 export function lookupEvidence({ component }, result) {
   const known = Object.hasOwn(components, component)
-  if (result.isError) return { outcome: known ? 'error' : 'rejected' }
   const [block] = result.content ?? []
+  if (result.isError) {
+    const rejected = !known && block?.type === 'text' && block.text.startsWith('Invalid input: component:')
+    return { outcome: rejected ? 'rejected' : 'error' }
+  }
   if (!known || block?.type !== 'text'
       || !isDeepStrictEqual(result.structuredContent, components[component])
       || !isDeepStrictEqual(JSON.parse(block.text), components[component])) {

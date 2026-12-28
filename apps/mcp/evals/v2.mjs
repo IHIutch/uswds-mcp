@@ -5,13 +5,16 @@ import { connect, evaluate } from './runner.mjs'
 const fixtures = [
   {
     id: 'v2-time-picker', prompt: 'What is the default interval between Time picker choices?',
-    calls: [['get_component', { component: 'time-picker' }]], outcomes: ['retrieved'],
+    calls: [['get_component', { component: 'time-picker' }, 'retrieved']],
     response: '30 minutes.',
   },
   {
     id: 'v2-radio-recovery', prompt: 'Find the Radio buttons declaration.',
-    calls: [['get_component', { component: 'radio-buttons' }], ['get_component', { component: 'radio' }]],
-    outcomes: ['rejected', 'retrieved'], response: 'The component ID is radio.',
+    calls: [
+      ['get_component', { component: 'radio-buttons' }, 'rejected'],
+      ['get_component', { component: 'radio' }, 'retrieved'],
+    ],
+    response: 'The component ID is radio.',
   },
 ]
 
@@ -28,9 +31,9 @@ export async function runV2(endpoint, directory = '.eval-results/v2') {
       // Let the scripted negative probe reach the Worker through TanStack's input validator.
       const tools = mcp.tools.map(tool => {
         const inputSchema = structuredClone(tool.inputSchema)
-        fixture.outcomes.forEach((outcome, index) => {
-          if (outcome === 'rejected') inputSchema.properties.component.enum.push(fixture.calls[index][1].component)
-        })
+        for (const [, input, outcome] of fixture.calls) {
+          if (outcome === 'rejected') inputSchema.properties.component.enum.push(input.component)
+        }
         return { ...tool, inputSchema }
       })
       results.push(await evaluate(fixture, adapter, { ...mcp, tools }))

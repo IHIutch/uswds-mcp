@@ -1,3 +1,4 @@
+import { inspect } from 'node:util'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
@@ -33,7 +34,7 @@ test('v2 evaluation discovers only the real read-only lookup', async t => {
 function replay(mcp, component) {
   const fixture = {
     id: 'v2-test', prompt: 'Look up this component.',
-    calls: [['get_component', { component }]], outcomes: ['retrieved'],
+    calls: [['get_component', { component }, 'retrieved']],
   }
   const adapter = fakeText()
   adapter.setResponses([{ toolCalls: [{ name: 'get_component', input: { component } }] }, { text: 'Done' }])
@@ -48,6 +49,9 @@ test('matching arguments cannot earn retrieval credit on an MCP error', async ()
   const result = await replay({ tools: [tool], lookup: async () => ({ isError: true, content: [] }) }, 'time-picker')
   assert.equal(result.calls[0].outcome, 'error')
   assert.deepEqual(result.failures, ['Expected retrieved for get_component, got error'])
+  const lookup = async () => ({ isError: true, content: [{ type: 'text', text: 'Internal server error' }] })
+  const unknown = await replay({ tools: [tool], lookup }, 'radio-buttons')
+  assert.equal(unknown.calls[0].outcome, 'error')
 })
 
 test('offline v2 report preserves declaration evidence and rejected attempts before recovery', async t => {
@@ -70,9 +74,18 @@ test('offline v2 report preserves declaration evidence and rejected attempts bef
 })
 
 test('retrieval alone cannot pass a different tool or arguments', () => {
-  const fixture = { calls: [['get_component', { component: 'radio' }]], outcomes: ['retrieved'] }
+  const fixture = { calls: [['get_component', { component: 'radio' }, 'retrieved']] }
   for (const [name, input] of [['other', { component: 'radio' }], ['get_component', { component: 'table' }],
     ['get_component', { component: 'radio', extra: true }]]) {
     assert.ok(score(fixture, [{ name, input, outcome: 'retrieved' }], 'Done').length)
   }
+})
+
+test('failed v2 discovery reports only the origin and path', async () => {
+  const url = 'http://user:password@127.0.0.1:1/mcp/v2?token=secret'
+  await assert.rejects(connect(url, 'v2'), error => {
+    assert.match(error.message, /http:\/\/127\.0\.0\.1:1\/mcp\/v2/)
+    assert.doesNotMatch(inspect(error), /user:password|token=secret/)
+    return true
+  })
 })
