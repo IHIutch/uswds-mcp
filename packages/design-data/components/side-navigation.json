@@ -30,6 +30,40 @@
       "package": "@uswds/uswds"
     }
   ],
+  "options": {
+    "items": {
+      "type": "array",
+      "description": "List links in reading order, starting at level 1. Place children directly after their parent and increase depth by only one level at a time.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "The link text."
+          },
+          "href": {
+            "type": "string",
+            "description": "The destination of the link."
+          },
+          "level": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3,
+            "default": 1,
+            "description": "Nesting depth from 1 to 3. Level 1 is the default. Each child belongs to the nearest preceding item one level above it."
+          },
+          "isSelected": {
+            "type": "boolean",
+            "default": false,
+            "description": "Apply the USWDS usa-current class to this link. Defaults to false. A parent and a descendant can both be marked current."
+          }
+        },
+        "required": [
+          "label"
+        ]
+      }
+    }
+  },
   "anatomy": [
     {
       "name": "list",
@@ -61,14 +95,10 @@
   ],
   "slots": [
     {
-      "name": "link",
-      "part": "link",
-      "description": "A short page title."
-    },
-    {
-      "name": "sublist",
-      "part": "sublist",
-      "description": "Links to child pages."
+      "name": "default",
+      "part": "item",
+      "collection": "items",
+      "description": "Use each link’s level to group child items into nested lists."
     }
   ],
   "accessibility": {

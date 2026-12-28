@@ -124,6 +124,45 @@ test('breadcrumb repeats an item for each labeled entry in the trail', () => {
     assert.equal(trail.validate(invalid).valid, false, JSON.stringify(invalid))
 })
 
+test('side navigation preserves stock sublists and current links with flat levels', () => {
+  const items = collectionItems('side-navigation')
+  function flatten(links, level = 1) {
+    return links.flatMap(({ current, subnav = [], ...link }) => [
+      { ...link, level, ...(current === undefined ? {} : { isSelected: current }) },
+      ...flatten(subnav, level + 1),
+    ])
+  }
+  for (const variant of ['', '~one-level', '~two-levels', '~three-levels']) {
+    const file = `node_modules/@uswds/uswds/packages/usa-sidenav/src/usa-sidenav${variant}.json`
+    const stock = JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'))
+    const flat = flatten(stock.items)
+    assert.ok(items.validate(flat).valid, variant)
+    const tree = []
+    const parents = []
+    for (const { level, isSelected, ...link } of flat) {
+      if (isSelected !== undefined) link.current = isSelected
+      const siblings = level === 1 ? tree : (parents[level - 2].subnav ??= [])
+      siblings.push(link)
+      parents[level - 1] = link
+    }
+    assert.deepEqual(tree, stock.items, variant)
+  }
+})
+
+test('side navigation uses Spectrum defaults and supports link destinations', () => {
+  const items = collectionItems('side-navigation')
+  const fields = components['side-navigation'].options.items.items.properties
+  assert.equal(fields.level.default, 1)
+  assert.equal(fields.isSelected.default, false)
+  assert.ok(items.validate([{ label: 'Benefits', href: '/benefits' }]).valid)
+  assert.equal(items.validate([{}]).valid, false)
+  for (const invalid of [{ label: 1 }, { href: false }, { isSelected: 'true' },
+    { level: 0 }, { level: 1.5 }, { level: 4 }]) {
+    const entry = { label: 'Benefits', ...invalid }
+    assert.equal(items.validate([entry]).valid, false, JSON.stringify(entry))
+  }
+})
+
 test('Boolean options and visual parts follow the Adobe naming rules', () => {
   for (const { name, options = {}, anatomy = [] } of Object.values(components)) {
     for (const [key, option] of Object.entries(options))

@@ -164,6 +164,11 @@ try {
         for (const field of ['label (string, required)', 'href (string, optional)', 'isCurrent (boolean, optional)'])
           assert.ok(text.includes(field), field)
       }
+      if (entry.name === 'side-navigation') {
+        for (const field of ['label (string, required)', 'href (string, optional)',
+          'level (integer, optional)', 'isSelected (boolean, optional)'])
+          assert.ok(text.includes(field), field)
+      }
       if (entry.name === 'icon-list') {
         assert.ok(text.includes('icon.name (string, required)'))
         assert.ok(text.includes('icon.color (string or null, optional)'))
