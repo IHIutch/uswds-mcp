@@ -64,7 +64,7 @@
   "slots": [
     {
       "name": "button",
-      "part": "button",
+      "part": "item",
       "description": "A labeled action control."
     }
   ],

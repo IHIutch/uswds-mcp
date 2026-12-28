@@ -163,7 +163,6 @@
     },
     {
       "name": "collapsed",
-      "trigger": "interaction",
       "description": "The calendar is closed."
     },
     {

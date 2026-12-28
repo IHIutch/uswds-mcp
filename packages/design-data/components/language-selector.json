@@ -83,12 +83,10 @@
   "states": [
     {
       "name": "expanded",
-      "trigger": "interaction",
       "description": "The language menu is open."
     },
     {
       "name": "collapsed",
-      "trigger": "interaction",
       "description": "The language menu is closed."
     }
   ],

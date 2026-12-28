@@ -69,7 +69,6 @@
   "states": [
     {
       "name": "over-limit",
-      "trigger": "interaction",
       "description": "The response exceeds the allowed length."
     }
   ]

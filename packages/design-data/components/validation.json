@@ -38,12 +38,21 @@
   },
   "anatomy": [
     {
+      "name": "alert",
+      "required": false,
+      "component": "alert",
+      "contains": [
+        "checklist"
+      ],
+      "description": "Frames the checklist in an informational alert when supplied."
+    },
+    {
       "name": "checklist",
       "required": true,
       "contains": [
         "requirement"
       ],
-      "description": "Displays the rules for the value."
+      "description": "Displays the rules for the value, either on its own or inside the alert."
     },
     {
       "name": "requirement",

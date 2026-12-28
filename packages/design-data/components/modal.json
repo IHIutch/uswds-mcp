@@ -156,12 +156,10 @@
   "states": [
     {
       "name": "open",
-      "trigger": "interaction",
       "description": "The dialog is visible and the background is unavailable."
     },
     {
       "name": "closed",
-      "trigger": "interaction",
       "description": "The dialog is hidden."
     }
   ],

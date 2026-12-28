@@ -61,9 +61,6 @@
     {
       "name": "track",
       "required": true,
-      "contains": [
-        "thumb"
-      ],
       "description": "Shows the available range."
     },
     {

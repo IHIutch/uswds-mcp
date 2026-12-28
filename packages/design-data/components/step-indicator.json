@@ -113,7 +113,6 @@
   "states": [
     {
       "name": "meets-minimum-width",
-      "trigger": "prop",
       "description": "The viewport is at least as wide as $theme-step-indicator-min-width. The default is the USWDS tablet breakpoint (640px)."
     }
   ]

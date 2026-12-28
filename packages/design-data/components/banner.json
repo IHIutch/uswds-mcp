@@ -97,12 +97,10 @@
   "states": [
     {
       "name": "expanded",
-      "trigger": "interaction",
       "description": "Verification details are visible."
     },
     {
       "name": "collapsed",
-      "trigger": "interaction",
       "description": "Only the banner header is visible."
     }
   ],

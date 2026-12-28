@@ -117,12 +117,10 @@
   "states": [
     {
       "name": "expanded",
-      "trigger": "interaction",
       "description": "The associated panel is visible."
     },
     {
       "name": "collapsed",
-      "trigger": "interaction",
       "description": "The associated panel is hidden."
     }
   ],

@@ -75,6 +75,59 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
   const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
   t.after(() => browser.close())
   const page = await browser.newPage({ offline: true })
+  await t.test('checkbox marks match USWDS even when a checked input is indeterminate', async () => {
+    const { anatomy } = declarations.checkbox
+    const marks = anatomy.find(part => part.name === 'control').contains
+    await render(page, '<div class="usa-checkbox"><input type="checkbox" id="choice" class="usa-checkbox__input">' +
+      '<label class="usa-checkbox__label" for="choice">Choice</label></div>')
+    for (const checked of [false, true]) {
+      for (const indeterminate of [false, true]) {
+        const image = await page.evaluate(props => {
+          Object.assign(document.querySelector('input'), props)
+          return getComputedStyle(document.querySelector('label'), '::before').backgroundImage
+        }, { checked, indeterminate })
+        const states = [indeterminate ? 'indeterminate' : 'determinate']
+        if (checked) states.push('checked')
+        const visible = marks.filter(name => anatomy.find(part => part.name === name)
+          .presentWhen.states.every(state => states.includes(state)))
+        const expected = image === 'none' ? [] : image.includes('indeterminate') ? ['dash'] : ['checkmark']
+        assert.deepEqual(visible, expected, states.join(', '))
+      }
+    }
+  })
+  await t.test('header drawer and submenu visibility match stock navigation', async t => {
+    const header = await browser.newPage({ offline: true, reducedMotion: 'reduce' })
+    t.after(() => header.close())
+    const fixture = readFileSync('node_modules/@uswds/uswds/packages/usa-nav/src/test/template.html', 'utf8')
+    const selectors = {
+      menu: '.usa-menu-btn', navigation: '.usa-nav', close: '.usa-nav__close',
+      item: '.usa-nav__primary-item', submenu: '.usa-nav__submenu', search: '.usa-search',
+    }
+    async function check(...states) {
+      for (const [name, selector] of Object.entries(selectors)) {
+        const { presentWhen } = declarations.header.anatomy.find(part => part.name === name)
+        const expected = presentWhen.states.every(state => states.includes(state))
+        assert.equal(await header.locator(selector).first().isVisible(), expected, name + ' in ' + states)
+      }
+    }
+    for (const width of [1023, 1024]) {
+      await header.setViewportSize({ width, height: 800 })
+      await render(header, fixture)
+      const states = []
+      if (width < 1024) {
+        states.push('mobile-navigation')
+        await check(...states)
+        await header.locator(selectors.menu).click()
+      }
+      await check(...states, 'navigation-visible')
+      await header.locator('.usa-accordion__button').first().click()
+      await check(...states, 'navigation-visible', 'submenu-expanded')
+      if (width < 1024) {
+        await header.locator(selectors.close).click()
+        await check(...states)
+      }
+    }
+  })
   await t.test('in-page navigation counts headings by their own computed styles', async () => {
     const { anatomy, options } = declarations['in-page-navigation']
     assert.equal(options.minimumHeadingCount.default, 2)

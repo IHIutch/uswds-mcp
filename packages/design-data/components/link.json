@@ -73,7 +73,6 @@
   "states": [
     {
       "name": "visited",
-      "trigger": "interaction",
       "description": "The browser recognizes a previously visited destination."
     },
     {

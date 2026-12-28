@@ -1,6 +1,8 @@
 const code = value => '`' + value + '`'
 const list = values => values.map(code).join(', ')
 
+const triggerLabels = { prop: 'Property', interaction: 'Interaction' }
+
 function table(headers, rows) {
   const row = cells => '| ' + cells.join(' | ') + ' |'
   return [row(headers), row(headers.map(() => '---')), ...rows.map(row)].join('\n')
@@ -65,7 +67,7 @@ description: ${JSON.stringify(description)}
     code(slot.name), slot.description + (slot.part && slot.part !== slot.name ? ' Appears in ' + code(slot.part) + '.' : ''),
   ])))
   if (states) page.push('## States', table(['State', 'Trigger', 'What happens'], states.map(state => [
-    code(state.name), state.trigger === 'prop' ? 'Property' : 'Interaction', state.description,
+    code(state.name), triggerLabels[state.trigger] ?? 'Unspecified', state.description,
   ])))
 
   page.push('## Accessibility', ...blocks('accessibility'))

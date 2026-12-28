@@ -22,6 +22,8 @@ Start with the question you have about the component.
 
 Option names describe design choices. Follow the **USWDS guidance** link on each page for the corresponding HTML attributes and CSS classes. A missing default means the declaration leaves it unspecified.
 
+In the states table, **Unspecified** means the declaration omits the trigger. Read the description to learn when the state applies. For example, [Step indicator labels](/components/step-indicator#states) depend on viewport width.
+
 ### Read the anatomy
 
 **Required** parts appear in every state and configuration. **Optional** parts can be omitted. **Conditional** parts appear only under the states or options in `presentWhen`. For example, the [Tooltip message](/components/tooltip#anatomy) appears only in the `visible` state.

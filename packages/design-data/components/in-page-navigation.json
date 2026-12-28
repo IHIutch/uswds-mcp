@@ -98,12 +98,10 @@
   "states": [
     {
       "name": "visible",
-      "trigger": "prop",
       "description": "The heading count met minimumHeadingCount at initialization and the viewport is at or above the tablet breakpoint."
     },
     {
       "name": "has-headings",
-      "trigger": "prop",
       "description": "At least one matching heading passed the style check. With a minimum of zero and no qualifying headings, only the navigation title is visible."
     }
   ],

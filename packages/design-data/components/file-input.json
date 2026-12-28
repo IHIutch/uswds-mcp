@@ -113,12 +113,10 @@
   "states": [
     {
       "name": "has-files",
-      "trigger": "interaction",
       "description": "One or more accepted files are selected."
     },
     {
       "name": "rejected",
-      "trigger": "interaction",
       "description": "A file failed the accept restriction. The input clears the selection and removes its previews."
     },
     {

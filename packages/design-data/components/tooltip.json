@@ -88,7 +88,6 @@
     },
     {
       "name": "hidden",
-      "trigger": "interaction",
       "description": "The description is dismissed."
     }
   ],

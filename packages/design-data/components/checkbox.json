@@ -41,7 +41,32 @@
     {
       "name": "control",
       "required": true,
+      "contains": [
+        "checkmark",
+        "dash"
+      ],
       "description": "Indicates whether the option is selected."
+    },
+    {
+      "name": "checkmark",
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "checked",
+          "determinate"
+        ]
+      },
+      "description": "Marks a selected choice."
+    },
+    {
+      "name": "dash",
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "indeterminate"
+        ]
+      },
+      "description": "Shows a mixed selection even when the input is checked."
     },
     {
       "name": "label",
@@ -72,7 +97,7 @@
   "states": [
     {
       "name": "checked",
-      "trigger": "interaction",
+      "trigger": "prop",
       "description": "This option is selected."
     },
     {
@@ -84,6 +109,10 @@
       "name": "indeterminate",
       "trigger": "prop",
       "description": "The control represents a mixed selection."
+    },
+    {
+      "name": "determinate",
+      "description": "The input is not indeterminate. Its checked property determines whether the checkmark appears."
     }
   ],
   "accessibility": {

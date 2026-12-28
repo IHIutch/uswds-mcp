@@ -137,12 +137,10 @@
     },
     {
       "name": "collapsed",
-      "trigger": "interaction",
       "description": "The list of choices is hidden."
     },
     {
       "name": "has-selection",
-      "trigger": "interaction",
       "description": "The field displays a default or confirmed choice. Editing the text hides the clear control until a choice is confirmed or restored."
     },
     {

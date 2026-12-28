@@ -17,5 +17,7 @@ export default {
     // Collapsed content is hidden, but its panel must still exist in the markup.
     return { ...part, name, required: contract.core.parts[name].required }
   }),
+  // Preserve the original disclosure triggers in the extended export only.
+  states: declaration.states.map(({ name, ...state }) => ({ name, trigger: 'interaction', ...state })),
   $extensions: { 'com.uswds-mcp': contract },
 }

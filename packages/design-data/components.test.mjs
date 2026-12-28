@@ -167,8 +167,8 @@ test('file input distinguishes previews, rejected file types and form validation
   const invalid = fixture('file-input', '~error')
   assert.ok(invalid.error && !invalid.accept)
   for (const [name, state, trigger] of [
-    ['preview', 'has-files', 'interaction'],
-    ['error', 'rejected', 'interaction'],
+    ['preview', 'has-files', undefined],
+    ['error', 'rejected', undefined],
     ['validation-message', 'invalid', 'prop'],
   ]) {
     assert.deepEqual(part('file-input', name).presentWhen, { states: [state] })
@@ -199,7 +199,41 @@ test('composite parts identify the USWDS components they embed', () => {
     ['memorable-date', 'year', 'text-input'],
     ['date-picker', 'field', 'text-input'],
     ['validation', 'field', 'text-input'],
+    ['validation', 'alert', 'alert'],
     ['language-selector', 'trigger', 'button'],
     ['collection', 'heading', 'link'],
   ]) assert.equal(part(host, name).component, child, host + '.' + name)
+})
+
+test('persistent and derived states do not imply an interaction or configurable property', () => {
+  for (const [id, names] of Object.entries({
+    accordion: ['expanded', 'collapsed'],
+    banner: ['expanded', 'collapsed'],
+    'language-selector': ['expanded', 'collapsed'],
+    modal: ['open', 'closed'],
+    'combo-box': ['collapsed', 'has-selection'],
+    'time-picker': ['collapsed', 'has-selection'],
+    'date-picker': ['collapsed'],
+    'character-count': ['over-limit'],
+    link: ['visited'],
+    tooltip: ['hidden'],
+    'in-page-navigation': ['visible', 'has-headings'],
+    'step-indicator': ['meets-minimum-width'],
+  })) {
+    for (const name of names)
+      assert.equal(components[id].states.find(s => s.name === name).trigger, undefined, id + '.' + name)
+  }
+  for (const id of ['checkbox', 'radio'])
+    assert.equal(components[id].states.find(s => s.name === 'checked').trigger, 'prop')
+})
+
+test('slots and visual groups identify the part enclosing their content', () => {
+  assert.deepEqual(part('header', 'navigation').contains, ['close', 'item', 'search'])
+  assert.deepEqual(part('header', 'search').presentWhen.options, { hasSearch: true })
+  assert.equal(components['button-group'].slots.find(slot => slot.name === 'button').part, 'item')
+  assert.deepEqual(part('input-prefix-suffix', 'group').contains, ['prefix', 'field', 'suffix'])
+  assert.ok(!part('range-slider', 'track').contains?.includes('thumb'))
+  assert.equal(part('validation', 'alert').required, false)
+  assert.deepEqual(part('validation', 'alert').contains, ['checklist'])
+  assert.equal(part('validation', 'checklist').required, true)
 })

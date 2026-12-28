@@ -47,6 +47,10 @@
       "type": "boolean",
       "default": false,
       "description": "Arrange dropdown links in multiple columns."
+    },
+    "hasSearch": {
+      "type": "boolean",
+      "description": "Include a search form in the navigation."
     }
   },
   "anatomy": [
@@ -56,8 +60,7 @@
       "contains": [
         "title",
         "menu",
-        "navigation",
-        "search"
+        "navigation"
       ],
       "description": "Groups the site identity and navigation."
     },
@@ -69,15 +72,38 @@
     {
       "name": "menu",
       "required": false,
+      "presentWhen": {
+        "states": [
+          "mobile-navigation"
+        ]
+      },
       "description": "Opens navigation on smaller screens."
     },
     {
       "name": "navigation",
       "required": false,
       "contains": [
-        "item"
+        "close",
+        "item",
+        "search"
       ],
+      "presentWhen": {
+        "states": [
+          "navigation-visible"
+        ]
+      },
       "description": "Organizes destinations when the header includes navigation."
+    },
+    {
+      "name": "close",
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "mobile-navigation",
+          "navigation-visible"
+        ]
+      },
+      "description": "Closes the navigation drawer."
     },
     {
       "name": "item",
@@ -85,17 +111,36 @@
       "contains": [
         "submenu"
       ],
+      "presentWhen": {
+        "states": [
+          "navigation-visible"
+        ]
+      },
       "description": "Links to a section or opens a submenu within the navigation."
     },
     {
       "name": "submenu",
       "required": false,
+      "presentWhen": {
+        "states": [
+          "navigation-visible",
+          "submenu-expanded"
+        ]
+      },
       "description": "Lists destinations within one section."
     },
     {
       "name": "search",
       "required": false,
       "component": "search",
+      "presentWhen": {
+        "states": [
+          "navigation-visible"
+        ],
+        "options": {
+          "hasSearch": true
+        }
+      },
       "description": "Offers a site search."
     }
   ],
@@ -119,6 +164,20 @@
       "name": "search",
       "part": "search",
       "description": "A search form."
+    }
+  ],
+  "states": [
+    {
+      "name": "mobile-navigation",
+      "description": "The header includes navigation and the viewport is below $theme-header-min-width (1024px by default)."
+    },
+    {
+      "name": "navigation-visible",
+      "description": "The header includes navigation and either the mobile drawer is open or the viewport is at or above $theme-header-min-width."
+    },
+    {
+      "name": "submenu-expanded",
+      "description": "The toggle for this navigation item has expanded its submenu."
     }
   ],
   "accessibility": {

@@ -37,6 +37,16 @@
       "description": "Identifies the value and its unit."
     },
     {
+      "name": "group",
+      "required": true,
+      "contains": [
+        "prefix",
+        "field",
+        "suffix"
+      ],
+      "description": "Frames the field and its affixes with a shared border that shows error or success feedback."
+    },
+    {
       "name": "prefix",
       "required": false,
       "description": "Appears before the value."

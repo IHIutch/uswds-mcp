@@ -147,6 +147,10 @@ try {
         if (option.minimum != null) assert.ok(row.includes('Minimum ' + option.minimum), path)
         for (const { value } of option.values ?? []) assert.ok(row.includes(value), path)
       }
+      for (const { name, trigger, description } of entry.states ?? []) {
+        const label = trigger === 'prop' ? 'Property' : trigger === 'interaction' ? 'Interaction' : 'Unspecified'
+        assert.ok(rows.includes(name + label + description), path + ' state ' + name)
+      }
       for (const [section, records] of Object.entries({
         options: Object.values(entry.options ?? {}), anatomy: entry.anatomy,
         'content-slots': entry.slots, states: entry.states,
