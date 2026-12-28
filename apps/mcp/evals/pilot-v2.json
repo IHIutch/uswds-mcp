@@ -1,0 +1,448 @@
+{
+  "manifest": {
+    "version": 1,
+    "dataset": "uswds-mcp-v2-decisions-v1",
+    "seed": "uswds-111-v1",
+    "trials": [
+      {
+        "caseId": "v2-decision-time-picker",
+        "pairId": "v2-decision-time-picker:1",
+        "condition": "A",
+        "id": "v2-decision-time-picker:1:A",
+        "repetition": 1
+      },
+      {
+        "caseId": "v2-decision-time-picker",
+        "pairId": "v2-decision-time-picker:1",
+        "condition": "B",
+        "id": "v2-decision-time-picker:1:B",
+        "repetition": 1
+      },
+      {
+        "caseId": "v2-decision-time-picker",
+        "pairId": "v2-decision-time-picker:2",
+        "condition": "B",
+        "id": "v2-decision-time-picker:2:B",
+        "repetition": 2
+      },
+      {
+        "caseId": "v2-decision-time-picker",
+        "pairId": "v2-decision-time-picker:2",
+        "condition": "A",
+        "id": "v2-decision-time-picker:2:A",
+        "repetition": 2
+      },
+      {
+        "caseId": "v2-decision-time-picker",
+        "pairId": "v2-decision-time-picker:3",
+        "condition": "A",
+        "id": "v2-decision-time-picker:3:A",
+        "repetition": 3
+      },
+      {
+        "caseId": "v2-decision-time-picker",
+        "pairId": "v2-decision-time-picker:3",
+        "condition": "B",
+        "id": "v2-decision-time-picker:3:B",
+        "repetition": 3
+      },
+      {
+        "caseId": "v2-decision-step-indicator",
+        "pairId": "v2-decision-step-indicator:1",
+        "condition": "B",
+        "id": "v2-decision-step-indicator:1:B",
+        "repetition": 1
+      },
+      {
+        "caseId": "v2-decision-step-indicator",
+        "pairId": "v2-decision-step-indicator:1",
+        "condition": "A",
+        "id": "v2-decision-step-indicator:1:A",
+        "repetition": 1
+      },
+      {
+        "caseId": "v2-decision-step-indicator",
+        "pairId": "v2-decision-step-indicator:2",
+        "condition": "B",
+        "id": "v2-decision-step-indicator:2:B",
+        "repetition": 2
+      },
+      {
+        "caseId": "v2-decision-step-indicator",
+        "pairId": "v2-decision-step-indicator:2",
+        "condition": "A",
+        "id": "v2-decision-step-indicator:2:A",
+        "repetition": 2
+      },
+      {
+        "caseId": "v2-decision-step-indicator",
+        "pairId": "v2-decision-step-indicator:3",
+        "condition": "B",
+        "id": "v2-decision-step-indicator:3:B",
+        "repetition": 3
+      },
+      {
+        "caseId": "v2-decision-step-indicator",
+        "pairId": "v2-decision-step-indicator:3",
+        "condition": "A",
+        "id": "v2-decision-step-indicator:3:A",
+        "repetition": 3
+      },
+      {
+        "caseId": "v2-decision-table",
+        "pairId": "v2-decision-table:1",
+        "condition": "B",
+        "id": "v2-decision-table:1:B",
+        "repetition": 1
+      },
+      {
+        "caseId": "v2-decision-table",
+        "pairId": "v2-decision-table:1",
+        "condition": "A",
+        "id": "v2-decision-table:1:A",
+        "repetition": 1
+      },
+      {
+        "caseId": "v2-decision-table",
+        "pairId": "v2-decision-table:2",
+        "condition": "A",
+        "id": "v2-decision-table:2:A",
+        "repetition": 2
+      },
+      {
+        "caseId": "v2-decision-table",
+        "pairId": "v2-decision-table:2",
+        "condition": "B",
+        "id": "v2-decision-table:2:B",
+        "repetition": 2
+      },
+      {
+        "caseId": "v2-decision-table",
+        "pairId": "v2-decision-table:3",
+        "condition": "A",
+        "id": "v2-decision-table:3:A",
+        "repetition": 3
+      },
+      {
+        "caseId": "v2-decision-table",
+        "pairId": "v2-decision-table:3",
+        "condition": "B",
+        "id": "v2-decision-table:3:B",
+        "repetition": 3
+      },
+      {
+        "caseId": "v2-decision-radio",
+        "pairId": "v2-decision-radio:1",
+        "condition": "B",
+        "id": "v2-decision-radio:1:B",
+        "repetition": 1
+      },
+      {
+        "caseId": "v2-decision-radio",
+        "pairId": "v2-decision-radio:1",
+        "condition": "A",
+        "id": "v2-decision-radio:1:A",
+        "repetition": 1
+      },
+      {
+        "caseId": "v2-decision-radio",
+        "pairId": "v2-decision-radio:2",
+        "condition": "A",
+        "id": "v2-decision-radio:2:A",
+        "repetition": 2
+      },
+      {
+        "caseId": "v2-decision-radio",
+        "pairId": "v2-decision-radio:2",
+        "condition": "B",
+        "id": "v2-decision-radio:2:B",
+        "repetition": 2
+      },
+      {
+        "caseId": "v2-decision-radio",
+        "pairId": "v2-decision-radio:3",
+        "condition": "B",
+        "id": "v2-decision-radio:3:B",
+        "repetition": 3
+      },
+      {
+        "caseId": "v2-decision-radio",
+        "pairId": "v2-decision-radio:3",
+        "condition": "A",
+        "id": "v2-decision-radio:3:A",
+        "repetition": 3
+      },
+      {
+        "caseId": "v2-decision-data-visualizations",
+        "pairId": "v2-decision-data-visualizations:1",
+        "condition": "A",
+        "id": "v2-decision-data-visualizations:1:A",
+        "repetition": 1
+      },
+      {
+        "caseId": "v2-decision-data-visualizations",
+        "pairId": "v2-decision-data-visualizations:1",
+        "condition": "B",
+        "id": "v2-decision-data-visualizations:1:B",
+        "repetition": 1
+      },
+      {
+        "caseId": "v2-decision-data-visualizations",
+        "pairId": "v2-decision-data-visualizations:2",
+        "condition": "B",
+        "id": "v2-decision-data-visualizations:2:B",
+        "repetition": 2
+      },
+      {
+        "caseId": "v2-decision-data-visualizations",
+        "pairId": "v2-decision-data-visualizations:2",
+        "condition": "A",
+        "id": "v2-decision-data-visualizations:2:A",
+        "repetition": 2
+      },
+      {
+        "caseId": "v2-decision-data-visualizations",
+        "pairId": "v2-decision-data-visualizations:3",
+        "condition": "B",
+        "id": "v2-decision-data-visualizations:3:B",
+        "repetition": 3
+      },
+      {
+        "caseId": "v2-decision-data-visualizations",
+        "pairId": "v2-decision-data-visualizations:3",
+        "condition": "A",
+        "id": "v2-decision-data-visualizations:3:A",
+        "repetition": 3
+      },
+      {
+        "caseId": "v2-decision-pagination",
+        "pairId": "v2-decision-pagination:1",
+        "condition": "A",
+        "id": "v2-decision-pagination:1:A",
+        "repetition": 1
+      },
+      {
+        "caseId": "v2-decision-pagination",
+        "pairId": "v2-decision-pagination:1",
+        "condition": "B",
+        "id": "v2-decision-pagination:1:B",
+        "repetition": 1
+      },
+      {
+        "caseId": "v2-decision-pagination",
+        "pairId": "v2-decision-pagination:2",
+        "condition": "B",
+        "id": "v2-decision-pagination:2:B",
+        "repetition": 2
+      },
+      {
+        "caseId": "v2-decision-pagination",
+        "pairId": "v2-decision-pagination:2",
+        "condition": "A",
+        "id": "v2-decision-pagination:2:A",
+        "repetition": 2
+      },
+      {
+        "caseId": "v2-decision-pagination",
+        "pairId": "v2-decision-pagination:3",
+        "condition": "A",
+        "id": "v2-decision-pagination:3:A",
+        "repetition": 3
+      },
+      {
+        "caseId": "v2-decision-pagination",
+        "pairId": "v2-decision-pagination:3",
+        "condition": "B",
+        "id": "v2-decision-pagination:3:B",
+        "repetition": 3
+      }
+    ],
+    "settings": {
+      "systemPrompts": [
+        "Answer concisely."
+      ],
+      "modelOptions": {
+        "store": false,
+        "max_output_tokens": 1500,
+        "reasoning": {
+          "effort": "low"
+        }
+      },
+      "turns": 4,
+      "maxCalls": 4,
+      "timeoutMs": 90000
+    },
+    "model": "gpt-5.4-mini-2026-03-17",
+    "host": {
+      "node": "v24.22.0",
+      "tanstack": "1.13.1",
+      "openaiAdapter": "1.3.0",
+      "provider": "https://api.openai.com/v1",
+      "otherTools": [],
+      "documentation": "none"
+    },
+    "build": "292591d186d4a47237b544ab6e869cbc5a998018",
+    "dataRelease": "3.14.0",
+    "catalogDigest": "9245cc81d082dc375ca842742122b9c77cf76e0e3f6b57bb9b1a7258eed20a6e",
+    "questions": [
+      {
+        "id": "v2-decision-time-picker",
+        "prompt": "Our appointment picker starts at midnight and uses default spacing. If I set the maximum to 00:00, will that leave just midnight? What about 00:01? Include the interval, count and last time for each.",
+        "promptRevision": "60ae8de37a8a13f064a0352f2ecb9823c9e018c70885a6bf6669cd5a1eee5b93",
+        "rubricRevision": "548811a57430e2daf6b37d12fb78a39f00fce2fb309732eca6edbea440916b21",
+        "targets": [
+          "time-picker"
+        ]
+      },
+      {
+        "id": "v2-decision-step-indicator",
+        "prompt": "We enabled step labels. Why are they missing at 639px? What changes at 640px in the stock theme? What happens to the heading?",
+        "promptRevision": "33ad67f1b32ac17f91466c84cb7967bbaf4ed7823ed130cceb20d1d0bdfb1f57",
+        "rubricRevision": "0f01de163a2ed12e6f603d59818560aa951d883c2083d21218d720f503655980",
+        "targets": [
+          "step-indicator"
+        ]
+      },
+      {
+        "id": "v2-decision-table",
+        "prompt": "Our stacked table hides column headings at 479px. Should I remove the header markup? How should I label the cells?",
+        "promptRevision": "a347aec9edcd52a5408452a02fb2300c9902667a8973ba18b5959b9ac0cf12dc",
+        "rubricRevision": "94bad948f744fdd305f942917b469b7d26e2581755db4330680d92edf2d86075",
+        "targets": [
+          "table"
+        ]
+      },
+      {
+        "id": "v2-decision-radio",
+        "prompt": "Applicants must choose exactly one contact method. How should I group and label the choices? Include the input names and IDs.",
+        "promptRevision": "cf619d56e23375e04c3e0c19628db8bd8e6cccfc825ae83a995d58d7f50cf9ed",
+        "rubricRevision": "0c0c5705ee832d9f23aeeb5ef6b5d52001290bf5e919592f73bb5a2d63332806",
+        "targets": [
+          "radio"
+        ]
+      },
+      {
+        "id": "v2-decision-data-visualizations",
+        "prompt": "Which built-in USWDS chart should I instantiate for a bar chart? How do I make its takeaway and data available?",
+        "promptRevision": "8fe3180b860eeffd42e1db7ba1c5830c2419c530f41212bbdfc8dc52ecb74086",
+        "rubricRevision": "72da54273a4ceb7ce2b665e786471d42cb559aa6aee959695e47bf6187e1cca0",
+        "targets": [
+          "data-visualizations"
+        ]
+      },
+      {
+        "id": "v2-decision-pagination",
+        "prompt": "Is Next guaranteed in unbounded pagination when I supply the current page as the last page? On desktop at page 10, compare an omitted total, 24 and 10.",
+        "promptRevision": "ccf5956859ed3c640039ca754cf9ec11fbefb08465a4b2be8d2dd4f1e944c875",
+        "rubricRevision": "e9c39eaef89ff974c7c6960f3b279ae2cbf31529ff27da7349c4753cd300fe63",
+        "targets": [
+          "pagination"
+        ]
+      }
+    ],
+    "budget": {
+      "maxRequests": 144,
+      "maxOutputTokens": 216000
+    },
+    "usageSource": "provider",
+    "tokenizer": null,
+    "contextUnit": "UTF-8 bytes",
+    "preflight": [
+      {
+        "id": "v2-decision-time-picker",
+        "component": "time-picker",
+        "rubricRevision": 1,
+        "promptRevision": 1,
+        "unresolved": [],
+        "eligible": true,
+        "outcome": "retrieved",
+        "supported": [
+          "step",
+          "zero"
+        ],
+        "unsupported": [
+          "day",
+          "minute"
+        ]
+      },
+      {
+        "id": "v2-decision-step-indicator",
+        "component": "step-indicator",
+        "rubricRevision": 1,
+        "promptRevision": 1,
+        "unresolved": [],
+        "eligible": true,
+        "outcome": "retrieved",
+        "supported": [
+          "narrow",
+          "wide",
+          "heading"
+        ],
+        "unsupported": []
+      },
+      {
+        "id": "v2-decision-table",
+        "component": "table",
+        "rubricRevision": 1,
+        "promptRevision": 1,
+        "unresolved": [],
+        "eligible": true,
+        "outcome": "retrieved",
+        "supported": [
+          "keep",
+          "hidden",
+          "match"
+        ],
+        "unsupported": []
+      },
+      {
+        "id": "v2-decision-radio",
+        "component": "radio",
+        "rubricRevision": 1,
+        "promptRevision": 1,
+        "unresolved": [],
+        "eligible": true,
+        "outcome": "retrieved",
+        "supported": [
+          "control",
+          "group",
+          "ids",
+          "label",
+          "legend"
+        ],
+        "unsupported": []
+      },
+      {
+        "id": "v2-decision-data-visualizations",
+        "component": "data-visualizations",
+        "rubricRevision": 1,
+        "promptRevision": 1,
+        "unresolved": [],
+        "eligible": true,
+        "outcome": "retrieved",
+        "supported": [
+          "guidance",
+          "narrative",
+          "data"
+        ],
+        "unsupported": []
+      },
+      {
+        "id": "v2-decision-pagination",
+        "component": "pagination",
+        "rubricRevision": 1,
+        "promptRevision": 1,
+        "unresolved": [],
+        "eligible": true,
+        "outcome": "retrieved",
+        "supported": [
+          "unknown",
+          "more",
+          "end"
+        ],
+        "unsupported": []
+      }
+    ]
+  },
+  "attempts": []
+}
