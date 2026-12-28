@@ -74,6 +74,28 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
   const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
   t.after(() => browser.close())
   const page = await browser.newPage({ offline: true })
+  await t.test('in-page navigation parts match the visible heading threshold', async () => {
+    const { anatomy, options } = declarations['in-page-navigation']
+    assert.equal(options.minimumHeadingCount.default, 2)
+    const one = '<h2>One</h2><h3 style="display:none">Hidden</h3>'
+    const two = one + '<h3>Two</h3>'
+    for (const [minimum, headings, states] of [
+      [undefined, one, ['has-headings']],
+      [undefined, two, ['visible', 'has-headings']],
+      [1, one, ['visible', 'has-headings']],
+      [3, two, ['has-headings']],
+      [0, '', ['visible']],
+    ]) {
+      const attr = minimum === undefined ? '' : `data-minimum-heading-count="${minimum}"`
+      await render(page, `<aside class="usa-in-page-nav" ${attr}></aside><main><h1>Title</h1>${headings}</main>`)
+      for (const name of ['heading', 'list', 'link']) {
+        const part = anatomy.find(p => p.name === name)
+        const expected = part.required || part.presentWhen.states.every(state => states.includes(state))
+        const element = page.locator('.usa-in-page-nav__' + name).first()
+        assert.equal(await element.isVisible(), expected, `${name} at minimum ${minimum ?? 'default'}`)
+      }
+    }
+  })
   await t.test('accordion content remains visible with CSS and no JavaScript', async () => {
     for (const { html } of core.examples) {
       await page.goto('about:blank')

@@ -16,7 +16,7 @@
     },
     {
       "type": "guideline",
-      "content": "Use meaningful section headings and leave the page title out of the list. The script fills the usa-in-page-nav aside with links to headings in the content region."
+      "content": "Use meaningful section headings and leave the page title out of the list. By default, USWDS builds the navigation when it finds at least two visible h2 or h3 headings in the main content."
     },
     {
       "type": "accessibility",
@@ -44,7 +44,7 @@
     "minimumHeadingCount": {
       "type": "integer",
       "default": 2,
-      "description": "Fewest headings needed to show the navigation."
+      "description": "Minimum number of visible headings matching headingElements needed to build the navigation."
     },
     "scrollOffset": {
       "type": "number",
@@ -54,20 +54,37 @@
   "anatomy": [
     {
       "name": "heading",
-      "required": true,
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "visible"
+        ]
+      },
       "description": "Names the outline."
     },
     {
       "name": "list",
-      "required": true,
+      "required": false,
       "contains": [
         "link"
       ],
+      "presentWhen": {
+        "states": [
+          "visible",
+          "has-headings"
+        ]
+      },
       "description": "Mirrors the selected heading hierarchy."
     },
     {
       "name": "link",
-      "required": true,
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "visible",
+          "has-headings"
+        ]
+      },
       "description": "Jumps to a section with the matching heading."
     }
   ],
@@ -76,6 +93,18 @@
       "name": "heading",
       "part": "heading",
       "description": "A title for the section links."
+    }
+  ],
+  "states": [
+    {
+      "name": "visible",
+      "trigger": "prop",
+      "description": "The number of visible headings that matched at initialization meets minimumHeadingCount, and the viewport is at or above the tablet breakpoint."
+    },
+    {
+      "name": "has-headings",
+      "trigger": "prop",
+      "description": "At least one visible heading matched headingElements. With a minimum of zero and no matching headings, only the navigation title is visible."
     }
   ],
   "accessibility": {
