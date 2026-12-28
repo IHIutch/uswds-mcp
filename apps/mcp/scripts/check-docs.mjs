@@ -125,6 +125,20 @@ try {
       assert.deepEqual(JSON.parse(content(one('pre'))), { component: entry.name })
       const text = content(main)
       for (const block of entry.documentBlocks) assert.ok(text.includes(block.content), path)
+      const items = elements(main).filter(n => n.tagName === 'li')
+      for (const part of entry.anatomy ?? []) {
+        const item = items.find(n => content(n).trimStart().startsWith(part.name + ' '))
+        assert.ok(item, path + ' ' + part.name)
+        if (part.component)
+          assert.ok(elements(item).some(n => attr(n, 'href') === '/components/' + part.component), path)
+        if (part.presentWhen) {
+          const line = content(item)
+          assert.ok(line.includes('Conditional') && line.includes('Shown only when'), path)
+          for (const state of part.presentWhen.states ?? []) assert.ok(line.includes(state), path)
+          for (const [option, value] of Object.entries(part.presentWhen.options ?? {}))
+            assert.ok(line.includes(option + ' is ' + [value].flat().join(' or ')), path)
+        }
+      }
       const rows = elements(main).filter(n => n.tagName === 'tr').map(content)
       for (const [name, option] of Object.entries(entry.options ?? {})) {
         const row = rows.find(r => r.startsWith(name + option.type))

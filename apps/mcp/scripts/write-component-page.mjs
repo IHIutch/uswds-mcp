@@ -16,18 +16,30 @@ function optionsTable(options) {
   }))
 }
 
-function anatomyList(parts) {
+function presence({ states = [], options = {} }) {
+  const conditions = states.map(code)
+  for (const [name, value] of Object.entries(options))
+    conditions.push(code(name) + ' is ' + [value].flat().map(code).join(' or '))
+  return ' Shown only when ' + conditions.join(' and ') + '.'
+}
+
+function anatomyList(parts, declarations) {
   const byName = new Map(parts.map(part => [part.name, part]))
   const children = new Set(parts.flatMap(part => part.contains ?? []))
   function render(part, indent = '') {
-    const status = part.required ? 'Required' : 'Optional'
-    const line = `${indent}- ${code(part.name)} <Badge type="info" text="${status}" /> ${part.description}`
+    const status = part.presentWhen ? 'Conditional' : part.required ? 'Required' : 'Optional'
+    let line = `${indent}- ${code(part.name)} <Badge type="info" text="${status}" /> ${part.description}`
+    if (part.presentWhen) line += presence(part.presentWhen)
+    if (part.component) {
+      const child = declarations[part.component]
+      line += ` See [${child.displayName}](/components/${child.name}).`
+    }
     return [line, ...(part.contains ?? []).map(child => render(byName.get(child), indent + '  '))].join('\n')
   }
   return parts.filter(part => !children.has(part.name)).map(part => render(part)).join('\n')
 }
 
-export function componentPage(entry, version) {
+export function componentPage(entry, { version, declarations, warning }) {
   const { name, displayName, description, meta, documentBlocks, implementations, options,
     anatomy, slots, states, accessibility } = entry
   const blocks = type => documentBlocks.filter(block => block.type === type).map(block => block.content)
@@ -42,13 +54,13 @@ description: ${JSON.stringify(description)}
     '## Usage', ...blocks('purpose'),
   ]
   for (const text of blocks('guideline')) {
-    page.push(name === 'input-mask' || name === 'validation' ? `::: warning\n${text}\n:::` : text)
+    page.push(text === warning ? `::: warning\n${text}\n:::` : text)
   }
   for (const block of documentBlocks.filter(block => block.type === 'do-dont'))
     page.push(block.content, table(['Do', 'Avoid'], [[block.do, block.dont]]))
 
   if (options) page.push('## Options', optionsTable(options))
-  if (anatomy) page.push('## Anatomy', anatomyList(anatomy))
+  if (anatomy) page.push('## Anatomy', anatomyList(anatomy, declarations))
   if (slots) page.push('## Content slots', table(['Slot', 'Content'], slots.map(slot => [
     code(slot.name), slot.description + (slot.part && slot.part !== slot.name ? ' Appears in ' + code(slot.part) + '.' : ''),
   ])))

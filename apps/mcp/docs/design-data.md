@@ -22,6 +22,12 @@ Start with the question you have about the component.
 
 Option names describe design choices. Follow the **USWDS guidance** link on each page for the corresponding HTML attributes and CSS classes. A missing default means the declaration leaves it unspecified.
 
+### Read the anatomy
+
+**Required** parts appear in every state and configuration. **Optional** parts can be omitted. **Conditional** parts appear only under the states or options in `presentWhen`. For example, the [Tooltip message](/components/tooltip#anatomy) appears only in the `visible` state.
+
+When one component contains another, the part’s `component` field links them. The [Date range picker](/components/date-range-picker#anatomy) uses two Date pickers, one for each end of the range.
+
 ## Look up a Button
 
 Suppose you’re choosing a style for a secondary action. You can look up the available Button variants without sending any HTML.
@@ -77,9 +83,11 @@ The declarations follow Adobe’s [component format](https://opensource.adobe.co
 
 Fields vary by component. For example, [Data visualizations](/components/data-visualizations) provides guidance only. Its declaration omits `implementations` and `anatomy`. Treat missing fields as unspecified.
 
-## Accordion’s extended file
+## Accordion’s extended file {#accordion-s-extended-file}
 
 The [plain Accordion JSON](/design-data/components/accordion.json) follows the same format as Button. The separate [Accordion contract](/accordion) adds markup rules, test scenarios and Sass settings under `$extensions`. The catalog and `/mcp/v2` serve the plain file.
+
+The contract keeps the v1 names `root`, `allowMultiple` and `bordered`. Their plain equivalents are `container`, `isMultiselectable` and `isBordered`. The contract requires a panel in the markup even when collapsed. The visual declaration shows the panel only when expanded.
 
 ## Maintain the catalog
 
