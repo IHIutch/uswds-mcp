@@ -1,10 +1,15 @@
 # Does MCP v2 improve six USWDS decisions?
 
-**Awaiting spend approval and human review.** On 2026-12-28 the local Worker
+**Live collection complete. Blind human review pending.** On 2026-12-28 the local Worker
 passed both delivery probes, including rejection and recovery. All six lookups
 were eligible. The scripted rehearsal exercised 36 slots, packet preparation
-and offline scoring. **Zero live attempts, zero graded pairs, no effect estimate.**
-Benefits, harms, uptake, latency and actual usage remain unknown.
+and offline scoring.
+The approved live run completed all 36 scheduled IDs exactly once across
+18 pairs on 2026-12-28. No retries or missing answers. Provider usage totaled
+39,587 tokens and summed trial time was 109.222 seconds. The runner did
+not record billed dollars. All 36 answers entered the shuffled review packet.
+**Zero graded pairs.** Benefits, harms and the effect estimate remain unknown.
+Keep condition breakdowns and tool traces sealed until grades are final.
 
 ## Frozen inputs
 
