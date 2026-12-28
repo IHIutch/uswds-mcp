@@ -5,6 +5,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createServer } from 'node:http'
 import test from 'node:test'
+import { syncDecisions, publish } from '../evals/langfuse-v2.mjs'
+import { decisions } from '../evals/rubrics-v2.mjs'
 import { cases } from '../evals/cases.mjs'
 import { runExperiment, syncDataset, withTracing } from '../evals/langfuse.mjs'
 
@@ -20,7 +22,7 @@ test('Langfuse sync and experiments use the SDK against a local HTTP stand-in', 
     for await (const chunk of req) chunks.push(chunk)
     const json = () => JSON.parse(Buffer.concat(chunks).toString())
     res.setHeader('content-type', 'application/json')
-    if (path.endsWith('/datasets/uswds-mcp')) {
+    if (path.includes('/datasets/')) {
       if (!dataset) res.statusCode = 404
       res.end(JSON.stringify(dataset ?? { message: 'Not found' }))
     } else if (path.endsWith('/datasets')) {
@@ -75,6 +77,21 @@ test('Langfuse sync and experiments use the SDK against a local HTTP stand-in', 
     await assert.rejects(runExperiment(lf, selected, metadata, () => ({ failures: [] })), { statusCode: 400 })
     scoreStatus = 207
     await assert.rejects(runExperiment(lf, selected, metadata, () => ({ failures: [] })), /did not accept all/)
+    dataset = undefined
+    items.clear()
+    assert.equal(await syncDecisions(lf), 6)
+    assert.equal(await syncDecisions(lf), 0)
+    assert.equal(dataset.name, 'uswds-mcp-v2-decisions-v1')
+    const caseId = decisions[0].id
+    const trial = { caseId, id: caseId + ':1:B', pairId: caseId + ':1', condition: 'B',
+      answerId: 'opaque', decision: 'pass', scoreVersion: 1 }
+    const report = { manifest: metadata, runId: 'local', trials: [trial] }
+    await assert.rejects(publish(lf, report), /did not accept all/)
+    scoreStatus = 202
+    assert.equal((await publish(lf, report)).length, 1)
+    assert.equal(scores.pop().name, 'v2_answer_passed')
+    items.values().next().value.input = 'stale'
+    await assert.rejects(publish(lf, report), /stale/)
   })
   assert.ok(traces > 0)
   for (const score of scores) {
