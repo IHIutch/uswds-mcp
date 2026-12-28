@@ -20,7 +20,7 @@ at the same build. Stock paths below are relative to @uswds/uswds 3.14.0 package
 | Step indicator | usa-step-indicator template and stock styles, 639/640px | 0/3 |
 | Table | usa-table stacked template and 479/480px browser check | 0/3 |
 | Radio buttons | usa-radio/src/usa-radio.twig lines 1–26 and stock interaction checks | 0/3 |
-| Data visualizations | [General guidance and Bar charts](https://designsystem.digital.gov/components/data-visualizations/), checked 2026-12-28, mutable web source | 0/3 |
+| Data visualizations | [General guidance and Bar charts](https://designsystem.digital.gov/components/data-visualizations/), [pinned guidance](https://github.com/uswds/uswds-site/blob/af13d80f071c3d897bee422f51954d9d7d156474/_components/data-visualizations/data-visualizations.md#L64-L70) and [bar chart table](https://github.com/uswds/uswds-site/blob/af13d80f071c3d897bee422f51954d9d7d156474/_components/data-visualizations/data-visualizations.md#L412-L442) | 0/3 |
 | Pagination | usa-pagination/src/usa-pagination.twig lines 21–31 and desktop browser check | 0/3 |
 
 The Time picker declaration states the 30-minute default and midnight exception.
@@ -64,7 +64,7 @@ Keep the same shell. Run the offline commands first.
 
 ```sh
 plan="$PWD/apps/mcp/evals/pilot-v2.json"
-pilot=$(mktemp -d)
+pilot=$(mktemp -d "$HOME/uswds-pilot-111.XXXXXXXX")
 git clone --quiet --no-checkout . "$pilot"
 cd "$pilot"
 git checkout --detach 292591d186d4a47237b544ab6e869cbc5a998018
@@ -76,8 +76,7 @@ pnpm eval:v2:pairs --decisions --seed uswds-111-v1
 
 Only after approval, with OPENAI_API_KEY supplied privately, run once.
 The runner rebuilds and compares the manifest before inference. Preserve this
-private directory securely through review. Move it out of temporary storage
-for retention. Never overwrite an existing run.
+private directory securely through review. Never overwrite an existing run.
 
 ```sh
 umask 077
