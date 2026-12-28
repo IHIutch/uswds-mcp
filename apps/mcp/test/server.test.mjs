@@ -74,20 +74,23 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
   const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
   t.after(() => browser.close())
   const page = await browser.newPage({ offline: true })
-  await t.test('in-page navigation parts match the visible heading threshold', async () => {
+  await t.test('in-page navigation counts headings by their own computed styles', async () => {
     const { anatomy, options } = declarations['in-page-navigation']
     assert.equal(options.minimumHeadingCount.default, 2)
-    const one = '<h2>One</h2><h3 style="display:none">Hidden</h3>'
+    const one = '<h2>One</h2><h3 style="display:none">Hidden</h3><h3 style="visibility:hidden">Invisible</h3>'
     const two = one + '<h3>Two</h3>'
-    for (const [minimum, headings, states] of [
-      [undefined, one, ['has-headings']],
-      [undefined, two, ['visible', 'has-headings']],
-      [1, one, ['visible', 'has-headings']],
-      [3, two, ['has-headings']],
-      [0, '', ['visible']],
+    const nested = one + '<section hidden><h2>Nested</h2></section>'
+    for (const [minimum, headings, states, links] of [
+      [undefined, one, ['has-headings'], []],
+      [undefined, two, ['visible', 'has-headings'], ['One', 'Two']],
+      [undefined, nested, ['visible', 'has-headings'], ['One', 'Nested']],
+      [1, one, ['visible', 'has-headings'], ['One']],
+      [3, two, ['has-headings'], []],
+      [0, '', ['visible'], []],
     ]) {
       const attr = minimum === undefined ? '' : `data-minimum-heading-count="${minimum}"`
       await render(page, `<aside class="usa-in-page-nav" ${attr}></aside><main><h1>Title</h1>${headings}</main>`)
+      assert.deepEqual(await page.locator('.usa-in-page-nav__link').allTextContents(), links)
       for (const name of ['heading', 'list', 'link']) {
         const part = anatomy.find(p => p.name === name)
         const expected = part.required || part.presentWhen.states.every(state => states.includes(state))
