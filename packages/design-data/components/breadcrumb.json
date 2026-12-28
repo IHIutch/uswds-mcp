@@ -1,0 +1,102 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/breadcrumb.json",
+  "specVersion": "1.0.0-draft",
+  "name": "breadcrumb",
+  "displayName": "Breadcrumb",
+  "description": "Show where the current page sits in the site hierarchy.",
+  "meta": {
+    "category": "navigation",
+    "documentationUrl": "https://designsystem.digital.gov/components/breadcrumb/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Give visitors who land on an interior page a path back to broader sections."
+    },
+    {
+      "type": "guideline",
+      "content": "Follow the site structure. Omit the trail on the home page and keep link labels consistent with page titles."
+    },
+    {
+      "type": "accessibility",
+      "content": "Label the navigation landmark and use an ordered list. Mark the current item with aria-current=\"page\" and keep separators out of accessible names."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-breadcrumb",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "isTruncated": {
+      "type": "boolean",
+      "default": false,
+      "description": "At the stock breakpoint of 480px and above, keep the trail on one line and truncate overflow with an ellipsis. Below 480px, only the parent link is visible regardless of this setting. Keep the full trail in the markup."
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The trail in order from the broadest section to the current page.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "The page or section title."
+          },
+          "href": {
+            "type": "string",
+            "description": "The destination for a linked ancestor."
+          },
+          "isCurrent": {
+            "type": "boolean",
+            "description": "Marks the current page with aria-current=\"page\"."
+          }
+        },
+        "required": [
+          "label"
+        ]
+      }
+    }
+  },
+  "anatomy": [
+    {
+      "name": "list",
+      "required": true,
+      "contains": [
+        "item"
+      ],
+      "description": "Orders the path from broadest to most specific."
+    },
+    {
+      "name": "item",
+      "required": true,
+      "contains": [
+        "link"
+      ],
+      "description": "Represents one level of the hierarchy."
+    },
+    {
+      "name": "link",
+      "required": false,
+      "description": "Returns to an ancestor page."
+    }
+  ],
+  "slots": [
+    {
+      "name": "default",
+      "part": "item",
+      "collection": "items",
+      "min": 1,
+      "description": "Each entry represents one level of the hierarchy."
+    }
+  ],
+  "accessibility": {
+    "intents": [
+      "navigate"
+    ]
+  }
+}

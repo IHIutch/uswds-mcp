@@ -1,0 +1,113 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/in-page-navigation.json",
+  "specVersion": "1.0.0-draft",
+  "name": "in-page-navigation",
+  "displayName": "In-page navigation",
+  "description": "Jump to sections within a long page.",
+  "meta": {
+    "category": "navigation",
+    "documentationUrl": "https://designsystem.digital.gov/components/in-page-navigation/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Turn headings in the main content into an outline of the page."
+    },
+    {
+      "type": "guideline",
+      "content": "By default, USWDS builds the navigation when it counts at least two h2 or h3 headings in the main content. It skips a heading if its computed display is none or its computed visibility is hidden. A heading inside a hidden container can still count and get a link. Exclude hidden sections from the content region or hide their headings directly before initialization."
+    },
+    {
+      "type": "accessibility",
+      "content": "Place the navigation before the main content in keyboard order. Check that following a link moves focus to the corresponding section."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-in-page-navigation",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "headingElements": {
+      "type": "string",
+      "default": "h2 h3",
+      "description": "Space-separated heading levels to include."
+    },
+    "mainContentSelector": {
+      "type": "string",
+      "default": "main",
+      "description": "Selector for the content to scan."
+    },
+    "minimumHeadingCount": {
+      "type": "integer",
+      "default": 2,
+      "description": "Minimum number of matching headings left after USWDS checks each heading’s computed styles."
+    },
+    "scrollOffset": {
+      "type": "number",
+      "description": "Offset in pixels when jumping to a section."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "heading",
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "visible"
+        ]
+      },
+      "description": "Names the outline."
+    },
+    {
+      "name": "list",
+      "required": false,
+      "contains": [
+        "link"
+      ],
+      "presentWhen": {
+        "states": [
+          "visible",
+          "has-headings"
+        ]
+      },
+      "description": "Mirrors the selected heading hierarchy."
+    },
+    {
+      "name": "link",
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "visible",
+          "has-headings"
+        ]
+      },
+      "description": "Jumps to a section with the matching heading."
+    }
+  ],
+  "slots": [
+    {
+      "name": "heading",
+      "part": "heading",
+      "description": "A title for the section links."
+    }
+  ],
+  "states": [
+    {
+      "name": "visible",
+      "description": "The heading count met minimumHeadingCount at initialization and the viewport is at or above the tablet breakpoint."
+    },
+    {
+      "name": "has-headings",
+      "description": "At least one matching heading passed the style check. With a minimum of zero and no qualifying headings, only the navigation title is visible."
+    }
+  ],
+  "accessibility": {
+    "intents": [
+      "navigate"
+    ]
+  }
+}

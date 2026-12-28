@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict'
+import { schemaLocation, schemas, tokenTypes, validateAdobe } from './adobe-schemas.mjs'
+import { cascades, tokens, relationshipSets } from '../dataset.mjs'
+import { components } from '../components.mjs'
+
+const checkUpstream = process.argv.includes('--upstream')
+
+async function read(url) {
+  const response = await fetch(url, { signal: AbortSignal.timeout(20000) })
+  if (!response.ok) throw new Error(`${url} returned ${response.status}`)
+  return response.json()
+}
+
+await Promise.all([...schemas].map(async ([name, schema]) => {
+  assert.equal(schema.$id, new URL(schemaLocation(name).relativeUrl, schemas.get('component').$id).href)
+  if (checkUpstream)
+    assert.deepEqual(await read(schema.$id), schema, 'Adobe draft changed for ' + name)
+}))
+
+function validate(name, records) {
+  validateAdobe(name, records)
+  console.log(`Verified ${records.length} × ${name}`)
+}
+
+console.log(`Verified ${Object.keys(components).length} × component with states and anatomy`)
+validate('cascade-file', cascades)
+validate('value-types/color', tokens.filter(token => token.name.property === 'color' && 'value' in token).map(token => token.value))
+validate('relationship', relationshipSets)
+
+for (const type of tokenTypes)
+  validate(type, tokens.filter(token => token.$schema === schemas.get(type).$id))

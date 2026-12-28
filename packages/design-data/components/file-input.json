@@ -1,0 +1,139 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/file-input.json",
+  "specVersion": "1.0.0-draft",
+  "name": "file-input",
+  "displayName": "File input",
+  "description": "Attach files to a form.",
+  "meta": {
+    "category": "inputs",
+    "documentationUrl": "https://designsystem.digital.gov/components/file-input/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Let people browse for files or drop them into a selection area."
+    },
+    {
+      "type": "guideline",
+      "content": "State which documents and file types are needed. The control sends files on form submission and can show a preview before submission."
+    },
+    {
+      "type": "accessibility",
+      "content": "Label the native file input and connect hints or errors with aria-describedby. Make sure browsing for files still works with the keyboard and without JavaScript."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-file-input",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "isMultiple": {
+      "type": "boolean",
+      "default": false,
+      "description": "Allow more than one file."
+    },
+    "accept": {
+      "type": "string",
+      "description": "File extensions or media types accepted by the chooser."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "label",
+      "required": true,
+      "description": "Identifies the requested document."
+    },
+    {
+      "name": "hint",
+      "required": false,
+      "description": "Explains file requirements."
+    },
+    {
+      "name": "validation-message",
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "invalid"
+        ]
+      },
+      "description": "Shows the form’s validation message above the input."
+    },
+    {
+      "name": "field",
+      "required": true,
+      "description": "Accepts files through the native chooser or enhanced drop target."
+    },
+    {
+      "name": "preview",
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "has-files"
+        ]
+      },
+      "description": "Shows a name and thumbnail or file icon for each selected file."
+    },
+    {
+      "name": "error",
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "rejected"
+        ]
+      },
+      "description": "Reports that a selected file has an unsupported type."
+    }
+  ],
+  "slots": [
+    {
+      "name": "label",
+      "part": "label",
+      "description": "The document name."
+    },
+    {
+      "name": "hint",
+      "part": "hint",
+      "description": "Accepted formats or other requirements."
+    },
+    {
+      "name": "validation-message",
+      "part": "validation-message",
+      "description": "A correction supplied by the form."
+    },
+    {
+      "name": "error",
+      "part": "error",
+      "description": "An optional replacement for the built-in file type rejection message."
+    }
+  ],
+  "states": [
+    {
+      "name": "has-files",
+      "description": "One or more accepted files are selected."
+    },
+    {
+      "name": "rejected",
+      "description": "A file failed the accept restriction. The input clears the selection and removes its previews."
+    },
+    {
+      "name": "invalid",
+      "trigger": "prop",
+      "description": "The form marks the field as invalid, independently of file type checks."
+    },
+    {
+      "name": "disabled",
+      "trigger": "prop",
+      "description": "File selection is unavailable."
+    }
+  ],
+  "accessibility": {
+    "intents": [
+      "choose"
+    ],
+    "focusable": true
+  }
+}

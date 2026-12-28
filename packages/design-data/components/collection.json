@@ -1,0 +1,184 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/collection.json",
+  "specVersion": "1.0.0-draft",
+  "name": "collection",
+  "displayName": "Collection",
+  "description": "List related resources with links and supporting details.",
+  "meta": {
+    "category": "containers",
+    "documentationUrl": "https://designsystem.digital.gov/components/collection/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Help people choose an article, event or resource from a short set."
+    },
+    {
+      "type": "guideline",
+      "content": "Keep the list compact. Include only details that help distinguish the items, such as a date, source or topic."
+    },
+    {
+      "type": "accessibility",
+      "content": "Use an unordered list, choose heading levels that fit the page and give each destination a distinct link name."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-collection",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "isCondensed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Reduce spacing for a collection of headings."
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Resources in display order.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "heading": {
+            "type": "string",
+            "description": "The linked title."
+          },
+          "href": {
+            "type": "string",
+            "description": "The destination of the heading link."
+          },
+          "description": {
+            "type": "string",
+            "description": "A brief summary of the resource."
+          },
+          "media": {
+            "type": "object",
+            "description": "Supply either an image with src and alt or a calendar date.",
+            "properties": {
+              "src": {
+                "type": "string",
+                "description": "Image URL."
+              },
+              "alt": {
+                "type": "string",
+                "description": "Alternative text for the image. Use an empty string for a decorative image."
+              },
+              "date": {
+                "type": "string",
+                "description": "Date or timestamp for the calendar display."
+              }
+            },
+            "oneOf": [
+              {
+                "required": [
+                  "src",
+                  "alt"
+                ],
+                "properties": {
+                  "date": false
+                }
+              },
+              {
+                "required": [
+                  "date"
+                ],
+                "properties": {
+                  "src": false,
+                  "alt": false
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "type": "array",
+            "description": "Groups of related details, such as attribution and topics.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "Accessible name for the group."
+                },
+                "items": {
+                  "type": "array",
+                  "description": "Individual details, such as an author, date or tag.",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "label",
+                "items"
+              ]
+            }
+          }
+        },
+        "required": [
+          "heading",
+          "href"
+        ]
+      }
+    }
+  },
+  "anatomy": [
+    {
+      "name": "list",
+      "required": true,
+      "contains": [
+        "item"
+      ],
+      "description": "Collects related resources."
+    },
+    {
+      "name": "item",
+      "required": true,
+      "contains": [
+        "media",
+        "heading",
+        "description",
+        "metadata"
+      ],
+      "description": "Summarizes one destination."
+    },
+    {
+      "name": "media",
+      "required": false,
+      "description": "Shows a thumbnail or date."
+    },
+    {
+      "name": "heading",
+      "required": true,
+      "component": "link",
+      "description": "Links to the resource."
+    },
+    {
+      "name": "description",
+      "required": false,
+      "description": "Summarizes its content."
+    },
+    {
+      "name": "metadata",
+      "required": false,
+      "description": "Shows details such as author, date or topic."
+    }
+  ],
+  "slots": [
+    {
+      "name": "default",
+      "part": "item",
+      "collection": "items",
+      "min": 1,
+      "description": "Each entry links to one resource."
+    }
+  ],
+  "accessibility": {
+    "intents": [
+      "navigate"
+    ]
+  }
+}

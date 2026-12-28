@@ -1,0 +1,136 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/accordion.json",
+  "specVersion": "1.0.0-draft",
+  "name": "accordion",
+  "displayName": "Accordion",
+  "description": "Show and hide sections of content.",
+  "meta": {
+    "category": "disclosure",
+    "documentationUrl": "https://designsystem.digital.gov/components/accordion/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Let people expand a section to read its contents and collapse it when they are done."
+    },
+    {
+      "type": "guideline",
+      "content": "Use an accordion when space is limited and visitors can find the few sections they need by scanning the headings."
+    },
+    {
+      "type": "guideline",
+      "content": "Keep short content visible. If most people need every section or need to compare them side by side, use headings and ordinary text."
+    },
+    {
+      "type": "do-dont",
+      "content": "Name each section for what someone will find inside. Make the full heading button clickable and leave space between it and the first link or control in the panel.",
+      "do": "Documents to bring to your appointment",
+      "dont": "Learn more"
+    },
+    {
+      "type": "accessibility",
+      "content": "Choose a heading level that fits the page outline. Put a native button inside each heading. Give its panel a page-unique ID and use that ID in aria-controls. Let aria-expanded convey the state without adding it to the label."
+    },
+    {
+      "type": "accessibility",
+      "content": "Leave panels visible in the initial HTML so people can read them if JavaScript fails. Let USWDS apply hidden during initialization."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-accordion",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "isMultiselectable": {
+      "type": "boolean",
+      "default": false,
+      "description": "Keep other panels open when opening a panel."
+    },
+    "isBordered": {
+      "type": "boolean",
+      "default": false,
+      "description": "Draw a border around each panel."
+    },
+    "iconPosition": {
+      "type": "string",
+      "values": [
+        {
+          "value": "start"
+        },
+        {
+          "value": "end"
+        }
+      ],
+      "description": "Override the theme’s icon position for this accordion. Start and end follow the reading direction."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "container",
+      "required": true,
+      "contains": [
+        "heading",
+        "content"
+      ],
+      "description": "Groups the sections that share an expansion policy."
+    },
+    {
+      "name": "heading",
+      "required": true,
+      "contains": [
+        "trigger"
+      ],
+      "description": "Introduces a section."
+    },
+    {
+      "name": "trigger",
+      "required": true,
+      "description": "Toggles the associated panel."
+    },
+    {
+      "name": "content",
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "expanded"
+        ]
+      },
+      "description": "Holds the section’s collapsible content."
+    }
+  ],
+  "slots": [
+    {
+      "name": "trigger",
+      "part": "trigger",
+      "description": "The section label."
+    },
+    {
+      "name": "content",
+      "part": "content",
+      "description": "The section body."
+    }
+  ],
+  "states": [
+    {
+      "name": "expanded",
+      "description": "The associated panel is visible."
+    },
+    {
+      "name": "collapsed",
+      "description": "The associated panel is hidden."
+    }
+  ],
+  "accessibility": {
+    "intents": [
+      "expand",
+      "collapse"
+    ],
+    "keyboardIntents": [
+      "activate"
+    ]
+  }
+}

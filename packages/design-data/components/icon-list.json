@@ -1,0 +1,124 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/icon-list.json",
+  "specVersion": "1.0.0-draft",
+  "name": "icon-list",
+  "displayName": "Icon list",
+  "description": "Reinforce each list item with a leading icon.",
+  "meta": {
+    "category": "containers",
+    "documentationUrl": "https://designsystem.digital.gov/components/icon-list/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Make features or recommendations easier to scan."
+    },
+    {
+      "type": "guideline",
+      "content": "Choose icons that support each item’s text. Use an ordered list for instructions that depend on sequence."
+    },
+    {
+      "type": "accessibility",
+      "content": "Keep the meaning in the words. Hide redundant icons from assistive technology and check their contrast."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-icon-list",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "color": {
+      "type": "string",
+      "description": "USWDS color token for the list icons."
+    },
+    "size": {
+      "type": "string",
+      "description": "Type size token used to scale the list."
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "description": "List entries in reading order.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "icon": {
+            "type": "object",
+            "description": "The leading icon.",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Symbol name in the USWDS sprite."
+              },
+              "color": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Color token for this icon. Omit or set to null to inherit the list color."
+              },
+              "utilities": {
+                "type": "string",
+                "description": "Space-separated utility classes for the icon."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "content": {
+            "type": "string",
+            "description": "Text or rich content, such as a heading and paragraph."
+          }
+        },
+        "required": [
+          "icon",
+          "content"
+        ]
+      }
+    }
+  },
+  "anatomy": [
+    {
+      "name": "list",
+      "required": true,
+      "contains": [
+        "item"
+      ],
+      "description": "Groups the related items."
+    },
+    {
+      "name": "item",
+      "required": true,
+      "contains": [
+        "icon",
+        "content"
+      ],
+      "description": "Pairs a visual cue with text."
+    },
+    {
+      "name": "icon",
+      "required": true,
+      "component": "icon",
+      "description": "Reinforces the item’s meaning."
+    },
+    {
+      "name": "content",
+      "required": true,
+      "description": "States the full message."
+    }
+  ],
+  "slots": [
+    {
+      "name": "default",
+      "part": "item",
+      "collection": "items",
+      "min": 1,
+      "description": "Pair each icon with its message."
+    }
+  ]
+}

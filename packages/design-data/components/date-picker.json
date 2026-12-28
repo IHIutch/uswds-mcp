@@ -1,0 +1,196 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/date-picker.json",
+  "specVersion": "1.0.0-draft",
+  "name": "date-picker",
+  "displayName": "Date picker",
+  "description": "Enter one date or choose it from a calendar.",
+  "meta": {
+    "category": "inputs",
+    "documentationUrl": "https://designsystem.digital.gov/components/date-picker/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Let people check weekdays and nearby dates while scheduling an event."
+    },
+    {
+      "type": "guideline",
+      "content": "Keep direct text entry available. Use memorable date fields when someone already knows the date."
+    },
+    {
+      "type": "accessibility",
+      "content": "Associate the label and format hint with the input. Check that arrow keys move by day or week and Escape closes the calendar. Keep submission separate from selection."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-date-picker",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "minDate": {
+      "type": "string",
+      "description": "Earliest available date in YYYY-MM-DD format."
+    },
+    "maxDate": {
+      "type": "string",
+      "description": "Latest available date in YYYY-MM-DD format."
+    },
+    "defaultValue": {
+      "type": "string",
+      "description": "Initial date in YYYY-MM-DD format."
+    },
+    "rangeDate": {
+      "type": "string",
+      "description": "Other endpoint of a highlighted range in YYYY-MM-DD format."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "label",
+      "required": true,
+      "description": "Identifies the date being requested."
+    },
+    {
+      "name": "hint",
+      "required": false,
+      "description": "Shows the expected format."
+    },
+    {
+      "name": "field",
+      "required": true,
+      "component": "text-input",
+      "description": "Accepts a typed date."
+    },
+    {
+      "name": "toggle",
+      "required": true,
+      "description": "Opens or closes the calendar."
+    },
+    {
+      "name": "calendar",
+      "required": false,
+      "contains": [
+        "navigation",
+        "year-range-navigation",
+        "day",
+        "month",
+        "year"
+      ],
+      "presentWhen": {
+        "states": [
+          "expanded"
+        ]
+      },
+      "description": "Displays the current date, month or year selection view."
+    },
+    {
+      "name": "navigation",
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "expanded",
+          "choosing-day"
+        ]
+      },
+      "description": "Changes the displayed month or year."
+    },
+    {
+      "name": "year-range-navigation",
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "expanded",
+          "choosing-year"
+        ]
+      },
+      "description": "Moves to the previous or next set of 12 years."
+    },
+    {
+      "name": "day",
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "expanded",
+          "choosing-day"
+        ]
+      },
+      "description": "Represents a date in the calendar."
+    },
+    {
+      "name": "month",
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "expanded",
+          "choosing-month"
+        ]
+      },
+      "description": "Chooses the month to display."
+    },
+    {
+      "name": "year",
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "expanded",
+          "choosing-year"
+        ]
+      },
+      "description": "Chooses the year to display."
+    }
+  ],
+  "slots": [
+    {
+      "name": "label",
+      "part": "label",
+      "description": "The date prompt."
+    },
+    {
+      "name": "hint",
+      "part": "hint",
+      "description": "An example or date format."
+    }
+  ],
+  "states": [
+    {
+      "name": "expanded",
+      "trigger": "interaction",
+      "description": "The calendar is open."
+    },
+    {
+      "name": "collapsed",
+      "description": "The calendar is closed."
+    },
+    {
+      "name": "choosing-day",
+      "trigger": "interaction",
+      "description": "The calendar shows dates for the displayed month."
+    },
+    {
+      "name": "choosing-month",
+      "trigger": "interaction",
+      "description": "The calendar shows a grid of months."
+    },
+    {
+      "name": "choosing-year",
+      "trigger": "interaction",
+      "description": "The calendar shows a range of years."
+    }
+  ],
+  "accessibility": {
+    "intents": [
+      "input",
+      "choose",
+      "expand",
+      "collapse"
+    ],
+    "keyboardIntents": [
+      "activate",
+      "dismiss"
+    ]
+  }
+}

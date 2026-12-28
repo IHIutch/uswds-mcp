@@ -1,0 +1,168 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/combo-box.json",
+  "specVersion": "1.0.0-draft",
+  "name": "combo-box",
+  "displayName": "Combo box",
+  "description": "Filter a long list by typing and choose one result.",
+  "meta": {
+    "category": "inputs",
+    "documentationUrl": "https://designsystem.digital.gov/components/combo-box/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Help people find a known choice without scrolling through every option."
+    },
+    {
+      "type": "guideline",
+      "content": "Consider a combo box for more than 15 choices. USWDS reports difficulties with assistive technology and recommends considering a native select."
+    },
+    {
+      "type": "accessibility",
+      "content": "Provide a visible label for the underlying select. Keep submission separate from choosing a result. Test typing, moving through results and clearing the selection."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-combo-box",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "defaultValue": {
+      "type": "string",
+      "description": "Initially selected option value."
+    },
+    "placeholder": {
+      "type": "string",
+      "description": "Prompt displayed in the empty field."
+    },
+    "filter": {
+      "type": "string",
+      "description": "Pattern used to match the query to option text."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "label",
+      "required": true,
+      "description": "Names the choice."
+    },
+    {
+      "name": "field",
+      "required": true,
+      "description": "Shows the query or selected value."
+    },
+    {
+      "name": "toggle",
+      "required": true,
+      "description": "Opens or closes the list."
+    },
+    {
+      "name": "clear",
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "has-selection"
+        ]
+      },
+      "description": "Clears the displayed selection when the field is enabled."
+    },
+    {
+      "name": "list",
+      "required": false,
+      "contains": [
+        "option",
+        "message"
+      ],
+      "presentWhen": {
+        "states": [
+          "expanded"
+        ]
+      },
+      "description": "Shows the available choices or a message when the list is empty."
+    },
+    {
+      "name": "option",
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "expanded",
+          "has-results"
+        ]
+      },
+      "description": "Represents one selectable result."
+    },
+    {
+      "name": "message",
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "expanded",
+          "no-results"
+        ]
+      },
+      "description": "Explains that no results were found."
+    }
+  ],
+  "slots": [
+    {
+      "name": "label",
+      "part": "label",
+      "description": "The field name."
+    },
+    {
+      "name": "option",
+      "part": "option",
+      "description": "The text of a choice."
+    }
+  ],
+  "states": [
+    {
+      "name": "expanded",
+      "trigger": "interaction",
+      "description": "The list of choices is visible."
+    },
+    {
+      "name": "collapsed",
+      "description": "The list of choices is hidden."
+    },
+    {
+      "name": "has-results",
+      "trigger": "interaction",
+      "description": "The list offers at least one choice. With filtering disabled, it keeps all choices visible even if none match the query."
+    },
+    {
+      "name": "no-results",
+      "trigger": "interaction",
+      "description": "The list has no selectable options and displays a no-results message."
+    },
+    {
+      "name": "has-selection",
+      "description": "The field displays a default or confirmed choice. Editing the text hides the clear control until a choice is confirmed or restored."
+    },
+    {
+      "name": "disabled",
+      "trigger": "prop",
+      "description": "The field and its controls are marked unavailable."
+    }
+  ],
+  "accessibility": {
+    "role": "combobox",
+    "intents": [
+      "input",
+      "select",
+      "expand",
+      "collapse"
+    ],
+    "keyboardIntents": [
+      "expand",
+      "navigate-options",
+      "activate",
+      "collapse"
+    ],
+    "focusable": true
+  }
+}

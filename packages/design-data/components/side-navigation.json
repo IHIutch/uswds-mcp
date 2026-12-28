@@ -1,0 +1,111 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/side-navigation.json",
+  "specVersion": "1.0.0-draft",
+  "name": "side-navigation",
+  "displayName": "Side navigation",
+  "description": "Show a section’s hierarchy beside the page content.",
+  "meta": {
+    "category": "navigation",
+    "documentationUrl": "https://designsystem.digital.gov/components/side-navigation/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Help visitors move between nearby pages while keeping their place in the section."
+    },
+    {
+      "type": "guideline",
+      "content": "Use short link names. Test whether people can find lower items before expanding a deep or lengthy hierarchy."
+    },
+    {
+      "type": "accessibility",
+      "content": "Give the navigation landmark a distinct label. Use nested lists for child pages and keep the current location clear as people follow links."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-sidenav",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "description": "List links in reading order, starting at level 1. Place children directly after their parent and increase depth by only one level at a time.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "The link text."
+          },
+          "href": {
+            "type": "string",
+            "description": "The destination of the link."
+          },
+          "level": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3,
+            "default": 1,
+            "description": "Nesting depth from 1 to 3. Level 1 is the default. Each child belongs to the nearest preceding item one level above it."
+          },
+          "isSelected": {
+            "type": "boolean",
+            "default": false,
+            "description": "Apply the USWDS usa-current class to this link. Defaults to false. A parent and a descendant can both be marked current."
+          }
+        },
+        "required": [
+          "label"
+        ]
+      }
+    }
+  },
+  "anatomy": [
+    {
+      "name": "list",
+      "required": true,
+      "contains": [
+        "item"
+      ],
+      "description": "Groups destinations at one level."
+    },
+    {
+      "name": "item",
+      "required": true,
+      "contains": [
+        "link",
+        "sublist"
+      ],
+      "description": "Represents a page and any children."
+    },
+    {
+      "name": "link",
+      "required": true,
+      "description": "Leads to the named page."
+    },
+    {
+      "name": "sublist",
+      "required": false,
+      "description": "Lists pages beneath the parent item."
+    }
+  ],
+  "slots": [
+    {
+      "name": "default",
+      "part": "item",
+      "collection": "items",
+      "min": 1,
+      "description": "Use each link’s level to group child items into nested lists."
+    }
+  ],
+  "accessibility": {
+    "intents": [
+      "navigate"
+    ]
+  }
+}

@@ -1,0 +1,194 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/header.json",
+  "specVersion": "1.0.0-draft",
+  "name": "header",
+  "displayName": "Header",
+  "description": "Identify a site and expose its main destinations.",
+  "meta": {
+    "category": "navigation",
+    "documentationUrl": "https://designsystem.digital.gov/components/header/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Provide consistent access to the main sections from every page."
+    },
+    {
+      "type": "guideline",
+      "content": "Keep labels short and organize links around visitor needs. Use an extended header when the site title or navigation needs more horizontal space."
+    },
+    {
+      "type": "accessibility",
+      "content": "Label the navigation landmark. Use lists of links and buttons for dropdowns. Ensure keyboard users can reach every top-level item and open menus without hovering."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-header",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "variant": {
+      "type": "string",
+      "values": [
+        {
+          "value": "basic"
+        },
+        {
+          "value": "extended"
+        }
+      ],
+      "description": "Choose the header layout."
+    },
+    "hasMegamenu": {
+      "type": "boolean",
+      "default": false,
+      "description": "Arrange dropdown links in multiple columns."
+    },
+    "hasSearch": {
+      "type": "boolean",
+      "description": "Include a search form in the navigation."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "container",
+      "required": true,
+      "contains": [
+        "title",
+        "menu",
+        "navigation"
+      ],
+      "description": "Groups the site identity and navigation."
+    },
+    {
+      "name": "title",
+      "required": true,
+      "description": "Identifies the site and links home."
+    },
+    {
+      "name": "menu",
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "mobile-navigation"
+        ]
+      },
+      "description": "Opens navigation on smaller screens."
+    },
+    {
+      "name": "navigation",
+      "required": false,
+      "contains": [
+        "close",
+        "item",
+        "search"
+      ],
+      "presentWhen": {
+        "states": [
+          "navigation-visible"
+        ]
+      },
+      "description": "Organizes destinations when the header includes navigation."
+    },
+    {
+      "name": "close",
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "mobile-navigation",
+          "navigation-visible"
+        ]
+      },
+      "description": "Closes the navigation drawer."
+    },
+    {
+      "name": "item",
+      "required": false,
+      "contains": [
+        "submenu"
+      ],
+      "presentWhen": {
+        "states": [
+          "navigation-visible"
+        ]
+      },
+      "description": "Links to a section or opens a submenu within the navigation."
+    },
+    {
+      "name": "submenu",
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "navigation-visible",
+          "submenu-expanded"
+        ]
+      },
+      "description": "Lists destinations within one section."
+    },
+    {
+      "name": "search",
+      "required": false,
+      "component": "search",
+      "presentWhen": {
+        "states": [
+          "navigation-visible"
+        ],
+        "options": {
+          "hasSearch": true
+        }
+      },
+      "description": "Offers a site search."
+    }
+  ],
+  "slots": [
+    {
+      "name": "title",
+      "part": "title",
+      "description": "The site name or logo."
+    },
+    {
+      "name": "item",
+      "part": "item",
+      "description": "A section link or dropdown label."
+    },
+    {
+      "name": "submenu",
+      "part": "submenu",
+      "description": "Links for that section."
+    },
+    {
+      "name": "search",
+      "part": "search",
+      "description": "A search form."
+    }
+  ],
+  "states": [
+    {
+      "name": "mobile-navigation",
+      "description": "The header includes navigation and the viewport is below $theme-header-min-width (1024px by default)."
+    },
+    {
+      "name": "navigation-visible",
+      "description": "The header includes navigation and either the mobile drawer is open or the viewport is at or above $theme-header-min-width."
+    },
+    {
+      "name": "submenu-expanded",
+      "description": "The toggle for this navigation item has expanded its submenu."
+    }
+  ],
+  "accessibility": {
+    "intents": [
+      "navigate",
+      "expand",
+      "collapse"
+    ],
+    "keyboardIntents": [
+      "activate",
+      "dismiss"
+    ]
+  }
+}

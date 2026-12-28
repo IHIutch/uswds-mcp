@@ -1,0 +1,296 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/table.json",
+  "specVersion": "1.0.0-draft",
+  "name": "table",
+  "displayName": "Table",
+  "description": "Arrange comparable information in rows and columns.",
+  "meta": {
+    "category": "data-visualization",
+    "documentationUrl": "https://designsystem.digital.gov/components/table/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Help readers look up values or compare the same attributes across records."
+    },
+    {
+      "type": "guideline",
+      "content": "Use compact rows for dense numeric data. Choose horizontal scrolling or stacking for narrow screens. For stacked tables, match each cell’s data-label to its column header and avoid sorting. Sticky headers are incompatible with both scrolling and stacking."
+    },
+    {
+      "type": "accessibility",
+      "content": "Use a caption for the title and scope on simple row and column headers. Associate complex headers by ID. Make the scrolling container focusable with tabindex=\"0\". For sorting, supply a caption and place a usa-table__announcement-region with aria-live=\"polite\" immediately after the table."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-table",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "isBorderless": {
+      "type": "boolean",
+      "default": false,
+      "description": "Remove outer and vertical borders."
+    },
+    "isCompact": {
+      "type": "boolean",
+      "default": false,
+      "description": "Reduce row height."
+    },
+    "isStriped": {
+      "type": "boolean",
+      "default": false,
+      "description": "Shade alternating rows."
+    },
+    "hasStickyHeader": {
+      "type": "boolean",
+      "default": false,
+      "description": "Keep the column headings visible during vertical scrolling."
+    },
+    "stacked": {
+      "type": "string",
+      "values": [
+        {
+          "value": "stacked"
+        },
+        {
+          "value": "stacked-header"
+        }
+      ],
+      "description": "Choose the stacked presentation for small screens."
+    },
+    "isScrollable": {
+      "type": "boolean",
+      "default": false,
+      "description": "Allow horizontal scrolling in a surrounding container."
+    },
+    "columns": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Define at least one column in display order. Use a unique key for each column, even when labels repeat.",
+      "contains": {
+        "required": [
+          "sortDirection"
+        ]
+      },
+      "minContains": 0,
+      "maxContains": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Identifies this column in every row."
+          },
+          "label": {
+            "type": "string",
+            "description": "Column heading and the data-label for stacked cells."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "number",
+              "date"
+            ],
+            "description": "Kind of data in this column (text, number or date)."
+          },
+          "isRowHeader": {
+            "type": "boolean",
+            "default": false,
+            "description": "Render body cells in this column as headers with scope=\"row\"."
+          },
+          "group": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Shared heading above adjacent columns in a two-tier header. Ungrouped headings span both tiers. Avoid sorting when a heading’s position in its own row differs from its body column."
+          },
+          "isSortable": {
+            "type": "boolean",
+            "default": false,
+            "description": "Enable data-sortable only when the header and body column positions match. Sorting requires a caption and an announcement region immediately after the table."
+          },
+          "sortDirection": {
+            "type": "string",
+            "enum": [
+              "ascending",
+              "descending"
+            ],
+            "description": "Current aria-sort value (ascending or descending) on at most one sortable column per table. USWDS 3.14.0 toggles only the first sortable header with a preset direction within each initialization root."
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "type"
+        ],
+        "if": {
+          "required": [
+            "sortDirection"
+          ]
+        },
+        "then": {
+          "required": [
+            "isSortable"
+          ],
+          "properties": {
+            "isSortable": {
+              "const": true
+            }
+          }
+        }
+      }
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Supply at least one row with one cell per column key. Use a string or number, or supply an object with value for display and a nonempty string or number as sortValue for data-sort-value.",
+      "items": {
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": {
+          "oneOf": [
+            {
+              "type": [
+                "string",
+                "number"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "description": "Displayed cell content."
+                },
+                "sortValue": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "minLength": 1,
+                  "description": "Value to compare when sorting formatted content. An empty string would fall back to the displayed text."
+                }
+              },
+              "required": [
+                "value",
+                "sortValue"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "anatomy": [
+    {
+      "name": "grid",
+      "required": true,
+      "contains": [
+        "caption",
+        "column-header-row",
+        "row"
+      ],
+      "description": "Organizes related values in a grid."
+    },
+    {
+      "name": "caption",
+      "required": false,
+      "description": "Describes the table as a whole."
+    },
+    {
+      "name": "column-header-row",
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "header-visible"
+        ]
+      },
+      "contains": [
+        "column-header"
+      ],
+      "description": "Holds the column headings in display order."
+    },
+    {
+      "name": "column-header",
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "header-visible"
+        ]
+      },
+      "contains": [
+        "sort"
+      ],
+      "description": "Labels a column with scope=\"col\"."
+    },
+    {
+      "name": "sort",
+      "required": false,
+      "description": "Changes the row order for a sortable column."
+    },
+    {
+      "name": "row",
+      "required": true,
+      "contains": [
+        "cell"
+      ],
+      "description": "Groups the cells of one data record."
+    },
+    {
+      "name": "cell",
+      "required": true,
+      "description": "Displays a value or identifies its row with a row header."
+    }
+  ],
+  "slots": [
+    {
+      "name": "caption",
+      "part": "caption",
+      "description": "A title and any attribution. Required for sortable tables."
+    },
+    {
+      "name": "row",
+      "part": "row",
+      "collection": "rows",
+      "min": 1,
+      "description": "One body row per record."
+    },
+    {
+      "name": "column-header",
+      "part": "column-header",
+      "collection": "columns",
+      "min": 1,
+      "description": "One heading per column in the header row."
+    },
+    {
+      "name": "cell",
+      "part": "cell",
+      "collection": "columns",
+      "min": 1,
+      "description": "Read each cell from the current row using the column key."
+    }
+  ],
+  "states": [
+    {
+      "name": "header-visible",
+      "description": "The header is visible in the regular layout. Both stacked variants hide it below the stock 480px breakpoint. Keep the column definitions and header markup in both layouts."
+    }
+  ],
+  "accessibility": {
+    "intents": [
+      "sort"
+    ],
+    "keyboardIntents": [
+      "activate"
+    ]
+  }
+}
