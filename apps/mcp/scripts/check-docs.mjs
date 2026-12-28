@@ -154,7 +154,9 @@ try {
       for (const slot of entry.slots ?? []) {
         if (!slot.collection) continue
         const repetition = `Repeats ${slot.part} for each entry in ${slot.collection}.`
-        assert.ok(rows.some(row => row.startsWith(slot.name) && row.includes(repetition)), path)
+        const slotRow = rows.find(row => row.startsWith(slot.name) && row.includes(repetition))
+        assert.ok(slotRow, path)
+        if (slot.min != null) assert.ok(slotRow.includes('Minimum ' + slot.min), path)
         const itemsRow = rows.find(row => row.startsWith(slot.collection + 'array'))
         assert.ok(itemsRow, path)
         for (const [key, field] of Object.entries(entry.options[slot.collection].items.properties ?? {}))
@@ -178,6 +180,13 @@ try {
         assert.ok(text.includes('metadata[].label (string, required)'))
         assert.ok(text.includes('metadata[].items (string[], required)'))
       }
+      if (entry.name === 'table') {
+        for (const field of ['key (string, required)', 'label (string, required)', 'type (string, required)',
+          'group (string, optional)', 'isRowHeader (boolean, optional)', 'isSortable (boolean, optional)',
+          'sortDirection (string, optional)'])
+          assert.ok(text.includes(field), field)
+        assert.ok(rows.some(row => row.startsWith('rowsarray') && row.includes('sortValue')))
+      }
       for (const { name, trigger, description } of entry.states ?? []) {
         const label = trigger === 'prop' ? 'Property' : trigger === 'interaction' ? 'Interaction' : 'Unspecified'
         assert.ok(rows.includes(name + label + description), path + ' state ' + name)
@@ -191,6 +200,10 @@ try {
       }
     }
     if (path === '/design-data') {
+      const guide = content(one('main'))
+      assert.ok(guide.includes('usa-table__announcement-region" aria-live="polite"'))
+      assert.ok(guide.includes('clicking GDP sorts by State'))
+      assert.ok(guide.includes('only the first sortable header') && guide.includes('initialization root'))
       const [args, curl, button] = nodes.filter(n => n.tagName === 'pre')
         .map(content)
       assert.deepEqual(JSON.parse(args), { component: 'button' })

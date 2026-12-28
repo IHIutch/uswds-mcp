@@ -163,6 +163,80 @@ test('side navigation uses Spectrum defaults and supports link destinations', ()
   }
 })
 
+test('table repeats rows, column headers and cells under separate hosts', () => {
+  const { slots, options } = components.table
+  const caption = slots.find(slot => slot.name === 'caption')
+  assert.equal(caption.part, 'caption')
+  assert.equal(caption.collection, undefined)
+  const collections = slots.filter(slot => slot.collection)
+  assert.equal(collections.length, 3)
+  for (const [name, host, option] of [
+    ['row', 'grid', 'rows'], ['column-header', 'column-header-row', 'columns'], ['cell', 'row', 'columns'],
+  ]) {
+    const slot = collections.find(slot => slot.name === name)
+    assert.equal(slot.part, name)
+    assert.equal(slot.collection, option)
+    assert.equal(slot.min, 1)
+    assert.ok(part('table', host).contains.includes(name))
+    assert.equal(options[option].type, 'array')
+  }
+})
+
+test('table requires at least one column, one row and one cell per row', () => {
+  const { columns, rows } = components.table.options
+  const columnList = new Validator(columns, '2020-12')
+  const rowList = new Validator(rows, '2020-12')
+  assert.equal(columnList.validate([]).valid, false)
+  assert.equal(rowList.validate([]).valid, false)
+  assert.equal(rowList.validate([{}]).valid, false)
+  assert.ok(columnList.validate([{ key: 'state', label: 'State', type: 'text' }]).valid)
+  assert.ok(rowList.validate([{ state: 'Hawaii' }]).valid)
+})
+
+test('table rejects an empty sort override but accepts zero', () => {
+  const rows = new Validator(components.table.options.rows, '2020-12')
+  const valid = sortValue => rows.validate([{ score: { value: 'None', sortValue } }]).valid
+  assert.equal(valid(''), false)
+  assert.ok(valid(0))
+  assert.ok(valid('0'))
+})
+
+test('table preserves stock column labels, row headers and values by column key', () => {
+  const columns = new Validator(components.table.options.columns, '2020-12')
+  const rows = new Validator(components.table.options.rows, '2020-12')
+  for (const variant of ['', '~borderless', '~striped', '--scrollable/usa-table--scrollable']) {
+    const file = `node_modules/@uswds/uswds/packages/usa-table/src/usa-table${variant}.json`
+    const { thead, tbody } = JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'))
+    const fields = thead.map(({ title }, index) => ({
+      key: 'col' + index, label: title, type: 'text', isRowHeader: tbody[0][index].scope === 'row',
+    }))
+    const data = tbody.map(row => Object.fromEntries(row.map((cell, i) => [fields[i].key, cell.title])))
+    assert.ok(columns.validate(fields).valid, variant)
+    assert.ok(rows.validate(data).valid, variant)
+    assert.deepEqual(fields.map(field => ({ title: field.label, scope: 'col' })), thead)
+    assert.deepEqual(data.map(row => fields.map(({ key, isRowHeader }) =>
+      isRowHeader ? { title: row[key], scope: 'row' } : { title: row[key] })), tbody)
+  }
+})
+
+test('table distinguishes grouped labels, displayed values and sort overrides', () => {
+  const columns = new Validator(components.table.options.columns, '2020-12')
+  const rows = new Validator(components.table.options.rows, '2020-12')
+  const order = { key: 'order', label: 'Order admitted', type: 'number', isSortable: true, sortDirection: 'descending' }
+  assert.ok(columns.validate([order]).valid)
+  assert.equal(columns.validate([order, { ...order, key: 'other' }]).valid, false)
+  assert.equal(columns.validate([{ key: 'date', label: 'Date', type: 'date', sortDirection: 'ascending' }]).valid, false)
+  assert.ok(rows.validate([{ order: { value: '50th', sortValue: 50 } }, { order: 49 }]).valid)
+  assert.ok(columns.validate(['2017', '2018'].map(group =>
+    ({ key: 'gdp' + group, label: '%GDP', type: 'number', group }))).valid)
+  for (const invalid of [{}, { ...order, key: '' }, { ...order, type: 'widget' },
+    { ...order, isSortable: false }, { ...order, sortDirection: 'down' }, { ...order, isRowHeader: 1 }])
+    assert.equal(columns.validate([invalid]).valid, false, JSON.stringify(invalid))
+  for (const invalid of [['50th'], { order: true }, { order: { sortValue: 50 } },
+    { order: { value: '50th', sortValue: [] } }])
+    assert.equal(rows.validate([invalid]).valid, false, JSON.stringify(invalid))
+})
+
 test('Boolean options and visual parts follow the Adobe naming rules', () => {
   for (const { name, options = {}, anatomy = [] } of Object.values(components)) {
     for (const [key, option] of Object.entries(options))
