@@ -188,6 +188,16 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
     const src = components + '/usa-pagination/src'
     const template = Twig.twig({ path: src + '/usa-pagination.twig', namespaces: { components }, async: false, rethrow: true })
     const fixture = JSON.parse(readFileSync(src + '/content/usa-pagination.json', 'utf8'))
+    const unbounded = JSON.parse(readFileSync(src + '/content/usa-pagination~unbounded.json', 'utf8'))
+    assert.equal(unbounded.pagination.current, 10)
+    assert.equal(unbounded.pagination.unbounded, true)
+    await pager.setViewportSize({ width: 1024, height: 800 })
+    for (const total of [undefined, 24, 10]) {
+      if (total === undefined) delete unbounded.pagination.items
+      else unbounded.pagination.items = total
+      await render(pager, template.render(unbounded))
+      assert.equal(await pager.locator('.usa-pagination__next-page').isVisible(), total !== 10)
+    }
     const { items } = fixture.pagination
     for (const current of [1, 2, items]) {
       fixture.pagination.current = current

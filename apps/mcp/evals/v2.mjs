@@ -1,3 +1,4 @@
+import { replayDecisions } from './decisions-v2.mjs'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { fakeText } from '@tanstack/ai/testing'
 import { connect, evaluate } from './runner.mjs'
@@ -23,6 +24,7 @@ export async function runV2(endpoint, directory = '.eval-results/v2') {
   try {
     const started = new Date().toISOString()
     const path = `${directory}/${started.replaceAll(':', '-')}.json`
+    const preflight = await replayDecisions(mcp)
     const results = []
     for (const fixture of fixtures) {
       const adapter = fakeText()
@@ -36,11 +38,15 @@ export async function runV2(endpoint, directory = '.eval-results/v2') {
         }
         return { ...tool, inputSchema }
       })
-      results.push(await evaluate(fixture, adapter, { ...mcp, tools }))
+      const result = await evaluate(fixture, adapter, { ...mcp, tools })
+      if (fixture.id === 'v2-time-picker' && result.calls[0]?.declaration?.options?.step?.default !== 30) {
+        result.failures.push('Expected the stock 30-minute default')
+      }
+      results.push(result)
     }
     const report = {
       version: 1, dataset: 'uswds-mcp-v2', model: 'scripted', started,
-      endpoint: mcp.endpoint, tools: mcp.tools.map(tool => tool.name), results,
+      endpoint: mcp.endpoint, tools: mcp.tools.map(tool => tool.name), preflight, results,
     }
     mkdirSync(directory, { recursive: true })
     writeFileSync(path, JSON.stringify(report, null, 2) + '\n')
@@ -53,6 +59,9 @@ export async function runV2(endpoint, directory = '.eval-results/v2') {
 if (import.meta.main) {
   const { path, report } = await runV2(process.env.EVAL_MCP_URL)
   console.log(`${report.endpoint} • ${path}`)
+  for (const { id, eligible, unsupported } of report.preflight) {
+    console.log(id, eligible ? 'eligible' : 'unresolved', 'unsupported facts', unsupported)
+  }
   for (const result of report.results) {
     console.log(result.id, result.calls.map(call => call.outcome), result.failures)
     if (result.failures.length) process.exitCode = 1

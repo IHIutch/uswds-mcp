@@ -76,7 +76,9 @@ These counts measure calls. A coverage or styling view can be routine, and an un
 Run `pnpm eval:v2` from the workspace root. With `EVAL_MCP_URL` unset, it starts a
 local test Worker with analytics disabled. The scripted agent needs no model
 credentials and writes only a local report under `apps/mcp/.eval-results/v2/`.
-It checks the catalog and both declaration formats, verifies the 30-minute
+It replays the [six decision lookups](apps/mcp/evals/decisions-v2.md) and reports
+which facts each declaration supports. It also checks both declaration formats,
+verifies the 30-minute
 Time picker default, then sends the invalid ID `radio-buttons` and retries with
 `radio`. The negative probe extends the scripted client's allowed inputs for
 that case only. A rejected call earns no retrieval credit. These checks measure
