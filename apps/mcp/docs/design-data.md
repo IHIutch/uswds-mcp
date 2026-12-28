@@ -50,6 +50,12 @@ Use `options` for configuration and `slots` for content. A slot named `default` 
 
 An icon with a null color inherits the list color. A process step can have just a heading. USWDS supplies the step number. A collection entry can include an image (`src` and `alt`) or a calendar date. To group details, supply `metadata` as an array of objects such as `{"label":"Topics","items":["Grants","Funding"]}`.
 
+### Represent nested navigation
+
+[Side navigation](/components/side-navigation#options) uses a flat `items` array. Start at level 1 and put each child after its parent. Increase depth by one level at a time, up to level 3. Return to a shallower level to start another branch.
+
+For example, `[{"label":"Benefits","href":"/benefits","isSelected":true},{"label":"Apply","href":"/benefits/apply","level":2,"isSelected":true},{"label":"Contact","href":"/contact"}]` puts Apply under Benefits and returns Contact to level 1. Both Benefits and Apply receive the USWDS `usa-current` class. Render children as nested lists in the HTML.
+
 ## Look up a Button
 
 Suppose you’re choosing a style for a secondary action. You can look up the available Button variants without sending any HTML.
