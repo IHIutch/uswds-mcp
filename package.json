@@ -12,6 +12,7 @@
     "build": "pnpm --filter uswds-mcp run build",
     "deploy": "pnpm --filter uswds-mcp run deploy",
     "eval": "pnpm --filter uswds-mcp run eval",
+    "eval:v2": "pnpm --filter uswds-mcp run eval:v2",
     "eval:sync": "pnpm --filter uswds-mcp run eval:sync",
     "eval:cloud": "pnpm --filter uswds-mcp run eval:cloud",
     "eval:sync-and-run": "pnpm --filter uswds-mcp run eval:sync-and-run",
