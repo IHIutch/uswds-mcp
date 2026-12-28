@@ -15,6 +15,7 @@
     "eval": "pnpm generate && node --test evals/live.mjs",
     "eval:v2": "pnpm generate && node evals/v2.mjs",
     "eval:v2:pairs": "pnpm generate && node evals/trials-v2.mjs",
+    "eval:v2:review": "node --env-file-if-exists=../../.env.langfuse --env-file-if-exists=.env.langfuse evals/review-cli-v2.mjs",
     "eval:sync": "node --env-file-if-exists=../../.env.langfuse --env-file-if-exists=.env.langfuse evals/sync.mjs",
     "eval:cloud": "pnpm generate && node --env-file-if-exists=../../.env.langfuse --env-file-if-exists=.env.langfuse evals/live.mjs --cloud",
     "eval:sync-and-run": "pnpm eval:sync && pnpm eval:cloud",

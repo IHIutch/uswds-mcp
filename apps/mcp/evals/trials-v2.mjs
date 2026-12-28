@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
+import { dataset, decisionFixtures, digest } from './fixtures-v2.mjs'
+import { decisions, replayDecisions } from './decisions-v2.mjs'
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { isDeepStrictEqual, parseArgs } from 'node:util'
@@ -16,15 +17,14 @@ const settings = {
   turns: 4, maxCalls: 4, timeoutMs: 90_000,
 }
 
-function digest(value) {
-  return createHash('sha256').update(JSON.stringify(value)).digest('hex')
-}
-
-function schedule(cases, seed) {
+function schedule(cases, seed, reviewed) {
   return cases.flatMap(({ id: caseId }) => [1, 2, 3].flatMap(n => {
     const pairId = `${caseId}:${n}`
     const order = parseInt(digest([seed, pairId])[0], 16) % 2 ? ['A', 'B'] : ['B', 'A']
-    return order.map(condition => ({ caseId, pairId, condition, id: pairId + ':' + condition }))
+    return order.map(condition => ({
+      caseId, pairId, condition, id: pairId + ':' + condition,
+      ...(reviewed && { repetition: n }),
+    }))
   }))
 }
 
@@ -55,11 +55,11 @@ function budget(count) {
   return { maxRequests, maxOutputTokens: maxRequests * settings.modelOptions.max_output_tokens }
 }
 
-function makeManifest(cases, seed, model, tool) {
+function makeManifest(cases, seed, model, tool, reviewed) {
   const provider = model === 'scripted' ? null : new URL(process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1')
-  const trials = schedule(cases, seed)
+  const trials = schedule(cases, seed, reviewed)
   return {
-    version: 1, dataset: 'uswds-mcp-v2-probes', seed, trials, settings, model,
+    version: 1, dataset: reviewed ? dataset : 'uswds-mcp-v2-probes', seed, trials, settings, model,
     host: {
       node: process.version, tanstack: pkg.devDependencies['@tanstack/ai'],
       openaiAdapter: pkg.devDependencies['@tanstack/ai-openai'],
@@ -70,7 +70,7 @@ function makeManifest(cases, seed, model, tool) {
     catalogDigest: digest([components, tool.description, tool.inputSchema]),
     questions: cases.map(f => ({
       id: f.id, prompt: f.prompt, promptRevision: digest([settings.systemPrompts, f.prompt]),
-      rubricRevision: digest([f.targets, f.calls, f.response]), targets: f.targets,
+      rubricRevision: f.rubricRevision ?? digest([f.targets, f.calls, f.response]), targets: f.targets,
     })),
     budget: budget(trials.length),
     usageSource: model === 'scripted' ? 'estimated (TanStack fakeText, 4 characters/token)' : 'provider',
@@ -85,7 +85,7 @@ function checkpoint(path, report) {
 }
 
 export async function runPairs({
-  path, resume = false, seed, caseId, live = false, adapterFor = scripted, onPlan,
+  path, resume = false, seed, caseId, decisionSuite = false, live = false, adapterFor = scripted, onPlan,
 }) {
   const previous = resume ? JSON.parse(readFileSync(path)) : undefined
   const saved = previous?.manifest
@@ -94,14 +94,19 @@ export async function runPairs({
   if (live && (!/-\d{4}-\d{2}-\d{2}$/.test(model) || !process.env.OPENAI_API_KEY)) {
     throw new Error('Live trials require a dated EVAL_MODEL snapshot and OPENAI_API_KEY')
   }
-  const cases = fixtures.filter(f => caseId ? f.id === caseId
+  const reviewed = decisionSuite || saved?.dataset === dataset
+  const cases = (reviewed ? decisionFixtures : fixtures).filter(f => caseId ? f.id === caseId
     : !saved || saved.questions.some(q => q.id === f.id))
   if (!cases.length) throw new Error('Unknown case')
   const mcp = await connect(undefined, 'v2')
   try {
     const [tool] = mcp.tools
     const validator = new Validator(tool.inputSchema, '2020-12')
-    const manifest = makeManifest(cases, seed ?? saved?.seed ?? crypto.randomUUID(), model, tool)
+    const manifest = makeManifest(cases, seed ?? saved?.seed ?? crypto.randomUUID(), model, tool, reviewed)
+    if (reviewed) {
+      manifest.preflight = await replayDecisions(mcp, decisions.filter(d => cases.some(f => f.id === d.id)))
+      if (live && manifest.preflight.some(row => !row.eligible)) throw new Error('Unresolved decision')
+    }
     if (saved && !isDeepStrictEqual(manifest, saved)) throw new Error('Run manifest mismatch')
     const report = previous ?? { manifest, attempts: [] }
     if (!resume) {
@@ -136,12 +141,12 @@ export async function runPairs({
 
 if (import.meta.main) {
   const { values } = parseArgs({ options: {
-    live: { type: 'boolean' }, case: { type: 'string' }, seed: { type: 'string' },
+    decisions: { type: 'boolean' }, live: { type: 'boolean' }, case: { type: 'string' }, seed: { type: 'string' },
     resume: { type: 'string' },
   } })
   const path = values.resume ?? `.eval-results/v2/pairs-${crypto.randomUUID()}.json`
   const report = await runPairs({
-    path, resume: values.resume !== undefined, caseId: values.case, seed: values.seed, live: values.live,
+    path, decisionSuite: values.decisions, resume: values.resume !== undefined, caseId: values.case, seed: values.seed, live: values.live,
     onPlan({ model }, pending) {
       const { maxRequests, maxOutputTokens } = budget(pending)
       console.log(`${model} • ${path} • ${pending} pending trials`)
