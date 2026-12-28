@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 import { components } from './components.mjs'
 
@@ -85,6 +85,39 @@ test('embedded components and presence conditions resolve in the catalog', () =>
 })
 
 const part = (component, name) => components[component].anatomy.find(p => p.name === name)
+
+function fixture(id, variant = '') {
+  const file = `node_modules/@uswds/uswds/packages/usa-${id}/src/content/usa-${id}${variant}.json`
+  return JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'))
+}
+
+test('plain alerts have no icon and status alerts can suppress theirs', () => {
+  for (const [id, statuses] of [
+    ['alert', ['info', 'success', 'warning', 'error', 'emergency']],
+    ['site-alert', ['info', 'emergency']],
+  ]) {
+    const { type, hasIcon } = components[id].options
+    assert.equal(fixture(id).modifier, '')
+    assert.equal(type.default, 'plain')
+    assert.ok(type.values.some(option => option.value === 'plain'))
+    assert.equal(hasIcon.default, true)
+    assert.deepEqual(part(id, 'icon').presentWhen.options, { hasIcon: true, type: statuses })
+    for (const status of statuses)
+      assert.equal(fixture(id, '~' + status).modifier, `usa-${id}--${status}`)
+  }
+})
+
+test('site alerts support a list in place of the text paragraph', () => {
+  const emergency = fixture('site-alert', '~emergency-list')
+  assert.match(emergency.list, /class="usa-list"/)
+  assert.equal(emergency.text, '')
+  assert.equal(part('site-alert', 'list').component, 'list')
+  for (const name of ['list', 'text']) {
+    assert.equal(part('site-alert', name).required, false)
+    assert.ok(part('site-alert', 'announcement').contains.includes(name))
+    assert.ok(components['site-alert'].slots.some(slot => slot.part === name))
+  }
+})
 
 test('only visible parts are required across states and supported layouts', () => {
   for (const [component, state, parts] of [

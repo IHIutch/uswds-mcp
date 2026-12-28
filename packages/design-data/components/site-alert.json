@@ -35,13 +35,17 @@
       "type": "string",
       "values": [
         {
+          "value": "plain"
+        },
+        {
           "value": "info"
         },
         {
           "value": "emergency"
         }
       ],
-      "description": "Choose the severity of the announcement."
+      "description": "Choose the severity of the announcement. Use plain for a message without a status modifier.",
+      "default": "plain"
     },
     "isSlim": {
       "type": "boolean",
@@ -51,7 +55,7 @@
     "hasIcon": {
       "type": "boolean",
       "default": true,
-      "description": "Show the status icon."
+      "description": "Show the status icon. Plain alerts have no icon."
     }
   },
   "anatomy": [
@@ -61,6 +65,7 @@
       "contains": [
         "icon",
         "heading",
+        "list",
         "text"
       ],
       "component": "alert",
@@ -71,7 +76,11 @@
       "required": false,
       "presentWhen": {
         "options": {
-          "hasIcon": true
+          "hasIcon": true,
+          "type": [
+            "info",
+            "emergency"
+          ]
         }
       },
       "description": "Signals the type of notice."
@@ -82,8 +91,14 @@
       "description": "Summarizes the situation."
     },
     {
+      "name": "list",
+      "required": false,
+      "component": "list",
+      "description": "Groups multiple messages in the announcement."
+    },
+    {
       "name": "text",
-      "required": true,
+      "required": false,
       "description": "Explains the impact and any action to take."
     }
   ],
@@ -92,6 +107,11 @@
       "name": "heading",
       "part": "heading",
       "description": "A short summary."
+    },
+    {
+      "name": "list",
+      "part": "list",
+      "description": "A list of messages and related links, with or without a separate paragraph."
     },
     {
       "name": "text",

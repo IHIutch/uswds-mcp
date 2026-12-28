@@ -35,6 +35,9 @@
       "type": "string",
       "values": [
         {
+          "value": "plain"
+        },
+        {
           "value": "info"
         },
         {
@@ -50,7 +53,8 @@
           "value": "emergency"
         }
       ],
-      "description": "Choose a visual treatment for the message."
+      "description": "Choose a visual treatment for the message. Use plain for a message without a status modifier.",
+      "default": "plain"
     },
     "isSlim": {
       "type": "boolean",
@@ -60,7 +64,7 @@
     "hasIcon": {
       "type": "boolean",
       "default": true,
-      "description": "Show the status icon."
+      "description": "Show the status icon. Plain alerts have no icon."
     }
   },
   "anatomy": [
@@ -79,7 +83,14 @@
       "required": false,
       "presentWhen": {
         "options": {
-          "hasIcon": true
+          "hasIcon": true,
+          "type": [
+            "info",
+            "success",
+            "warning",
+            "error",
+            "emergency"
+          ]
         }
       },
       "description": "Signals the type of message."
