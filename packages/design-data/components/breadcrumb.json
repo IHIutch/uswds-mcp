@@ -35,6 +35,30 @@
       "type": "boolean",
       "default": false,
       "description": "Keep the trail on one line and truncate overflow with an ellipsis."
+    },
+    "items": {
+      "type": "array",
+      "description": "The trail in order from the broadest section to the current page.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "The page or section title."
+          },
+          "href": {
+            "type": "string",
+            "description": "The destination for a linked ancestor."
+          },
+          "isCurrent": {
+            "type": "boolean",
+            "description": "Marks the current page with aria-current=\"page\"."
+          }
+        },
+        "required": [
+          "label"
+        ]
+      }
     }
   },
   "anatomy": [
@@ -62,9 +86,10 @@
   ],
   "slots": [
     {
-      "name": "item",
+      "name": "default",
       "part": "item",
-      "description": "The page title or a link to the corresponding section."
+      "collection": "items",
+      "description": "Each entry represents one level of the hierarchy."
     }
   ],
   "accessibility": {

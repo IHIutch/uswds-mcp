@@ -147,6 +147,16 @@ try {
         if (option.minimum != null) assert.ok(row.includes('Minimum ' + option.minimum), path)
         for (const { value } of option.values ?? []) assert.ok(row.includes(value), path)
       }
+      if (entry.name === 'button-group') {
+        const slot = rows.find(row => row.startsWith('default'))
+        assert.ok(slot?.includes('Appears in item.') && slot.includes('Preferred components button') && slot.includes('Minimum 1'))
+      }
+      if (entry.name === 'breadcrumb') {
+        const itemsRow = rows.find(row => row.startsWith('itemsarray'))
+        for (const field of ['label (string, required)', 'href (string, optional)', 'isCurrent (boolean, optional)'])
+          assert.ok(itemsRow?.includes(field), field)
+        assert.ok(rows.some(row => row.startsWith('default') && row.includes('Repeats item for each entry in items.')))
+      }
       for (const { name, trigger, description } of entry.states ?? []) {
         const label = trigger === 'prop' ? 'Property' : trigger === 'interaction' ? 'Interaction' : 'Unspecified'
         assert.ok(rows.includes(name + label + description), path + ' state ' + name)

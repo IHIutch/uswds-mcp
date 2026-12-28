@@ -30,6 +30,14 @@ In the states table, **Unspecified** means the declaration omits the trigger. Re
 
 When one component contains another, the part’s `component` field links them. The [Date range picker](/components/date-range-picker#anatomy) uses two Date pickers, one for each end of the range.
 
+### Read options and content slots
+
+Use `options` for configuration and `slots` for content. A slot named `default` holds the primary content. Its `part` identifies the host for ordinary content or the repeated part for a collection.
+
+- [Button group](/components/button-group#content-slots) uses `default` for the actions. Each button goes in an `item`. The group expects at least one action (`min: 1`) and lists `button` as the preferred component in `accepts`.
+- [Search](/components/search#options) sets the visually hidden field label through the string option `label`. Use the `submit` slot to supply separate button content.
+- [Breadcrumb](/components/breadcrumb#options) uses `collection: "items"` on its `default` slot. Supply the trail once through the `items` option. For example, a link to Home followed by the current page uses `[{"label":"Home","href":"/"},{"label":"Contact","isCurrent":true}]`.
+
 ## Look up a Button
 
 Suppose you’re choosing a style for a secondary action. You can look up the available Button variants without sending any HTML.

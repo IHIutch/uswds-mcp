@@ -14,8 +14,23 @@ function optionsTable(options) {
     if (option.values) details.push('**Allowed values** ' + list(option.values.map(v => v.value)))
     if (option.minimum != null) details.push('**Minimum** ' + code(option.minimum))
     if (option.default != null) details.push('**Default** ' + code(option.default))
+    for (const [key, field] of Object.entries(option.items?.properties ?? {})) {
+      const status = option.items.required?.includes(key) ? 'required' : 'optional'
+      details.push(`${code(key)} (${field.type}, ${status}) — ${field.description}`)
+    }
     return [code(name) + '<br>' + option.type, details.join('<br>')]
   }))
+}
+
+function slotContent(slot) {
+  const details = [slot.description]
+  if (slot.collection)
+    details.push(`Repeats ${code(slot.part)} for each entry in ${code(slot.collection)}.`)
+  else if (slot.part && slot.part !== slot.name)
+    details.push(`Appears in ${code(slot.part)}.`)
+  if (slot.accepts) details.push('**Preferred components** ' + list(slot.accepts))
+  if (slot.min != null) details.push('**Minimum** ' + code(slot.min))
+  return details.join('<br>')
 }
 
 function presence({ states = [], options = {} }) {
@@ -64,7 +79,7 @@ description: ${JSON.stringify(description)}
   if (options) page.push('## Options', optionsTable(options))
   if (anatomy) page.push('## Anatomy', anatomyList(anatomy, declarations))
   if (slots) page.push('## Content slots', table(['Slot', 'Content'], slots.map(slot => [
-    code(slot.name), slot.description + (slot.part && slot.part !== slot.name ? ' Appears in ' + code(slot.part) + '.' : ''),
+    code(slot.name), slotContent(slot),
   ])))
   if (states) page.push('## States', table(['State', 'Trigger', 'What happens'], states.map(state => [
     code(state.name), triggerLabels[state.trigger] ?? 'Unspecified', state.description,
