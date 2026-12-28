@@ -110,12 +110,12 @@
         }
       },
       "contains": [
-        "actions"
+        "button-group"
       ],
       "description": "Groups the available actions."
     },
     {
-      "name": "actions",
+      "name": "button-group",
       "required": false,
       "presentWhen": {
         "states": [

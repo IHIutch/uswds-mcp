@@ -128,7 +128,7 @@ test('only visible parts are required across states and supported layouts', () =
     ['date-picker', 'expanded', ['calendar']],
     ['time-picker', 'expanded', ['list', 'option']],
     ['tooltip', 'visible', ['content']],
-    ['modal', 'open', ['dialog', 'heading', 'content', 'footer', 'actions', 'close']],
+    ['modal', 'open', ['dialog', 'heading', 'content', 'footer', 'button-group', 'close']],
   ]) {
     for (const name of parts) assert.deepEqual(part(component, name).presentWhen.states, [state], component + '.' + name)
   }
@@ -148,8 +148,8 @@ test('modal title, body and footer are independent of each other', () => {
   assert.deepEqual(part('modal', 'content').presentWhen.options, { hasContent: true })
   const footer = part('modal', 'footer')
   assert.deepEqual(footer.presentWhen.options, { hasFooter: true })
-  assert.ok(footer.contains.includes('actions'))
-  assert.deepEqual(part('modal', 'actions').presentWhen, footer.presentWhen)
+  assert.ok(footer.contains.includes('button-group'))
+  assert.deepEqual(part('modal', 'button-group').presentWhen, footer.presentWhen)
   assert.deepEqual(part('modal', 'close').presentWhen.options, { isForcedAction: false })
 })
 
@@ -191,7 +191,7 @@ test('composite parts identify the USWDS components they embed', () => {
     ['search', 'submit', 'button'],
     ['button-group', 'button', 'button'],
     ['modal', 'content', 'prose'],
-    ['modal', 'actions', 'button-group'],
+    ['modal', 'button-group', 'button-group'],
     ['icon-list', 'icon', 'icon'],
     ['memorable-date', 'month', 'select'],
     ['memorable-date', 'day', 'text-input'],
