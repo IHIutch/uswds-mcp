@@ -73,6 +73,12 @@
     {
       "name": "signup",
       "required": false,
+      "presentWhen": {
+        "options": {
+          "size": "big"
+        }
+      },
+      "component": "form",
       "description": "Offers email updates in the big footer."
     },
     {

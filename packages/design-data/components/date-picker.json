@@ -62,6 +62,7 @@
     {
       "name": "field",
       "required": true,
+      "component": "text-input",
       "description": "Accepts a typed date."
     },
     {
@@ -74,21 +75,24 @@
       "required": false,
       "contains": [
         "navigation",
-        "day"
+        "day",
+        "month",
+        "year"
       ],
       "presentWhen": {
         "states": [
           "expanded"
         ]
       },
-      "description": "Displays the month and its dates."
+      "description": "Displays the current date, month or year selection view."
     },
     {
       "name": "navigation",
       "required": false,
       "presentWhen": {
         "states": [
-          "expanded"
+          "expanded",
+          "choosing-day"
         ]
       },
       "description": "Changes the displayed month or year."
@@ -98,10 +102,33 @@
       "required": false,
       "presentWhen": {
         "states": [
-          "expanded"
+          "expanded",
+          "choosing-day"
         ]
       },
       "description": "Represents a date in the calendar."
+    },
+    {
+      "name": "month",
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "expanded",
+          "choosing-month"
+        ]
+      },
+      "description": "Chooses the month to display."
+    },
+    {
+      "name": "year",
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "expanded",
+          "choosing-year"
+        ]
+      },
+      "description": "Chooses the year to display."
     }
   ],
   "slots": [
@@ -126,6 +153,21 @@
       "name": "collapsed",
       "trigger": "interaction",
       "description": "The calendar is closed."
+    },
+    {
+      "name": "choosing-day",
+      "trigger": "interaction",
+      "description": "The calendar shows dates for the displayed month."
+    },
+    {
+      "name": "choosing-month",
+      "trigger": "interaction",
+      "description": "The calendar shows a grid of months."
+    },
+    {
+      "name": "choosing-year",
+      "trigger": "interaction",
+      "description": "The calendar shows a range of years."
     }
   ],
   "accessibility": {

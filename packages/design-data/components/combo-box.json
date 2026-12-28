@@ -69,24 +69,37 @@
       "name": "list",
       "required": false,
       "contains": [
-        "option"
+        "option",
+        "message"
       ],
       "presentWhen": {
         "states": [
           "expanded"
         ]
       },
-      "description": "Shows matching choices."
+      "description": "Shows matching choices or a message when there are no matches."
     },
     {
       "name": "option",
       "required": false,
       "presentWhen": {
         "states": [
-          "expanded"
+          "expanded",
+          "has-results"
         ]
       },
       "description": "Represents one selectable result."
+    },
+    {
+      "name": "message",
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "expanded",
+          "no-results"
+        ]
+      },
+      "description": "Explains that no results were found."
     }
   ],
   "slots": [
@@ -111,6 +124,16 @@
       "name": "collapsed",
       "trigger": "interaction",
       "description": "The list of choices is hidden."
+    },
+    {
+      "name": "has-results",
+      "trigger": "interaction",
+      "description": "At least one choice matches the query."
+    },
+    {
+      "name": "no-results",
+      "trigger": "interaction",
+      "description": "No choice matches the query."
     }
   ],
   "accessibility": {

@@ -58,6 +58,7 @@
     {
       "name": "field",
       "required": true,
+      "component": "text-input",
       "description": "Supplies the text to check."
     }
   ],

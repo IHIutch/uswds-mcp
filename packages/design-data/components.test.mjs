@@ -90,14 +90,20 @@ test('only visible parts are required across states and supported layouts', () =
   for (const [component, state, parts] of [
     ['accordion', 'expanded', ['content']],
     ['banner', 'expanded', ['content']],
-    ['combo-box', 'expanded', ['list', 'option']],
-    ['date-picker', 'expanded', ['calendar', 'navigation', 'day']],
+    ['combo-box', 'expanded', ['list']],
+    ['language-selector', 'expanded', ['list', 'option']],
+    ['date-picker', 'expanded', ['calendar']],
     ['time-picker', 'expanded', ['list', 'option']],
     ['tooltip', 'visible', ['content']],
     ['modal', 'open', ['dialog', 'heading', 'content', 'footer', 'close']],
   ]) {
     for (const name of parts) assert.deepEqual(part(component, name).presentWhen.states, [state], component + '.' + name)
   }
+  assert.deepEqual(part('combo-box', 'option').presentWhen.states, ['expanded', 'has-results'])
+  assert.deepEqual(part('combo-box', 'message').presentWhen.states, ['expanded', 'no-results'])
+  for (const view of ['day', 'month', 'year'])
+    assert.deepEqual(part('date-picker', view).presentWhen.states, ['expanded', 'choosing-' + view])
+  assert.deepEqual(part('footer', 'signup').presentWhen.options, { size: 'big' })
   assert.deepEqual(part('modal', 'close').presentWhen.options, { isForcedAction: false })
   assert.equal(part('header', 'navigation').required, false)
   assert.equal(part('header', 'item').required, false)
@@ -113,5 +119,12 @@ test('composite parts identify the USWDS components they embed', () => {
     ['search', 'submit', 'button'],
     ['button-group', 'button', 'button'],
     ['icon-list', 'icon', 'icon'],
+    ['memorable-date', 'month', 'select'],
+    ['memorable-date', 'day', 'text-input'],
+    ['memorable-date', 'year', 'text-input'],
+    ['date-picker', 'field', 'text-input'],
+    ['validation', 'field', 'text-input'],
+    ['language-selector', 'trigger', 'button'],
+    ['collection', 'heading', 'link'],
   ]) assert.equal(part(host, name).component, child, host + '.' + name)
 })

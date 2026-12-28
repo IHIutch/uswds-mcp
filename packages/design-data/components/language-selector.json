@@ -41,6 +41,7 @@
     {
       "name": "trigger",
       "required": true,
+      "component": "button",
       "description": "Names the other language or reveals the available choices."
     },
     {
@@ -49,11 +50,21 @@
       "contains": [
         "option"
       ],
+      "presentWhen": {
+        "states": [
+          "expanded"
+        ]
+      },
       "description": "Groups the available translations."
     },
     {
       "name": "option",
       "required": false,
+      "presentWhen": {
+        "states": [
+          "expanded"
+        ]
+      },
       "description": "Links to content in a particular language."
     }
   ],
@@ -69,9 +80,23 @@
       "description": "The language name in its own language."
     }
   ],
+  "states": [
+    {
+      "name": "expanded",
+      "trigger": "interaction",
+      "description": "The language menu is open."
+    },
+    {
+      "name": "collapsed",
+      "trigger": "interaction",
+      "description": "The language menu is closed."
+    }
+  ],
   "accessibility": {
     "intents": [
-      "navigate"
+      "navigate",
+      "expand",
+      "collapse"
     ]
   }
 }

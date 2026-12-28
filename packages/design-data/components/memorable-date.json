@@ -39,16 +39,19 @@
     {
       "name": "month",
       "required": true,
+      "component": "select",
       "description": "Offers months by name."
     },
     {
       "name": "day",
       "required": true,
+      "component": "text-input",
       "description": "Accepts the day of the month."
     },
     {
       "name": "year",
       "required": true,
+      "component": "text-input",
       "description": "Accepts the year."
     }
   ],

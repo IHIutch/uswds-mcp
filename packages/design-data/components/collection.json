@@ -65,6 +65,7 @@
     {
       "name": "heading",
       "required": true,
+      "component": "link",
       "description": "Links to the resource."
     },
     {
