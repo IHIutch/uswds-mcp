@@ -34,7 +34,7 @@
     "hasLabels": {
       "type": "boolean",
       "default": true,
-      "description": "Show the segment labels."
+      "description": "Show segment labels starting at the configured minimum width."
     },
     "counters": {
       "type": "string",
@@ -46,7 +46,7 @@
           "value": "small"
         }
       ],
-      "description": "Show numbered circles on the segments."
+      "description": "Show numbered circles on labeled segments starting at the configured minimum width."
     },
     "isCentered": {
       "type": "boolean",
@@ -75,6 +75,9 @@
       "name": "label",
       "required": false,
       "presentWhen": {
+        "states": [
+          "meets-minimum-width"
+        ],
         "options": {
           "hasLabels": true
         }
@@ -105,6 +108,13 @@
       "name": "heading",
       "part": "heading",
       "description": "The current task title."
+    }
+  ],
+  "states": [
+    {
+      "name": "meets-minimum-width",
+      "trigger": "prop",
+      "description": "The viewport is at least as wide as $theme-step-indicator-min-width. The default is the USWDS tablet breakpoint (640px)."
     }
   ]
 }

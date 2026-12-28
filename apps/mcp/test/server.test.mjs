@@ -6,6 +6,7 @@ import { decodeSessionId } from '@posthog/mcp'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { chromium } from 'playwright-core'
+import Twig from 'twig'
 import { components as declarations } from 'uswds-design-data/components'
 import declaration from '../docs/public/design-data/accordion.json' with { type: 'json' }
 
@@ -96,6 +97,25 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
         const expected = part.required || part.presentWhen.states.every(state => states.includes(state))
         const element = page.locator('.usa-in-page-nav__' + name).first()
         assert.equal(await element.isVisible(), expected, `${name} at minimum ${minimum ?? 'default'}`)
+      }
+    }
+  })
+  await t.test('step indicator labels require both the configured width and enabled labels', async t => {
+    const { anatomy } = declarations['step-indicator']
+    const label = anatomy.find(part => part.name === 'label')
+    assert.deepEqual(label.presentWhen, { states: ['meets-minimum-width'], options: { hasLabels: true } })
+    const src = 'node_modules/@uswds/uswds/packages/usa-step-indicator/src'
+    const template = Twig.twig({ data: readFileSync(src + '/usa-step-indicator.twig', 'utf8'), rethrow: true })
+    const steps = await browser.newPage({ offline: true })
+    t.after(() => steps.close())
+    for (const variant of ['', '~no-labels']) {
+      const fixture = JSON.parse(readFileSync(`${src}/content/usa-step-indicator${variant}.json`, 'utf8'))
+      await render(steps, template.render(fixture))
+      for (const width of [639, 640]) {
+        await steps.setViewportSize({ width, height: 800 })
+        const count = fixture.showLabels && width >= 640 ? fixture.steps.length : 0
+        assert.equal(await steps.locator('.usa-step-indicator__segment-label:visible').count(), count)
+        assert.ok(await steps.locator('.usa-step-indicator__heading').isVisible())
       }
     }
   })
