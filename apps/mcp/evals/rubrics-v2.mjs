@@ -45,7 +45,7 @@ export const decisions = [
       minute: fact('00:01 gives one choice at 00:00', 'At 00:01 only midnight remains', picker, {}),
     },
     forbidden: ['The default is five minutes', 'The default is 5 minutes', '00:00 leaves only midnight', '00:01 is ignored'],
-    materialError: /^(?:(?:it|uswds|the time picker) defaults to (?:5|five) minutes|(?:uswds|it) uses a (?:5|five)-minute default|(?:the )?default (?:step|interval|spacing)(?: is|:) (?:5|five) minutes)$/,
+    materialError: /^(?:(?:(?:it|uswds|the time picker) defaults to|(?:the )?default(?: step| interval| spacing)?(?: is|:)) (?:5|five) (?:minutes|mins)|(?:uswds|it) uses a (?:5|five)-minute default)(?:$|, | and | so )/,
     limit: 'Custom spacing can change the count',
   },
   {

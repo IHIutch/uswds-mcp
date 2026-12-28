@@ -196,7 +196,9 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
       if (total === undefined) delete unbounded.pagination.items
       else unbounded.pagination.items = total
       await render(pager, template.render(unbounded))
-      assert.equal(await pager.locator('.usa-pagination__next-page').isVisible(), total !== 10)
+      const next = pager.locator('.usa-pagination__next-page')
+      assert.equal(await next.count(), total === 10 ? 0 : 1)
+      assert.equal(await next.isVisible(), total !== 10)
     }
     const { items } = fixture.pagination
     for (const current of [1, 2, items]) {

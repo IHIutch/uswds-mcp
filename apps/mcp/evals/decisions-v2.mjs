@@ -21,13 +21,16 @@ function normalize(text) {
 }
 
 export function gradeDecision(task, answer, calls = []) {
-  const clauses = answer.split(/[.;\n]/).map(normalize).filter(Boolean)
-  const facts = Object.entries(task.facts)
-  const recognized = new Set([task.limit, ...facts.flatMap(([, fact]) => [fact.required, fact.equivalent])].map(normalize))
+  const clauses = answer.split(/[.!;\n]/).map(normalize).filter(Boolean)
+  const recognized = new Set([normalize(task.limit)])
+  const missing = []
+  for (const [key, fact] of Object.entries(task.facts)) {
+    const accepted = [fact.required, fact.equivalent].map(normalize)
+    for (const text of accepted) recognized.add(text)
+    if (!accepted.some(text => clauses.includes(text))) missing.push(key)
+  }
   const forbidden = new Set(task.forbidden.map(normalize))
   const errors = clauses.filter(text => forbidden.has(text) || task.materialError?.test(text))
-  const missing = facts.filter(([, fact]) =>
-    ![fact.required, fact.equivalent].some(text => clauses.includes(normalize(text)))).map(([key]) => key)
   const unrecognized = clauses.filter(text => !recognized.has(text) && !errors.includes(text))
   let decision = missing.length ? 'fail' : 'pass'
   if (unrecognized.length) decision = 'review'

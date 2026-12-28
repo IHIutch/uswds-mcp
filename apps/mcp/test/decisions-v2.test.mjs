@@ -79,8 +79,16 @@ test('a selected ID can fail retrieval and a retrieved declaration can lack evid
 
 test('unrecognized prose needs blind review, explicit false defaults fail immediately', () => {
   const [task] = decisions
-  for (const text of ['It defaults to 5 minutes.', 'USWDS uses a five-minute default.', 'Default step: 5 minutes.']) {
-    assert.equal(gradeDecision(task, text).decision, 'fail', text)
+  const calls = [{
+    name: 'get_component', input: { component: task.component },
+    outcome: 'retrieved', declaration: components[task.component],
+  }]
+  for (const text of [
+    'It defaults to 5 minutes.', 'USWDS uses a five-minute default.', 'Default step: 5 minutes.',
+    'The default is 5 minutes!', 'It defaults to 5 minutes, so there are 288 choices.',
+    'The default interval is five minutes, not thirty.',
+  ]) {
+    assert.equal(gradeDecision(task, text, calls).decision, 'fail', text)
   }
   assert.equal(gradeDecision(task, 'It does not default to five minutes.').decision, 'review')
   for (const item of decisions) {

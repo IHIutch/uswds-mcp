@@ -13,7 +13,7 @@ rows. Send only `task.prompt` as the user message. Keep the keys, IDs, evidence,
 preflight and all grading instructions outside the conversation.
 
 Grade the anonymized answer with `gradeDecision(task, answer)`. The offline
-check recognizes complete reviewed clauses separated by periods, semicolons
+check recognizes complete reviewed clauses separated by periods, exclamation marks, semicolons
 or newlines. An explicit material error fails even alongside correct facts.
 Unrecognized language goes to review. Treat missing facts in a review result
 as unrecognized until a reviewer reads the answer. Exclude unresolved keys

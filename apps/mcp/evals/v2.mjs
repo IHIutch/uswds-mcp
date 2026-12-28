@@ -22,9 +22,9 @@ const fixtures = [
 export async function runV2(endpoint, directory = '.eval-results/v2') {
   const mcp = await connect(endpoint, 'v2')
   try {
+    const preflight = await replayDecisions(mcp)
     const started = new Date().toISOString()
     const path = `${directory}/${started.replaceAll(':', '-')}.json`
-    const preflight = await replayDecisions(mcp)
     const results = []
     for (const fixture of fixtures) {
       const adapter = fakeText()
@@ -38,15 +38,15 @@ export async function runV2(endpoint, directory = '.eval-results/v2') {
         }
         return { ...tool, inputSchema }
       })
-      const result = await evaluate(fixture, adapter, { ...mcp, tools })
-      if (fixture.id === 'v2-time-picker' && result.calls[0]?.declaration?.options?.step?.default !== 30) {
-        result.failures.push('Expected the stock 30-minute default')
-      }
-      results.push(result)
+      results.push(await evaluate(fixture, adapter, { ...mcp, tools }))
     }
     const report = {
       version: 1, dataset: 'uswds-mcp-v2', model: 'scripted', started,
       endpoint: mcp.endpoint, tools: mcp.tools.map(tool => tool.name), preflight, results,
+    }
+    const picker = results.find(result => result.id === 'v2-time-picker')
+    if (picker.calls[0]?.declaration?.options?.step?.default !== 30) {
+      picker.failures.push('Expected the stock 30-minute default')
     }
     mkdirSync(directory, { recursive: true })
     writeFileSync(path, JSON.stringify(report, null, 2) + '\n')
