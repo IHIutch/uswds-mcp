@@ -116,7 +116,14 @@ test('opt-in CLI preflights locally and stops at the first provider failure with
     let body = ''
     for await (const chunk of request) body += chunk
     requests.push(JSON.parse(body))
-    response.writeHead(503).end('private error')
+    if (requests.length === 1) return response.writeHead(503).end('private error')
+    const failed = requests.length > 2
+    const event = { type: failed ? 'response.failed' : 'response.completed', response: {
+      model: failed ? env.EVAL_MODEL : 'other-2026-01-01',
+      error: failed ? { message: 'private error', code: 'server_error' } : null,
+      output: [], usage: { input_tokens: 2, output_tokens: 1, total_tokens: 3 },
+    } }
+    response.writeHead(200, { 'Content-Type': 'text/event-stream' }).end(`data: ${JSON.stringify(event)}\n\n`)
   })
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   t.after(() => server.close())
@@ -126,18 +133,48 @@ test('opt-in CLI preflights locally and stops at the first provider failure with
   }
   const cwd = new URL('../', import.meta.url)
   const args = ['evals/trials-v2.mjs', '--case', 'v2-time-picker', '--seed', 'demo', '--live']
-  await assert.rejects(promisify(execFile)(process.execPath, args, { cwd, env }), error => {
+  let path
+  const run = args => promisify(execFile)(process.execPath, args, { cwd, env })
+  await assert.rejects(run(args), error => {
     assert.match(error.stdout, /24 requests, 36000 output tokens/)
     assert.match(error.stdout, /infrastructure/)
-    const path = new URL(error.stdout.split(' • ')[1], cwd)
+    path = new URL(error.stdout.split(' • ')[1], cwd)
+    t.after(() => rmSync(path))
     const report = JSON.parse(readFileSync(path))
     assert.equal(report.manifest.host.provider, env.OPENAI_BASE_URL)
-    rmSync(path)
     return true
   })
   assert.equal(requests.length, 1)
+  await assert.rejects(run(['evals/trials-v2.mjs', '--resume', path.pathname, '--live']), error => {
+    assert.match(error.stdout, /model mismatch/)
+    return true
+  })
+  assert.equal(requests.length, 2)
+  const retry = JSON.parse(readFileSync(path)).attempts[1]
+  assert.deepEqual(retry.models, ['other-2026-01-01'])
+  assert.equal(retry.status, 'infrastructure')
+  assert.equal(retry.tokens, 3)
+  await assert.rejects(run(['evals/trials-v2.mjs', '--resume', path.pathname, '--live']))
+  const failed = JSON.parse(readFileSync(path)).attempts[2]
+  assert.equal(failed.status, 'infrastructure')
+  assert.equal(failed.tokens, 3)
+  assert.doesNotMatch(JSON.stringify(failed), /private error/)
   assert.equal(requests[0].store, false)
   assert.equal(requests[0].max_output_tokens, 1500)
   assert.ok(requests[0].prompt_cache_key)
   assert.doesNotMatch(JSON.stringify(requests[0]), /v2-time-picker|30 minutes|radio-buttons/)
+})
+
+test('turn exhaustion preserves usage for exactly the four model requests', async t => {
+  const report = await runPairs({ ...options(t), adapterFor(_, condition) {
+    const adapter = fakeText()
+    const step = { toolCalls: [{ name: 'get_component', input: { component: 'table' } }] }
+    adapter.setResponses(condition === 'A' ? [{ text: 'Done' }] : Array(5).fill(step))
+    return adapter
+  } })
+  const b = report.attempts.find(a => a.condition === 'B')
+  assert.equal(b.status, 'task-failure')
+  assert.equal(b.calls.length, 4)
+  assert.equal(b.usage.length, 4)
+  assert.equal(b.tokens, b.usage.reduce((sum, turn) => sum + turn.totalTokens, 0))
 })

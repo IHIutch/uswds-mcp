@@ -50,10 +50,14 @@ function summarize(condition, result, targets, validator) {
   }
 }
 
+function budget(count) {
+  const maxRequests = count * settings.turns
+  return { maxRequests, maxOutputTokens: maxRequests * settings.modelOptions.max_output_tokens }
+}
+
 function makeManifest(cases, seed, model, tool) {
   const provider = model === 'scripted' ? null : new URL(process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1')
   const trials = schedule(cases, seed)
-  const maxRequests = trials.length * settings.turns
   return {
     version: 1, dataset: 'uswds-mcp-v2-probes', seed, trials, settings, model,
     host: {
@@ -68,7 +72,7 @@ function makeManifest(cases, seed, model, tool) {
       id: f.id, prompt: f.prompt, promptRevision: digest([settings.systemPrompts, f.prompt]),
       rubricRevision: digest([f.targets, f.calls, f.response]), targets: f.targets,
     })),
-    budget: { maxRequests, maxOutputTokens: maxRequests * settings.modelOptions.max_output_tokens },
+    budget: budget(trials.length),
     usageSource: model === 'scripted' ? 'estimated (TanStack fakeText, 4 characters/token)' : 'provider',
     tokenizer: null, contextUnit: 'UTF-8 bytes',
   }
@@ -138,10 +142,10 @@ if (import.meta.main) {
   const path = values.resume ?? `.eval-results/v2/pairs-${crypto.randomUUID()}.json`
   const report = await runPairs({
     path, resume: values.resume !== undefined, caseId: values.case, seed: values.seed, live: values.live,
-    onPlan({ model, settings }, pending) {
-      const requests = pending * settings.turns
+    onPlan({ model }, pending) {
+      const { maxRequests, maxOutputTokens } = budget(pending)
       console.log(`${model} • ${path} • ${pending} pending trials`)
-      console.log(`Upper estimate: ${requests} requests, ${requests * settings.modelOptions.max_output_tokens} output tokens. Input usage unknown.`)
+      console.log(`Upper estimate: ${maxRequests} requests, ${maxOutputTokens} output tokens. Input usage unknown.`)
     },
   })
   for (const attempt of report.attempts) console.log(attempt.id, attempt.status, attempt.error ?? '')

@@ -133,6 +133,7 @@ export async function runAgent(fixture, adapter, mcp, settings) {
   const findingRules = fixture.correction ? [] : undefined
   let answer = ''
   const usage = []
+  const models = []
   let error
   let tokens = 0
   let turn = 1
@@ -199,6 +200,14 @@ export async function runAgent(fixture, adapter, mcp, settings) {
     // Count attempts, including calls rejected by schema validation before execution.
     const byId = new Map()
     for await (const event of stream) {
+      // The loop emits a synthetic finish after the last tool result at the turn limit.
+      if (settings && (event.type === 'RUN_ERROR' || event.type === 'RUN_FINISHED')
+          && (!event.metadata?.tanstack?.loopStopped || event.usage)) {
+        const model = event.metadata?.tanstack?.model ?? event.model ?? null
+        models.push(model)
+        usage.push(event.usage ?? null)
+        if (model && model !== adapter.model) error = 'model mismatch'
+      }
       if (event.type === 'RUN_ERROR') throw new Error(event.message)
       if (event.type === 'TOOL_CALL_START') {
         const call = { id: event.toolCallId, turn, name: event.toolCallName, args: '' }
@@ -217,15 +226,15 @@ export async function runAgent(fixture, adapter, mcp, settings) {
         if (finishReason === 'length' || finishReason === 'content_filter') {
           failures.push(`Incomplete model response: ${finishReason}`)
         }
-        usage.push(event.usage ?? null)
         tokens += event.usage?.totalTokens ?? 0
+        if (error) break
         turn++
       }
     }
     controller.signal.throwIfAborted()
   } catch (cause) {
     if (!settings) throw cause
-    error = controller.signal.aborted ? 'timeout' : 'agent error'
+    error ??= controller.signal.aborted ? 'timeout' : 'agent error'
   } finally {
     clearTimeout(timer)
   }
@@ -249,8 +258,8 @@ export async function runAgent(fixture, adapter, mcp, settings) {
     if (trace.some(call => ['invalid', 'error'].includes(call.outcome))) error = 'lookup error'
     const completeUsage = usage.length && usage.every(u => Number.isFinite(u?.totalTokens))
     return {
-      calls: trace, answer, finishReason: finishReason ?? null, usage, error,
-      tokens: completeUsage && !error ? tokens : null, elapsedMs: Math.round(performance.now() - start),
+      calls: trace, answer, finishReason: finishReason ?? null, models, usage, error,
+      tokens: completeUsage ? usage.reduce((sum, u) => sum + u.totalTokens, 0) : null, elapsedMs: Math.round(performance.now() - start),
     }
   }
   return { id: fixture.id, prompt: fixture.prompt, calls: trace, answer, findingRules, failures, finishReason, tokens, elapsedMs: Math.round(performance.now() - start) }
