@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { schemas, tokenTypes, validateAdobe } from './adobe-schemas.mjs'
+import { schemaLocation, schemas, tokenTypes, validateAdobe } from './adobe-schemas.mjs'
 import { cascades, tokens, relationshipSets } from '../dataset.mjs'
 import { components } from '../components.mjs'
 
@@ -12,9 +12,7 @@ async function read(url) {
 }
 
 await Promise.all([...schemas].map(async ([name, schema]) => {
-  const type = name.startsWith('token-types/')
-  const file = name + (type ? '.json' : '.schema.json')
-  assert.equal(schema.$id, new URL(type ? '../' + file : file, schemas.get('component').$id).href)
+  assert.equal(schema.$id, new URL(schemaLocation(name).relativeUrl, schemas.get('component').$id).href)
   if (checkUpstream)
     assert.deepEqual(await read(schema.$id), schema, 'Adobe draft changed for ' + name)
 }))

@@ -14,9 +14,15 @@ const names = [
   'state-declaration', 'anatomy-part', 'cascade-file', 'relationship',
 ]
 
+export function schemaLocation(name) {
+  const token = name.startsWith('token-types/')
+  const file = name + (token ? '.json' : '.schema.json')
+  return { file, relativeUrl: token ? '../' + file : file }
+}
+
 export const schemas = new Map(names.map(name => {
-  const file = name + (name.startsWith('token-types/') ? '.json' : '.schema.json')
-  return [name, JSON.parse(readFileSync(join(schemaDirectory, file), 'utf8'))]
+  const file = join(schemaDirectory, schemaLocation(name).file)
+  return [name, JSON.parse(readFileSync(file, 'utf8'))]
 }))
 
 export function validateAdobe(name, records) {
