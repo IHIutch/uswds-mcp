@@ -35,16 +35,18 @@ earn answer credit. Generated code needs its own behavior test.
 2. Follow the Character count or Typography example. Give each question a
    stable ID, natural prompt, prompt and rubric revisions, required facts,
    accepted equivalents, scope limit and a plausible forbidden answer.
-   Cite the installed version and source lines or a pinned guidance revision.
-   Extend the source link check for new guidance. Verify source meaning by
-   hand. Offline checks can detect version and file drift but cannot validate
-   remote prose. Map direct declaration support separately. Use empty fields
+   Cite the installed version and source lines or pin guidance to the
+   reviewed site commit. Verify source meaning by hand. Offline checks can
+   detect version and file drift but cannot validate remote prose.
+   Map direct declaration support separately. Use empty fields
    for absent evidence and explicitly review changes to the expected gaps.
 3. Record the observation and supported methods. Register the group in
    development or reserve it for held-out review before tuning. Put rewordings
    in the same group's variants with distinct IDs. All groups for a component
-   share one split. Check for equivalent questions under related components
-   during review. Leave the six pilot rubrics and trial defaults frozen.
+   share one split. Reuse the same `decisionId` across related components.
+   The check also catches repeated prompts and required facts. Reviewers must
+   identify semantic equivalents when the wording and facts both change.
+   Leave the six pilot rubrics and trial defaults frozen.
 4. Rerun the commands above. Review unsupported facts, including the two
    known Time picker outcomes. Use only the selected split from
    `auditCoverage()` with `replayDecisions` and follow the

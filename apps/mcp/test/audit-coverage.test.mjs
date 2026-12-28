@@ -25,6 +25,7 @@ test('offline review rejects incomplete audit mappings and invalid dataset membe
   assert.throws(() => auditCoverage(audits.slice(1)), /catalog/)
   assert.throws(() => auditCoverage([...audits, audits[0]]), /catalog/)
   assert.throws(() => auditCoverage([['accordion', 60], ...audits.slice(1)]), /issue/)
+  assert.throws(() => auditCoverage([['accordion', 60], ['alert', 59], ...audits.slice(2)]), /issue/)
   const first = groups[0]
   const task = first.variants[0]
   const change = overrides => auditCoverage(audits, [{ ...first, ...overrides }, ...groups.slice(1)])
@@ -35,9 +36,26 @@ test('offline review rejects incomplete audit mappings and invalid dataset membe
   assert.throws(() => change({ variants: [{ ...task, component: 'unknown' }] }), /component/)
   const stale = { ...task.facts.step, reference: '@uswds/uswds@3.13.0/packages/old.js' }
   assert.throws(() => change({ variants: [{ ...task, facts: { step: stale } }] }), /reference/)
+  const pastEnd = { ...task.facts.step, reference: task.facts.step.reference.replace('104-113', '104-9999') }
+  assert.throws(() => change({ variants: [{ ...task, facts: { step: pastEnd } }] }), /reference/)
   const variant = { ...task, id: 'another-id', prompt: 'How many choices for a midnight maximum?' }
   assert.equal(change({ variants: [task, variant] }).development[1], variant)
   assert.throws(() => auditCoverage(audits, [...groups, { ...first, split: 'heldOut', variants: [variant] }]), /split/)
+})
+
+test('a related component cannot leak a held-out decision into development', () => {
+  const held = groups.at(-1)
+  const prose = { ...held.variants[0], component: 'prose', id: 'prose-measure' }
+  const copy = { ...held, variants: [prose], split: 'development' }
+  assert.throws(() => auditCoverage(audits, [...groups, copy]), /split/)
+  assert.throws(() => auditCoverage(audits, [...groups, { ...copy, decisionId: 'another-key' }]), /split/)
+  const variant = { ...prose, prompt: 'What is a good line length for a long article?' }
+  const paraphrase = { ...variant, facts: { ...variant.facts, target: {
+    ...variant.facts.target, required: 'Aim for roughly 66 characters per line',
+  } } }
+  for (const task of [variant, paraphrase]) {
+    assert.throws(() => auditCoverage(audits, [...groups, { ...copy, variants: [task] }]), /split/)
+  }
 })
 
 test('unverified findings keep their audit follow-up and stay outside both datasets', () => {

@@ -97,27 +97,51 @@ const typography = {
   limit: 'Short passages can use a different measure',
 }
 
-const observations = {
-  'time-picker': 'The 30-minute loop falls back to the full day for a zero maximum but stops after midnight for 00:01.',
-  'step-indicator': 'Only the enabled labels change visibility across 639 and 640px.',
-  table: 'The stacked template retains headers and repeats their text in data-label even when headings are hidden.',
-  radio: 'The fieldset groups same-name inputs with distinct IDs and matching labels.',
-  'data-visualizations': 'No chart package ships. The guidance calls for both a narrative and accessible values.',
-  pagination: 'The unbounded template suppresses Next at the known last page.',
-  'character-count': 'The stock input carries maxlength="25" and the static message repeats 25.',
-  typography: 'The Measure section calls 66 a good target within a wider readable range.',
-}
-
-function group(task, split) {
-  const methods = ['routing', 'evidence', 'answer']
-  if (['data-visualizations', 'typography'].includes(task.component)) methods.push('appropriate limits')
-  return { split, methods, observation: observations[task.component], variants: [task] }
-}
+const standard = ['routing', 'evidence', 'answer']
+const guidance = [...standard, 'appropriate limits']
+const pilot = Object.fromEntries(decisions.map(task => [task.component, task]))
 
 export const groups = [
-  ...decisions.map(task => group(task, 'development')),
-  group(characterCount, 'development'),
-  group(typography, 'heldOut'),
+  {
+    decisionId: 'midnight-maximum',
+    variants: [pilot['time-picker']], split: 'development', methods: standard,
+    observation: 'The 30-minute loop falls back to the full day for a zero maximum but stops after midnight for 00:01.',
+  },
+  {
+    decisionId: 'enabled-label-breakpoint',
+    variants: [pilot['step-indicator']], split: 'development', methods: standard,
+    observation: 'Only the enabled labels change visibility across 639 and 640px.',
+  },
+  {
+    decisionId: 'stacked-header-markup',
+    variants: [pilot['table']], split: 'development', methods: standard,
+    observation: 'The stacked template retains headers and repeats their text in data-label even when headings are hidden.',
+  },
+  {
+    decisionId: 'exclusive-choice-group',
+    variants: [pilot['radio']], split: 'development', methods: standard,
+    observation: 'The fieldset groups same-name inputs with distinct IDs and matching labels.',
+  },
+  {
+    decisionId: 'accessible-chart-alternative',
+    variants: [pilot['data-visualizations']], split: 'development', methods: guidance,
+    observation: 'No chart package ships. The guidance calls for both a narrative and accessible values.',
+  },
+  {
+    decisionId: 'unbounded-next',
+    variants: [pilot['pagination']], split: 'development', methods: standard,
+    observation: 'The unbounded template suppresses Next at the known last page.',
+  },
+  {
+    decisionId: 'static-character-limit',
+    variants: [characterCount], split: 'development', methods: standard,
+    observation: 'The stock input carries maxlength="25" and the static message repeats 25.',
+  },
+  {
+    decisionId: 'long-form-measure',
+    variants: [typography], split: 'heldOut', methods: guidance,
+    observation: 'The Measure section calls 66 a good target within a wider readable range.',
+  },
 ]
 
 const stock = new URL('../node_modules/@uswds/uswds/', import.meta.url)
@@ -126,18 +150,27 @@ const chartGuide = site + 'data-visualizations/data-visualizations.md#L64-L70'
 
 function evidenceLinks(reference) {
   return reference.split(/ and (?=@uswds|https:|server\.test)/).flatMap(source => {
-    if (source.startsWith('server.test.mjs (')) return 'test/server.test.mjs'
-    if (source.startsWith('https://designsystem.digital.gov/components/data-visualizations/')) return chartGuide
-    if (source === measure) return measure
+    if (/^server\.test\.mjs \([^)]+\)$/.test(source)) return 'test/server.test.mjs'
+    if (source === 'https://designsystem.digital.gov/components/data-visualizations/ (General guidance and Bar charts, checked 2026-12-28)') return chartGuide
+    if (source.startsWith(site) && /^[\w/-]+\.md#L\d+-L\d+$/.test(source.slice(site.length))) return source
+
     const prefix = '@uswds/uswds@' + version + '/packages/'
-    const [file, lines] = source.slice(prefix.length).split(/[ :]/)
-    if (!source.startsWith(prefix) || !existsSync(new URL('packages/' + file, stock))) {
-      throw new Error('Stale evidence reference: ' + source)
-    }
     const root = 'https://github.com/uswds/uswds/'
-    if (!file) return root + 'tree/v' + version + '/packages'
+    if (source === prefix + ' (no chart package)') return root + 'tree/v' + version + '/packages'
+    const stale = new Error('Stale evidence reference: ' + source)
+    const match = /^([\w/-]+\.\w+)(?::(\d+-\d+(?:,\d+-\d+)*))?$/.exec(source.slice(prefix.length))
+    if (!source.startsWith(prefix) || !match) throw stale
+    const [, file, lines] = match
+    const local = new URL('packages/' + file, stock)
+    if (!existsSync(local)) throw stale
     const url = root + 'blob/v' + version + '/packages/' + file
-    return lines ? lines.split(',').map(range => url + '#L' + range.replace('-', '-L')) : url
+    if (!lines) return url
+    const length = readFileSync(local, 'utf8').trimEnd().split('\n').length
+    return lines.split(',').map(range => {
+      const [start, end] = range.split('-').map(Number)
+      if (start < 1 || end < start || end > length) throw stale
+      return url + '#L' + start + '-L' + end
+    })
   })
 }
 
@@ -163,30 +196,38 @@ export function auditCoverage(mapping = audits, reviewed = groups) {
   if (catalog.length !== 47 || !isDeepStrictEqual(mapping.map(([id]) => id).sort(), catalog)) {
     throw new Error('Expected every baseline catalog ID exactly once')
   }
-  const issues = new Set(mapping.map(([, issue]) => issue))
-  if (issues.size !== 47 || !mapping.every(([, issue]) => Number.isInteger(issue) && issue >= 59 && issue <= 105)) {
+  // #58 assigned issues 59–105 in alphabetical ID order. Catch swapped links too.
+  if (mapping.some(([id, issue]) => issue !== 59 + catalog.indexOf(id))) {
     throw new Error('Expected each #58 audit issue exactly once')
   }
 
   const datasets = { development: [], heldOut: [] }
   const ids = new Set()
   const byComponent = new Map()
-  for (const { variants, split, methods, observation } of reviewed) {
+  const membership = new Map()
+  for (const { decisionId, variants, split, methods, observation } of reviewed) {
     const component = variants[0]?.component
     if (!Object.hasOwn(components, component) || variants.some(task => task.component !== component)) {
       throw new Error('Unknown or inconsistent component: ' + component)
     }
-    // Keep even separately authored paraphrases on the same side.
+    if (!required(decisionId) || !Object.hasOwn(datasets, split)) throw new Error('Invalid decision or split: ' + component)
     const cases = byComponent.get(component) ?? []
-    if (!Object.hasOwn(datasets, split) || cases.some(entry => entry.split !== split)) {
-      throw new Error('Invalid or conflicting split: ' + component)
-    }
     if (!methods.length || !methods.every(method => ['routing', 'evidence', 'answer', 'appropriate limits', 'rendered behavior'].includes(method))) {
       throw new Error('Invalid evaluation methods: ' + component)
     }
     if (!required(observation)) throw new Error('Missing decisive observation: ' + component)
     const sources = [...new Set(variants.flatMap(task => checkTask(task, ids)))]
-    cases.push({ split, methods, observation, variants, sources })
+    // Related components can ask the same question under different case IDs.
+    const keys = ['component:' + component, 'decision:' + decisionId]
+    for (const task of variants) {
+      keys.push('prompt:' + task.prompt.trim().toLowerCase().replace(/\s+/g, ' '))
+      keys.push('facts:' + JSON.stringify(Object.values(task.facts).map(fact => fact.required).sort()))
+    }
+    for (const key of keys) {
+      if (membership.has(key) && membership.get(key) !== split) throw new Error('Conflicting split: ' + decisionId)
+      membership.set(key, split)
+    }
+    cases.push({ decisionId, split, methods, observation, variants, sources })
     byComponent.set(component, cases)
     datasets[split].push(...variants)
   }
