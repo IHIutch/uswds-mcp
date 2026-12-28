@@ -70,14 +70,54 @@ test('search configures the hidden field label separately from submit content', 
   assert.deepEqual(slots.map(slot => slot.name), ['submit'])
 })
 
-test('breadcrumb repeats an item for each labeled entry in the trail', () => {
-  const { slots, options } = components.breadcrumb
+function collectionItems(id) {
+  const { slots, options } = components[id]
   assert.deepEqual(slots.map(slot => slot.name), ['default'])
   const [slot] = slots
   assert.equal(slot.part, 'item')
   assert.equal(slot.collection, 'items')
-  assert.ok(part('breadcrumb', 'list').contains.includes(slot.part))
-  const trail = new Validator(options[slot.collection], '2020-12')
+  assert.ok(part(id, 'list').contains.includes(slot.part))
+  assert.equal(options[slot.collection].type, 'array')
+  return new Validator(options[slot.collection], '2020-12')
+}
+
+test('icon list accepts stock rich and plain entries and requires a named icon and content', () => {
+  const items = collectionItems('icon-list')
+  for (const variant of ['', '~simple-content', '~rich-content', '~custom-size', '~custom-size-rich']) {
+    const stock = fixture('icon-list', variant)
+    assert.ok(items.validate(stock.items).valid, variant)
+  }
+  for (const item of [{ icon: { name: 'check' } }, { content: 'Ready' },
+    { icon: {}, content: 'Ready' }, { icon: { name: 'check', color: 1 }, content: 'Ready' }])
+    assert.equal(items.validate([item]).valid, false)
+})
+
+test('process list allows heading-only steps and rich instructions without supplying a marker', () => {
+  const items = collectionItems('process-list')
+  assert.ok(items.validate([{ heading: 'Apply' }, { heading: 'Review', content: '<ul><li>Check the dates</li></ul>' }]).valid)
+  assert.equal(items.validate([{ content: 'Missing heading' }]).valid, false)
+  assert.equal(items.validate([{ heading: 'Apply', content: 1 }]).valid, false)
+})
+
+test('collection supports linked headings, optional images or dates and grouped metadata', () => {
+  const items = collectionItems('collection')
+  const link = { heading: 'Application deadlines', href: '/deadlines' }
+  assert.ok(items.validate([
+    link,
+    { ...link, media: { date: '2026-12-15' }, description: 'Apply by this date.' },
+    { ...link, media: { src: '/calendar.svg', alt: '' }, metadata: [
+      { label: 'More information', items: ['By the review team'] },
+      { label: 'Topics', items: ['Grants', 'Funding'] },
+    ] },
+  ]).valid)
+  for (const invalid of [{ heading: 'Missing destination' }, { href: '/' }, { ...link, media: { src: '/calendar.svg' } },
+    { ...link, media: { src: '/calendar.svg', alt: '', date: '2026-12-15' } },
+    { ...link, metadata: [{ label: 'Topics', items: 'Grants' }] }])
+    assert.equal(items.validate([invalid]).valid, false, JSON.stringify(invalid))
+})
+
+test('breadcrumb repeats an item for each labeled entry in the trail', () => {
+  const trail = collectionItems('breadcrumb')
   assert.ok(trail.validate([{ label: 'Home', href: '/' }, { label: 'Contact', isCurrent: true }]).valid)
   for (const invalid of ['Home', ['Home'], [{}], [{ label: 1 }], [{ label: 'Home', href: true }],
     [{ label: 'Home', isCurrent: 'true' }]])

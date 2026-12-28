@@ -151,11 +151,27 @@ try {
         const slot = rows.find(row => row.startsWith('default'))
         assert.ok(slot?.includes('Appears in item.') && slot.includes('Preferred components button') && slot.includes('Minimum 1'))
       }
+      for (const slot of entry.slots ?? []) {
+        if (!slot.collection) continue
+        const repetition = `Repeats ${slot.part} for each entry in ${slot.collection}.`
+        assert.ok(rows.some(row => row.startsWith(slot.name) && row.includes(repetition)), path)
+        const itemsRow = rows.find(row => row.startsWith(slot.collection + 'array'))
+        assert.ok(itemsRow, path)
+        for (const [key, field] of Object.entries(entry.options[slot.collection].items.properties ?? {}))
+          assert.ok(itemsRow.includes(key) && itemsRow.includes(field.description), path + ' ' + key)
+      }
       if (entry.name === 'breadcrumb') {
-        const itemsRow = rows.find(row => row.startsWith('itemsarray'))
         for (const field of ['label (string, required)', 'href (string, optional)', 'isCurrent (boolean, optional)'])
-          assert.ok(itemsRow?.includes(field), field)
-        assert.ok(rows.some(row => row.startsWith('default') && row.includes('Repeats item for each entry in items.')))
+          assert.ok(text.includes(field), field)
+      }
+      if (entry.name === 'icon-list') {
+        assert.ok(text.includes('icon.name (string, required)'))
+        assert.ok(text.includes('icon.color (string or null, optional)'))
+      }
+      if (entry.name === 'collection') {
+        assert.ok(text.includes('media.alt (string, conditional)'))
+        assert.ok(text.includes('metadata[].label (string, required)'))
+        assert.ok(text.includes('metadata[].items (string[], required)'))
       }
       for (const { name, trigger, description } of entry.states ?? []) {
         const label = trigger === 'prop' ? 'Property' : trigger === 'interaction' ? 'Interaction' : 'Unspecified'

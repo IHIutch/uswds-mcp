@@ -38,6 +38,18 @@ Use `options` for configuration and `slots` for content. A slot named `default` 
 - [Search](/components/search#options) sets the visually hidden field label through the string option `label`. Use the `submit` slot to supply separate button content.
 - [Breadcrumb](/components/breadcrumb#options) uses `collection: "items"` on its `default` slot. Supply the trail once through the `items` option. For example, a link to Home followed by the current page uses `[{"label":"Home","href":"/"},{"label":"Contact","isCurrent":true}]`.
 
+### Supply repeated items
+
+[Icon list](/components/icon-list#options), [Process list](/components/process-list#options) and [Collection](/components/collection#options) also use one `default` slot linked to `items`. Keep each entry’s content together in one object. The following examples each show one entry in the array.
+
+| Component | Example entry |
+| --- | --- |
+| Icon list | `{"icon":{"name":"check_circle","color":null},"content":"Application received"}` |
+| Process list | `{"heading":"Review your application","content":"Check your contact information."}` |
+| Collection | `{"heading":"Application deadlines","href":"/deadlines","media":{"date":"2026-12-15"}}` |
+
+An icon with a null color inherits the list color. A process step can have just a heading. USWDS supplies the step number. A collection entry can include an image (`src` and `alt`) or a calendar date. To group details, supply `metadata` as an array of objects such as `{"label":"Topics","items":["Grants","Funding"]}`.
+
 ## Look up a Button
 
 Suppose you’re choosing a style for a secondary action. You can look up the available Button variants without sending any HTML.
