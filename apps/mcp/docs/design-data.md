@@ -56,6 +56,19 @@ An icon with a null color inherits the list color. A process step can have just 
 
 For example, `[{"label":"Benefits","href":"/benefits","isSelected":true},{"label":"Apply","href":"/benefits/apply","level":2,"isSelected":true},{"label":"Contact","href":"/contact"}]` puts Apply under Benefits and returns Contact to level 1. Both Benefits and Apply receive the USWDS `usa-current` class. Render children as nested lists in the HTML.
 
+### Match table cells to columns
+
+[Table](/components/table#options) uses `columns` for both the header and the cells in each body row. Give each column a unique `key`. Supply the same keys in every object in `rows`. Column order controls the display order. The caption stays in its own slot.
+
+| Option | Example |
+| --- | --- |
+| `columns` | `[{"key":"state","label":"State","type":"text","isRowHeader":true},{"key":"order","label":"Order admitted","type":"number","isSortable":true,"sortDirection":"descending"}]` |
+| `rows` | `[{"state":"Hawaii","order":{"value":"50th","sortValue":50}},{"state":"Alaska","order":{"value":"49th","sortValue":49}}]` |
+
+Here the state names are row headers. USWDS displays “50th” and sorts by 50. Use `sortDirection` to describe the current order. USWDS 3.14.0 toggles a preset `aria-sort` when its script initializes, so read the resulting direction after initialization. For a stacked table, omit sorting and use each column’s label as the cell’s `data-label`.
+
+For two header rows, give adjacent columns the same `group` label. For example, two columns under “2017” share a heading with `scope="colgroup"` and `colspan="2"`. An ungrouped heading spans both rows. Use distinct keys such as `gdp2017` and `gdp2018` when a label repeats across groups.
+
 ## Look up a Button
 
 Suppose you’re choosing a style for a secondary action. You can look up the available Button variants without sending any HTML.

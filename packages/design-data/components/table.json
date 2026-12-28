@@ -67,6 +67,123 @@
       "type": "boolean",
       "default": false,
       "description": "Allow horizontal scrolling in a surrounding container."
+    },
+    "columns": {
+      "type": "array",
+      "description": "Define columns in display order. Use a unique key for each column, even when labels repeat.",
+      "contains": {
+        "required": [
+          "sortDirection"
+        ]
+      },
+      "minContains": 0,
+      "maxContains": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Identifies this column in every row."
+          },
+          "label": {
+            "type": "string",
+            "description": "Column heading and the data-label for stacked cells."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "number",
+              "date"
+            ],
+            "description": "Kind of data in this column (text, number or date)."
+          },
+          "isRowHeader": {
+            "type": "boolean",
+            "default": false,
+            "description": "Render body cells in this column as headers with scope=\"row\"."
+          },
+          "group": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Shared heading above adjacent columns in a two-tier header. Leave ungrouped columns spanning both tiers."
+          },
+          "isSortable": {
+            "type": "boolean",
+            "default": false,
+            "description": "Enable the USWDS sort control on this column with data-sortable."
+          },
+          "sortDirection": {
+            "type": "string",
+            "enum": [
+              "ascending",
+              "descending"
+            ],
+            "description": "Current aria-sort value (ascending or descending) on at most one sortable column. USWDS 3.14.0 toggles a preset direction during initialization."
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "type"
+        ],
+        "if": {
+          "required": [
+            "sortDirection"
+          ]
+        },
+        "then": {
+          "required": [
+            "isSortable"
+          ],
+          "properties": {
+            "isSortable": {
+              "const": true
+            }
+          }
+        }
+      }
+    },
+    "rows": {
+      "type": "array",
+      "description": "Supply one object per row with one cell per column key. Use a string or number, or supply an object with value for display and sortValue for data-sort-value.",
+      "items": {
+        "type": "object",
+        "additionalProperties": {
+          "oneOf": [
+            {
+              "type": [
+                "string",
+                "number"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "description": "Displayed cell content."
+                },
+                "sortValue": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "description": "Value to compare when sorting formatted content."
+                }
+              },
+              "required": [
+                "value",
+                "sortValue"
+              ]
+            }
+          ]
+        }
+      }
     }
   },
   "anatomy": [
@@ -75,6 +192,7 @@
       "required": true,
       "contains": [
         "caption",
+        "column-header-row",
         "row"
       ],
       "description": "Organizes related values in a grid."
@@ -85,21 +203,20 @@
       "description": "Describes the table as a whole."
     },
     {
-      "name": "row",
+      "name": "column-header-row",
       "required": true,
       "contains": [
-        "header",
-        "cell"
+        "column-header"
       ],
-      "description": "Groups the cells on one line."
+      "description": "Holds the column headings in display order."
     },
     {
-      "name": "header",
+      "name": "column-header",
       "required": true,
       "contains": [
         "sort"
       ],
-      "description": "Labels a column or row."
+      "description": "Labels a column with scope=\"col\"."
     },
     {
       "name": "sort",
@@ -107,9 +224,17 @@
       "description": "Changes the row order for a sortable column."
     },
     {
+      "name": "row",
+      "required": true,
+      "contains": [
+        "cell"
+      ],
+      "description": "Groups the cells of one data record."
+    },
+    {
       "name": "cell",
       "required": true,
-      "description": "Displays an individual value."
+      "description": "Displays a value or identifies its row with a row header."
     }
   ],
   "slots": [
@@ -119,14 +244,22 @@
       "description": "A title and any attribution."
     },
     {
-      "name": "header",
-      "part": "header",
-      "description": "The row or column name."
+      "name": "row",
+      "part": "row",
+      "collection": "rows",
+      "description": "One body row per record."
+    },
+    {
+      "name": "column-header",
+      "part": "column-header",
+      "collection": "columns",
+      "description": "One heading per column in the header row."
     },
     {
       "name": "cell",
       "part": "cell",
-      "description": "The corresponding data value."
+      "collection": "columns",
+      "description": "Read each cell from the current row using the column key."
     }
   ],
   "accessibility": {

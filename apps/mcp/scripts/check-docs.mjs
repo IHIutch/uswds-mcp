@@ -178,6 +178,13 @@ try {
         assert.ok(text.includes('metadata[].label (string, required)'))
         assert.ok(text.includes('metadata[].items (string[], required)'))
       }
+      if (entry.name === 'table') {
+        for (const field of ['key (string, required)', 'label (string, required)', 'type (string, required)',
+          'group (string, optional)', 'isRowHeader (boolean, optional)', 'isSortable (boolean, optional)',
+          'sortDirection (string, optional)'])
+          assert.ok(text.includes(field), field)
+        assert.ok(rows.some(row => row.startsWith('rowsarray') && row.includes('sortValue')))
+      }
       for (const { name, trigger, description } of entry.states ?? []) {
         const label = trigger === 'prop' ? 'Property' : trigger === 'interaction' ? 'Interaction' : 'Unspecified'
         assert.ok(rows.includes(name + label + description), path + ' state ' + name)
