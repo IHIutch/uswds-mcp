@@ -71,6 +71,21 @@ WHERE event IN ('$mcp_tool_call', '$mcp_feedback')
 
 These counts measure calls. A coverage or styling view can be routine, and an unknown ID can be a typo. A report can also arrive without a tracked lookup, including when analytics are off. Use the counts as separate signals rather than a conversion rate.
 
+### Offline MCP v2 evaluation
+
+Run `pnpm eval:v2` from the workspace root. With `EVAL_MCP_URL` unset, it starts a
+local test Worker with analytics disabled. The scripted agent needs no model
+credentials and writes only a local report under `apps/mcp/.eval-results/v2/`.
+It checks the catalog and both declaration formats, verifies the 30-minute
+Time picker default, then sends the invalid ID `radio-buttons` and retries with
+`radio`. The negative probe extends the scripted client's allowed inputs for
+that case only. A rejected call earns no retrieval credit. These checks measure
+delivery and recovery, not model answer quality.
+
+To check a running test server, use
+`EVAL_MCP_URL=http://127.0.0.1:8787/mcp/v2 pnpm eval:v2`. This sends real
+requests to that server. The report identifies it by origin and path only.
+
 ### Langfuse experiments
 
 The evaluation scripts read `.env.langfuse` from the workspace root or `apps/mcp` and write reports under `apps/mcp/.eval-results/`. Use `pnpm eval:cloud` to run synthetic agent prompts and compare traces and scores across runs in Langfuse. See the [eval baseline](apps/mcp/evals/baseline.md) for example results.

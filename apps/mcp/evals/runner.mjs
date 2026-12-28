@@ -2,6 +2,8 @@ import { Validator } from '@cfworker/json-schema'
 import { chat, maxIterations } from '@tanstack/ai'
 import { createMCPClient } from '@tanstack/ai-mcp'
 import { createServer } from 'vite'
+import { isDeepStrictEqual } from 'node:util'
+import { checkV2Catalog, lookupEvidence } from './catalog-v2.mjs'
 import { reportInput } from './cases.mjs'
 import { feedbackSchema } from '../src/feedback.ts'
 
@@ -20,7 +22,8 @@ export function checkCatalog(tools) {
   }
 }
 
-export async function connect(endpoint) {
+export async function connect(endpoint, version = 'v1') {
+  const v2 = version === 'v2'
   let server, client
   async function close() {
     try { await client?.close() } finally { await server?.close() }
@@ -29,10 +32,18 @@ export async function connect(endpoint) {
     if (!endpoint) {
       server = await createServer({ mode: 'test', server: { port: 0 }, logLevel: 'error' })
       await server.listen()
-      endpoint = new URL('/mcp', server.resolvedUrls.local[0]).href
+      endpoint = new URL(v2 ? '/mcp/v2' : '/mcp', server.resolvedUrls.local[0]).href
     }
     client = await createMCPClient({ transport: { type: 'http', url: endpoint } })
     const tools = await client.tools()
+    if (v2) {
+      checkV2Catalog(tools)
+      const url = new URL(endpoint)
+      return {
+        tools, instructions: client.instructions, close, endpoint: url.origin + url.pathname,
+        lookup: (input, signal) => client.callTool('get_component', input, { signal }),
+      }
+    }
     checkCatalog(tools)
     return { tools, instructions: client.instructions, close }
   } catch (error) {
@@ -68,11 +79,16 @@ export function score(fixture, calls, answer, findingRules) {
   let index = 0
   const optional = new Set(fixture.optional)
   let previousTurn
-  for (const { name, input, turn } of calls) {
+  for (const { name, input, turn, outcome } of calls) {
     const expected = fixture.calls[index]
     if (expected?.[0] === name) {
       if (turn !== undefined && previousTurn === turn) failures.push('Expected separate model steps')
       previousTurn = turn
+      if (fixture.outcomes) {
+        if (!isDeepStrictEqual(input, expected[1])) failures.push('Expected exact lookup arguments')
+        const wanted = fixture.outcomes[index]
+        if (outcome !== wanted) failures.push(`Expected ${wanted} for ${name}, got ${outcome}`)
+      }
       index++
       for (const [key, value] of Object.entries(expected[1])) {
         if (input?.[key] !== value) failures.push(`Wrong ${name}.${key}`)
@@ -103,6 +119,7 @@ export async function evaluate(fixture, adapter, mcp) {
   let answer = ''
   let tokens = 0
   let turn = 1
+  const evidence = new Map()
   let executed = 0
   let finishReason
   // Simulate the acknowledgment locally. Never forward a write, even in positive cases.
@@ -116,6 +133,17 @@ export async function evaluate(fixture, adapter, mcp) {
           return 'Invalid feedback'
         }
         return JSON.stringify({ accepted: true, message: 'Feedback recorded. Continue the task with the available tools.' })
+      }
+      if (mcp.lookup && tool.name === 'get_component' && tool.metadata?.mcp?.annotations?.readOnlyHint === true) {
+        try {
+          const result = await mcp.lookup(input, context.abortSignal)
+          const record = lookupEvidence(input, result)
+          evidence.set(context.toolCallId, record)
+          return record.declaration ?? record.outcome
+        } catch {
+          evidence.set(context.toolCallId, { outcome: 'error' })
+          return 'Lookup failed'
+        }
       }
       if (!readTools.has(tool.name) || !tool.metadata?.mcp?.annotations?.readOnlyHint) {
         failures.push(`Blocked write: ${tool.name}`)
@@ -152,7 +180,7 @@ export async function evaluate(fixture, adapter, mcp) {
     for await (const event of stream) {
       if (event.type === 'RUN_ERROR') throw new Error(event.message)
       if (event.type === 'TOOL_CALL_START') {
-        const call = { turn, name: event.toolCallName, args: '' }
+        const call = { id: event.toolCallId, turn, name: event.toolCallName, args: '' }
         byId.set(event.toolCallId, call)
         calls.push(call)
         answer = ''
@@ -175,9 +203,9 @@ export async function evaluate(fixture, adapter, mcp) {
   }
   if (finishReason !== 'stop') failures.push(`Expected a completed answer, got ${finishReason}`)
   if (executed !== calls.length) failures.push('Tool call rejected before execution')
-  const trace = calls.map(({ name, args, turn }) => {
+  const trace = calls.map(({ id, name, args, turn }) => {
     try {
-      return { turn, name, input: JSON.parse(args || '{}') }
+      return { turn, name, input: JSON.parse(args || '{}'), ...evidence.get(id) }
     } catch {
       failures.push(`Malformed arguments: ${name}`)
       return { turn, name, input: args }
