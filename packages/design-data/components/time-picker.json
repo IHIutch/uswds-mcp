@@ -44,6 +44,10 @@
       "minimum": 1,
       "default": 30,
       "description": "Minutes between choices."
+    },
+    "defaultValue": {
+      "type": "string",
+      "description": "Initially selected time, matching a displayed choice such as 9:00am."
     }
   },
   "anatomy": [
@@ -58,9 +62,31 @@
       "description": "Explains how to find a time."
     },
     {
+      "name": "picker",
+      "required": true,
+      "component": "combo-box",
+      "contains": [
+        "field",
+        "clear",
+        "toggle",
+        "list"
+      ],
+      "description": "Combines a text field with the list of scheduled times."
+    },
+    {
       "name": "field",
       "required": true,
       "description": "Accepts a query and shows the selected time."
+    },
+    {
+      "name": "clear",
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "has-selection"
+        ]
+      },
+      "description": "Clears the displayed selection when the field is enabled."
     },
     {
       "name": "toggle",
@@ -113,6 +139,16 @@
       "name": "collapsed",
       "trigger": "interaction",
       "description": "The list of choices is hidden."
+    },
+    {
+      "name": "has-selection",
+      "trigger": "interaction",
+      "description": "The field displays a default or confirmed choice. Editing the text hides the clear control until a choice is confirmed or restored."
+    },
+    {
+      "name": "disabled",
+      "trigger": "prop",
+      "description": "The field and its controls are marked unavailable."
     }
   ],
   "accessibility": {

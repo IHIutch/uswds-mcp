@@ -153,6 +153,14 @@ test('modal title, body and footer are independent of each other', () => {
   assert.deepEqual(part('modal', 'close').presentWhen.options, { isForcedAction: false })
 })
 
+test('time picker uses the combo box controls and clears a displayed selection in either list state', () => {
+  const picker = part('time-picker', 'picker')
+  assert.equal(picker.component, 'combo-box')
+  for (const name of ['field', 'clear', 'toggle', 'list']) assert.ok(picker.contains.includes(name))
+  for (const id of ['combo-box', 'time-picker'])
+    assert.deepEqual(part(id, 'clear').presentWhen, { states: ['has-selection'] })
+})
+
 test('date picker navigation differs between the day and year views', () => {
   const calendar = part('date-picker', 'calendar')
   for (const [name, view] of [['navigation', 'choosing-day'], ['year-range-navigation', 'choosing-year']]) {

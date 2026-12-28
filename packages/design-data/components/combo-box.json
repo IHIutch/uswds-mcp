@@ -63,7 +63,12 @@
     {
       "name": "clear",
       "required": false,
-      "description": "Removes the current value."
+      "presentWhen": {
+        "states": [
+          "has-selection"
+        ]
+      },
+      "description": "Clears the displayed selection when the field is enabled."
     },
     {
       "name": "list",
@@ -134,6 +139,16 @@
       "name": "no-results",
       "trigger": "interaction",
       "description": "The list has no selectable options and displays a no-results message."
+    },
+    {
+      "name": "has-selection",
+      "trigger": "interaction",
+      "description": "The field displays a default or confirmed choice. Editing the text hides the clear control until a choice is confirmed or restored."
+    },
+    {
+      "name": "disabled",
+      "trigger": "prop",
+      "description": "The field and its controls are marked unavailable."
     }
   ],
   "accessibility": {
