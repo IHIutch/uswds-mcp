@@ -6,7 +6,8 @@ import { decodeSessionId } from '@posthog/mcp'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { chromium } from 'playwright-core'
-import accordion from 'uswds-design-data/accordion.json' with { type: 'json' }
+import Twig from 'twig'
+import { components as declarations } from 'uswds-design-data/components'
 import declaration from '../docs/public/design-data/accordion.json' with { type: 'json' }
 
 const { core, activation } = declaration.$extensions['com.uswds-mcp']
@@ -20,21 +21,25 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
     t.after(() => server.close())
     await server.listen()
     endpoint = new URL('/mcp', server.resolvedUrls.local[0])
-    await t.test('v2 exposes only the original Accordion declaration', async t => {
+    await t.test('v2 discovers and reads the plain declarations with one read-only tool', async t => {
       const client = new Client({ name: 'design-data', version: '1' })
       await client.connect(new StreamableHTTPClientTransport(new URL('/mcp/v2', endpoint)))
       t.after(() => client.close())
       const { tools } = await client.listTools()
       assert.deepEqual(tools.map(tool => tool.name), ['get_component'])
       const get = component => client.callTool({ name: 'get_component', arguments: { component } })
-      const result = await get('accordion')
-      assert.deepEqual(result.structuredContent, accordion)
-      assert.deepEqual(JSON.parse(result.content[0].text), accordion)
-      assert.equal('$extensions' in result.structuredContent, false)
-      assert.deepEqual(result.structuredContent.implementations, [
-        { platform: 'web', componentName: 'usa-accordion', package: '@uswds/uswds' },
-      ])
-      assert.equal((await get('button')).isError, true)
+      assert.equal(tools[0].annotations.readOnlyHint, true)
+      assert.deepEqual(tools[0].inputSchema.properties.component.enum, Object.keys(declarations).sort())
+      for (const [name, expected] of Object.entries(declarations)) {
+        const result = await get(name)
+        assert.deepEqual(result.structuredContent, expected, name)
+        assert.deepEqual(JSON.parse(result.content[0].text), expected, name)
+      }
+      for (const id of ['unknown', 'fieldset', 'constructor', '__proto__', '../accordion']) {
+        const result = await get(id)
+        assert.equal(result.isError, true, id)
+        assert.equal(result.structuredContent, undefined)
+      }
     })
   }
   const client = new Client({ name: 'smoke', version: '1' })
@@ -70,6 +75,103 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
   const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
   t.after(() => browser.close())
   const page = await browser.newPage({ offline: true })
+  await t.test('checkbox marks match USWDS even when a checked input is indeterminate', async () => {
+    const { anatomy } = declarations.checkbox
+    const marks = anatomy.find(part => part.name === 'control').contains
+    await render(page, '<div class="usa-checkbox"><input type="checkbox" id="choice" class="usa-checkbox__input">' +
+      '<label class="usa-checkbox__label" for="choice">Choice</label></div>')
+    for (const checked of [false, true]) {
+      for (const indeterminate of [false, true]) {
+        const image = await page.evaluate(props => {
+          Object.assign(document.querySelector('input'), props)
+          return getComputedStyle(document.querySelector('label'), '::before').backgroundImage
+        }, { checked, indeterminate })
+        const states = [indeterminate ? 'indeterminate' : 'determinate']
+        if (checked) states.push('checked')
+        const visible = marks.filter(name => anatomy.find(part => part.name === name)
+          .presentWhen.states.every(state => states.includes(state)))
+        const expected = image === 'none' ? [] : image.includes('indeterminate') ? ['dash'] : ['checkmark']
+        assert.deepEqual(visible, expected, states.join(', '))
+      }
+    }
+  })
+  await t.test('header drawer and submenu visibility match stock navigation', async t => {
+    const header = await browser.newPage({ offline: true, reducedMotion: 'reduce' })
+    t.after(() => header.close())
+    const fixture = readFileSync('node_modules/@uswds/uswds/packages/usa-nav/src/test/template.html', 'utf8')
+    const selectors = {
+      menu: '.usa-menu-btn', navigation: '.usa-nav', close: '.usa-nav__close',
+      item: '.usa-nav__primary-item', submenu: '.usa-nav__submenu', search: '.usa-search',
+    }
+    async function check(...states) {
+      for (const [name, selector] of Object.entries(selectors)) {
+        const { presentWhen } = declarations.header.anatomy.find(part => part.name === name)
+        const expected = presentWhen.states.every(state => states.includes(state))
+        assert.equal(await header.locator(selector).first().isVisible(), expected, name + ' in ' + states)
+      }
+    }
+    for (const width of [1023, 1024]) {
+      await header.setViewportSize({ width, height: 800 })
+      await render(header, fixture)
+      const states = []
+      if (width < 1024) {
+        states.push('mobile-navigation')
+        await check(...states)
+        await header.locator(selectors.menu).click()
+      }
+      await check(...states, 'navigation-visible')
+      await header.locator('.usa-accordion__button').first().click()
+      await check(...states, 'navigation-visible', 'submenu-expanded')
+      if (width < 1024) {
+        await header.locator(selectors.close).click()
+        await check(...states)
+      }
+    }
+  })
+  await t.test('in-page navigation counts headings by their own computed styles', async () => {
+    const { anatomy, options } = declarations['in-page-navigation']
+    assert.equal(options.minimumHeadingCount.default, 2)
+    const one = '<h2>One</h2><h3 style="display:none">Hidden</h3><h3 style="visibility:hidden">Invisible</h3>'
+    const two = one + '<h3>Two</h3>'
+    const nested = one + '<section hidden><h2>Nested</h2></section>'
+    for (const [minimum, headings, states, links] of [
+      [undefined, one, ['has-headings'], []],
+      [undefined, two, ['visible', 'has-headings'], ['One', 'Two']],
+      [undefined, nested, ['visible', 'has-headings'], ['One', 'Nested']],
+      [1, one, ['visible', 'has-headings'], ['One']],
+      [3, two, ['has-headings'], []],
+      [0, '', ['visible'], []],
+    ]) {
+      const attr = minimum === undefined ? '' : `data-minimum-heading-count="${minimum}"`
+      await render(page, `<aside class="usa-in-page-nav" ${attr}></aside><main><h1>Title</h1>${headings}</main>`)
+      assert.deepEqual(await page.locator('.usa-in-page-nav__link').allTextContents(), links)
+      for (const name of ['heading', 'list', 'link']) {
+        const part = anatomy.find(p => p.name === name)
+        const expected = part.required || part.presentWhen.states.every(state => states.includes(state))
+        const element = page.locator('.usa-in-page-nav__' + name).first()
+        assert.equal(await element.isVisible(), expected, `${name} at minimum ${minimum ?? 'default'}`)
+      }
+    }
+  })
+  await t.test('step indicator labels require both the configured width and enabled labels', async t => {
+    const { anatomy } = declarations['step-indicator']
+    const label = anatomy.find(part => part.name === 'label')
+    assert.deepEqual(label.presentWhen, { states: ['meets-minimum-width'], options: { hasLabels: true } })
+    const src = 'node_modules/@uswds/uswds/packages/usa-step-indicator/src'
+    const template = Twig.twig({ data: readFileSync(src + '/usa-step-indicator.twig', 'utf8'), rethrow: true })
+    const steps = await browser.newPage({ offline: true })
+    t.after(() => steps.close())
+    for (const variant of ['', '~no-labels']) {
+      const fixture = JSON.parse(readFileSync(`${src}/content/usa-step-indicator${variant}.json`, 'utf8'))
+      await render(steps, template.render(fixture))
+      for (const width of [639, 640]) {
+        await steps.setViewportSize({ width, height: 800 })
+        const count = fixture.showLabels && width >= 640 ? fixture.steps.length : 0
+        assert.equal(await steps.locator('.usa-step-indicator__segment-label:visible').count(), count)
+        assert.ok(await steps.locator('.usa-step-indicator__heading').isVisible())
+      }
+    }
+  })
   await t.test('accordion content remains visible with CSS and no JavaScript', async () => {
     for (const { html } of core.examples) {
       await page.goto('about:blank')
@@ -464,6 +566,12 @@ async function checkInteractive(client, page, component) {
     assert.equal(await target.getAttribute('aria-hidden'), 'true')
     await trigger.press('Enter')
     assert.equal(await target.getAttribute('aria-modal'), 'true')
+    const heading = target.locator(api.parts.heading.selector)
+    assert.ok(await heading.isVisible(), exampleId)
+    assert.equal(await target.getAttribute('aria-labelledby'), await heading.getAttribute('id'), exampleId)
+    const title = (await heading.innerText()).trim()
+    assert.ok(title, exampleId)
+    assert.equal(await page.getByRole('dialog', { name: title, exact: true }).count(), 1, exampleId)
     assert.ok(await target.evaluate(el => el.contains(document.activeElement)))
     for (const key of ['Tab', 'Shift+Tab']) {
       const steps = await target.locator('[data-close-modal]').count() + 1

@@ -1,6 +1,6 @@
 # USWDS Design Data
 
-One independent [Accordion declaration](components/accordion.json) for the official USWDS 3.14.0 library. Read the JSON directly without installing dependencies. This package owns the declaration and tests the pinned USWDS release. The [MCP generator](../../apps/mcp/scripts/write-accordion.mjs) consumes its exports through a local workspace dependency.
+The [component declarations](components/) cover the USWDS 3.14.0 catalog. Read the JSON directly or import the validated catalog from `uswds-design-data/components`. The [MCP generator](../../apps/mcp/scripts/generate.mjs) uses that catalog for the docs, JSON downloads and MCP v2.
 
 ## Run the Accordion conformance checks
 
@@ -20,7 +20,7 @@ For a new browser expectation, update the declaration, [reference checks](contra
 
 ## Package exports
 
-Use `uswds-design-data/accordion.json` for the declaration and `uswds-design-data/accordion.schema.json` for the USWDS extension schema. In Node, `validate` from `uswds-design-data/validate` checks the declaration’s extension and references, then returns the resolved settings as a map. The JSON can be read without the Node validator.
+Use `uswds-design-data/accordion.json` for the plain visual declaration, `uswds-design-data/accordion-with-contract` for the v1 markup contract and `uswds-design-data/accordion.schema.json` for the USWDS extension schema. In Node, `validate` from `uswds-design-data/validate` checks the declaration’s extension and references, then returns the resolved settings as a map. The JSON can be read without the Node validator.
 
 ## Format
 
@@ -32,7 +32,7 @@ The scenarios express the observed open sets and focus across multiple DOM eleme
 
 ## Accordion defaults
 
-[Accordion relationships](relationships/accordion.json) follow Adobe’s [relationship format](https://opensource.adobe.com/spectrum-design-data/spec/relationship-format/). The trigger background and the content border when `bordered` is true refer to the same theme alias. The relationship extension identifies the Sass setting. The [resolver](resolve.mjs) follows UUID aliases and rejects type mismatches, cycles and incompatible option conditions.
+[Accordion relationships](relationships/accordion.json) follow Adobe’s [relationship format](https://opensource.adobe.com/spectrum-design-data/spec/relationship-format/). The trigger background and the content border when `isBordered` is true refer to the same theme alias. The relationship extension identifies the Sass setting. The [resolver](resolve.mjs) follows UUID aliases and rejects type mismatches, cycles and incompatible option conditions.
 
 | Sass setting suffix | Default | Stock USWDS behavior |
 | --- | --- | --- |
@@ -47,19 +47,19 @@ The component declaration records each Sass input. Five settings have Adobe toke
 
 ## Adobe CLI checks
 
-With [design-data 0.65.0](https://github.com/adobe/spectrum-design-data/releases/tag/design-data-cli%400.65.0) on PATH, export `SCHEMAS` to the pinned checkout’s `packages/design-data-spec/schemas` directory. The check runs strict dataset validation and a separate component audit with explicit paths. It also compares each resolved UUID chain and value with Adobe’s [batch resolver](https://github.com/adobe/spectrum-design-data/blob/ac2f76e914f3252692bab82fe5544e4a8fc40483/sdk/cli/README.md#read-only-value-resolution-batches).
+With [design-data 0.65.0](https://github.com/adobe/spectrum-design-data/releases/tag/design-data-cli%400.65.0) on PATH, run the check using the schemas from the installed spec package. Set `SCHEMAS` to override that directory. The check runs strict dataset validation and a separate component audit. It also compares each resolved UUID chain and value with Adobe’s [batch resolver](https://github.com/adobe/spectrum-design-data/blob/ac2f76e914f3252692bab82fe5544e4a8fc40483/sdk/cli/README.md#read-only-value-resolution-batches).
 
 ```sh
 pnpm check:cli
 ```
 
-The additional audit reports Spectrum vocabulary advisories for `disclosure`, `root` and `trigger` (SPEC-034/035), draft anatomy (SPEC-073), and the absence of a component role or Adobe behavior contract (SPEC-123). The group contains native buttons. Adding a button role to the entire group would misrepresent the markup.
+The additional audit reports advisories about Spectrum vocabulary, draft anatomy, slot naming and accessibility metadata. Check them against the USWDS source. For example, Accordion contains native buttons. Assigning the entire group a button role would misrepresent the markup.
 
 ## Update a release
 
 Use Node 24 and pnpm. Run `pnpm check:css` after installation with local Chrome (or set `CHROME_CHANNEL` to an installed Playwright channel). This verifies the upstream Sass defaults and system color map, then loads the distributed USWDS CSS in a browser and checks all six defaults, bordered and unbordered panels, and expanded and collapsed icons in both reading directions.
 
-Run `pnpm install --frozen-lockfile`, `pnpm test` and `pnpm check:adobe`. The last check fetches the [pinned Adobe schemas](https://github.com/adobe/spectrum-design-data/tree/ac2f76e914f3252692bab82fe5544e4a8fc40483/packages/design-data-spec/schemas) and checks standalone states and anatomy parts as well as the complete component. Run `pnpm check:upstream` to detect changes at the published draft URLs before advancing the pin.
+Run `pnpm install --frozen-lockfile`, `pnpm test` and `pnpm check:adobe`. The Adobe check uses the pinned [`@adobe/design-data-spec`](https://www.npmjs.com/package/@adobe/design-data-spec) package to validate the dataset offline, including standalone states and anatomy parts. Run `pnpm check:upstream` to compare the installed schemas with the published draft URLs before updating the package.
 
 Run `pnpm generate` from the repository root and review [the generated reference](docs/accordion.md). Verify both packages with `pnpm check`, then run `pnpm check:accordion-schema` and `pnpm docs:test` for the MCP output. Commit any affected consumers alongside the data.
 

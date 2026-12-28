@@ -1,0 +1,122 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json",
+  "$id": "https://uswds-mcp.com/design-data/components/site-alert.json",
+  "specVersion": "1.0.0-draft",
+  "name": "site-alert",
+  "displayName": "Site alert",
+  "description": "Announce an urgent change across the site.",
+  "meta": {
+    "category": "feedback",
+    "documentationUrl": "https://designsystem.digital.gov/components/site-alert/"
+  },
+  "documentBlocks": [
+    {
+      "type": "purpose",
+      "content": "Make a service interruption or emergency visible wherever someone enters the site."
+    },
+    {
+      "type": "guideline",
+      "content": "Reserve the site alert for messages relevant across pages. Use a page-level alert for feedback about an individual action."
+    },
+    {
+      "type": "accessibility",
+      "content": "Name the section with aria-label or aria-labelledby. For messages updated during a visit, choose a live region role appropriate to the urgency."
+    }
+  ],
+  "implementations": [
+    {
+      "platform": "web",
+      "componentName": "usa-site-alert",
+      "package": "@uswds/uswds"
+    }
+  ],
+  "options": {
+    "type": {
+      "type": "string",
+      "values": [
+        {
+          "value": "plain"
+        },
+        {
+          "value": "info"
+        },
+        {
+          "value": "emergency"
+        }
+      ],
+      "description": "Choose the severity of the announcement. Use plain for a message without a status modifier.",
+      "default": "plain"
+    },
+    "isSlim": {
+      "type": "boolean",
+      "default": false,
+      "description": "Use the compact treatment."
+    },
+    "hasIcon": {
+      "type": "boolean",
+      "default": true,
+      "description": "Show the status icon. Plain alerts have no icon."
+    }
+  },
+  "anatomy": [
+    {
+      "name": "announcement",
+      "required": true,
+      "contains": [
+        "icon",
+        "heading",
+        "list",
+        "text"
+      ],
+      "component": "alert",
+      "description": "Identifies a sitewide announcement."
+    },
+    {
+      "name": "icon",
+      "required": false,
+      "presentWhen": {
+        "options": {
+          "hasIcon": true,
+          "type": [
+            "info",
+            "emergency"
+          ]
+        }
+      },
+      "description": "Signals the type of notice."
+    },
+    {
+      "name": "heading",
+      "required": false,
+      "description": "Summarizes the situation."
+    },
+    {
+      "name": "list",
+      "required": false,
+      "component": "list",
+      "description": "Groups multiple messages in the announcement."
+    },
+    {
+      "name": "text",
+      "required": false,
+      "description": "Explains the impact and any action to take."
+    }
+  ],
+  "slots": [
+    {
+      "name": "heading",
+      "part": "heading",
+      "description": "A short summary."
+    },
+    {
+      "name": "list",
+      "part": "list",
+      "description": "A list of messages and related links, with or without a separate paragraph."
+    },
+    {
+      "name": "text",
+      "part": "text",
+      "description": "The announcement and any relevant links."
+    }
+  ]
+}

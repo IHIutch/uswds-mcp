@@ -1,6 +1,8 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { components as declarations } from 'uswds-design-data/components'
 import Twig from 'twig'
 import { accordionData, accordionSettings, writeAccordion } from './write-accordion.mjs'
+import { writeComponentCatalog } from './write-component-catalog.mjs'
 
 const read = path => readFileSync(`node_modules/@uswds/uswds/${path}`, 'utf8')
 const { version } = JSON.parse(read('package.json'))
@@ -169,4 +171,6 @@ const feedbackComponents = readdirSync('node_modules/@uswds/uswds/packages')
   .map(name => name === 'usa-input' ? 'text-input' : name.slice(4))
   .sort()
 writeFileSync('src/catalog.json', JSON.stringify({ version, components, feedbackComponents }, null, 2) + '\n')
+writeFileSync('src/declarations.generated.json', JSON.stringify(declarations) + '\n')
 writeAccordion(version, components.accordion)
+writeComponentCatalog(version, declarations)

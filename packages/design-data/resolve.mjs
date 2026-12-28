@@ -1,3 +1,5 @@
+import { contractOption, contractPart } from './accordion-with-contract.mjs'
+
 // Stock USWDS primitives and semantic aliases are unconditional.
 // Reject unsupported contexts rather than silently picking a cascade winner.
 const typeRoot = 'https://opensource.adobe.com/spectrum-design-data/schemas/token-types/'
@@ -89,14 +91,17 @@ export function resolveSettings(component, tokens, relationships) {
     const binding = settingBindings[setting]
     if (!binding?.property || settings.has(setting))
       throw new Error('Unknown or duplicate token setting ' + setting)
-    if (scope.component !== component.name || !parts.has(scope.part) || scope.part !== binding.part
+    const part = contractPart(scope.part)
+    if (scope.component !== component.name || !parts.has(part) || part !== binding.part
       || scope.property !== binding.property || scope.attribute !== binding.attribute
       || Object.keys(scope).some(key => !['component', 'part', 'property', 'attribute', 'options'].includes(key)))
       throw new Error('Invalid relationship scope for ' + setting)
     const options = scope.options ?? {}
     if (Object.keys(options).length !== Object.keys(binding.when ?? {}).length
-      || Object.entries(options).some(([key, value]) =>
-        component.options[key]?.type !== 'boolean' || typeof value !== 'boolean' || binding.when?.[key] !== value))
+      || Object.entries(options).some(([name, value]) => {
+        const key = contractOption(name)
+        return component.options[key]?.type !== 'boolean' || typeof value !== 'boolean' || binding.when?.[key] !== value
+      }))
       throw new Error('Invalid relationship options for ' + setting)
     const value = resolved.get($ref)
     const property = { color: 'color', spacing: 'border-width', family: 'font-family' }[binding.kind]

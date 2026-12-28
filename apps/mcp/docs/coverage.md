@@ -5,6 +5,8 @@ description: See which USWDS components the server validates, which markup error
 
 # Validation coverage
 
+For design guidance and JSON downloads across the full USWDS inventory, browse the [component catalog](/components). This page covers the smaller set with HTML checks on `/mcp`.
+
 Use `list_components` to see which version and component IDs your server supports. The checks below apply to USWDS 3.14.0. For design guidance, see the [official USWDS component documentation](https://designsystem.digital.gov/components/).
 
 Run `validate_component` once per component ID. To check a card that contains links styled as buttons, run a check for `card` and another for `button`.

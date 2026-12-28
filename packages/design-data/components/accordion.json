@@ -45,12 +45,12 @@
     }
   ],
   "options": {
-    "allowMultiple": {
+    "isMultiselectable": {
       "type": "boolean",
       "default": false,
       "description": "Keep other panels open when opening a panel."
     },
-    "bordered": {
+    "isBordered": {
       "type": "boolean",
       "default": false,
       "description": "Draw a border around each panel."
@@ -70,7 +70,7 @@
   },
   "anatomy": [
     {
-      "name": "root",
+      "name": "container",
       "required": true,
       "contains": [
         "heading",
@@ -93,7 +93,12 @@
     },
     {
       "name": "content",
-      "required": true,
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "expanded"
+        ]
+      },
       "description": "Holds the section’s collapsible content."
     }
   ],
@@ -112,12 +117,10 @@
   "states": [
     {
       "name": "expanded",
-      "trigger": "interaction",
       "description": "The associated panel is visible."
     },
     {
       "name": "collapsed",
-      "trigger": "interaction",
       "description": "The associated panel is hidden."
     }
   ],

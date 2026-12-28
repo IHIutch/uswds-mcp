@@ -5,6 +5,8 @@ description: Find the arguments and responses for USWDS MCP tools that retrieve 
 
 # MCP tools
 
+The tools on this page use `/mcp`. For component declarations, use [`get_component` on `/mcp/v2`](/design-data#look-up-a-button).
+
 The first five tools retrieve reference material. Only `validate_component` accepts HTML. The optional `send_feedback` tool records a structured report in one call.
 
 All tools accept an optional `llm_model` ID. Read-only tools also accept a short `context` for analytics, such as `Review accordion accessibility`. [See what gets recorded and how to opt out](/about).

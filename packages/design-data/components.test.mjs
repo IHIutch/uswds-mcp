@@ -1,0 +1,239 @@
+import assert from 'node:assert/strict'
+import { existsSync, readFileSync } from 'node:fs'
+import test from 'node:test'
+import { components } from './components.mjs'
+
+// https://designsystem.digital.gov/components/overview/ at USWDS 3.14.0.
+// The package directory also includes helpers, bundles, templates and layout utilities.
+const catalog = [
+  'accordion', 'alert', 'banner', 'breadcrumb', 'button', 'button-group', 'card', 'character-count',
+  'checkbox', 'collection', 'combo-box', 'data-visualizations', 'date-picker', 'date-range-picker',
+  'file-input', 'footer', 'form', 'header', 'icon', 'icon-list', 'identifier', 'in-page-navigation',
+  'input-mask', 'input-prefix-suffix', 'language-selector', 'link', 'list', 'memorable-date', 'modal',
+  'pagination', 'process-list', 'prose', 'radio', 'range-slider', 'search', 'select', 'side-navigation',
+  'site-alert', 'step-indicator', 'summary-box', 'table', 'tag', 'text-input', 'time-picker', 'tooltip',
+  'typography', 'validation',
+]
+const packages = {
+  'data-visualizations': [],
+  'range-slider': ['usa-range'],
+  'side-navigation': ['usa-sidenav'],
+  'text-input': ['usa-input', 'usa-textarea'],
+  typography: [],
+}
+
+test('cover the USWDS component overview with only official implementations', () => {
+  assert.deepEqual(Object.keys(components).sort(), catalog)
+  for (const component of Object.values(components)) {
+    const { name, meta, documentBlocks } = component
+    const slug = name === 'radio' ? 'radio-buttons' : name
+    assert.equal(meta.documentationUrl, `https://designsystem.digital.gov/components/${slug}/`)
+    assert.ok(documentBlocks.some(block => block.type === 'accessibility'), name)
+    const expected = packages[name] ?? ['usa-' + name]
+    assert.deepEqual(component.implementations ?? [], expected.map(componentName => ({
+      platform: 'web', componentName, package: '@uswds/uswds',
+    })), name)
+    for (const pkg of expected)
+      assert.ok(existsSync(new URL(`node_modules/@uswds/uswds/packages/${pkg}/_index.scss`, import.meta.url)), pkg)
+    if (expected.length) assert.ok(component.anatomy?.length, name)
+  }
+})
+
+test('anatomy and slots refer to declared parts', () => {
+  for (const { name, anatomy = [], slots = [] } of Object.values(components)) {
+    const parts = new Set(anatomy.map(part => part.name))
+    assert.equal(parts.size, anatomy.length, name)
+    for (const part of anatomy)
+      for (const child of part.contains ?? []) assert.ok(parts.has(child), name + '.' + child)
+    for (const slot of slots)
+      if (slot.part) assert.ok(parts.has(slot.part), name + '.' + slot.part)
+  }
+})
+
+test('Boolean options and visual parts follow the Adobe naming rules', () => {
+  for (const { name, options = {}, anatomy = [] } of Object.values(components)) {
+    for (const [key, option] of Object.entries(options))
+      if (option.type === 'boolean') assert.match(key, /^(is|has)[A-Z]/, name + '.' + key)
+    for (const part of anatomy)
+      assert.doesNotMatch(part.name, /^(root|wrapper|slot|host|view|pseudo)$/, name + '.' + part.name)
+  }
+})
+
+test('embedded components and presence conditions resolve in the catalog', () => {
+  for (const { name, anatomy = [], states = [], options = {} } of Object.values(components)) {
+    for (const part of anatomy) {
+      const label = name + '.' + part.name
+      if (part.component) {
+        assert.notEqual(part.component, name, label)
+        assert.ok(Object.hasOwn(components, part.component), label)
+        assert.ok(!components[part.component].lifecycle?.deprecated, label)
+      }
+      if (!part.presentWhen) continue
+      assert.ok(!part.required, label)
+      for (const state of part.presentWhen.states ?? [])
+        assert.ok(states.some(s => s.name === state), label)
+      for (const [key, value] of Object.entries(part.presentWhen.options ?? {})) {
+        const option = options[key]
+        assert.ok(option, label)
+        for (const choice of [value].flat()) {
+          if (option.values) assert.ok(option.values.some(v => v.value === choice), label)
+          else assert.equal(typeof choice, option.type, label)
+        }
+      }
+    }
+  }
+})
+
+const part = (component, name) => components[component].anatomy.find(p => p.name === name)
+
+function fixture(id, variant = '') {
+  const file = `node_modules/@uswds/uswds/packages/usa-${id}/src/content/usa-${id}${variant}.json`
+  return JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'))
+}
+
+test('plain alerts have no icon and status alerts can suppress theirs', () => {
+  for (const [id, statuses] of [
+    ['alert', ['info', 'success', 'warning', 'error', 'emergency']],
+    ['site-alert', ['info', 'emergency']],
+  ]) {
+    const { type, hasIcon } = components[id].options
+    assert.equal(fixture(id).modifier, '')
+    assert.equal(type.default, 'plain')
+    assert.ok(type.values.some(option => option.value === 'plain'))
+    assert.equal(hasIcon.default, true)
+    assert.deepEqual(part(id, 'icon').presentWhen.options, { hasIcon: true, type: statuses })
+    for (const status of statuses)
+      assert.equal(fixture(id, '~' + status).modifier, `usa-${id}--${status}`)
+  }
+})
+
+test('site alerts support a list in place of the text paragraph', () => {
+  const emergency = fixture('site-alert', '~emergency-list')
+  assert.match(emergency.list, /class="usa-list"/)
+  assert.equal(emergency.text, '')
+  assert.equal(part('site-alert', 'list').component, 'list')
+  for (const name of ['list', 'text']) {
+    assert.equal(part('site-alert', name).required, false)
+    assert.ok(part('site-alert', 'announcement').contains.includes(name))
+    assert.ok(components['site-alert'].slots.some(slot => slot.part === name))
+  }
+})
+
+test('only visible parts are required across states and supported layouts', () => {
+  for (const [component, state, parts] of [
+    ['accordion', 'expanded', ['content']],
+    ['banner', 'expanded', ['content']],
+    ['combo-box', 'expanded', ['list']],
+    ['language-selector', 'expanded', ['list', 'option']],
+    ['date-picker', 'expanded', ['calendar']],
+    ['time-picker', 'expanded', ['list', 'option']],
+    ['tooltip', 'visible', ['content']],
+    ['modal', 'open', ['dialog', 'heading', 'content', 'footer', 'button-group', 'close']],
+  ]) {
+    for (const name of parts) assert.deepEqual(part(component, name).presentWhen.states, [state], component + '.' + name)
+  }
+  assert.deepEqual(part('combo-box', 'option').presentWhen.states, ['expanded', 'has-results'])
+  assert.deepEqual(part('combo-box', 'message').presentWhen.states, ['expanded', 'no-results'])
+  for (const view of ['day', 'month', 'year'])
+    assert.deepEqual(part('date-picker', view).presentWhen.states, ['expanded', 'choosing-' + view])
+  assert.deepEqual(part('footer', 'signup').presentWhen.options, { size: 'big' })
+  assert.equal(part('header', 'navigation').required, false)
+  assert.equal(part('header', 'item').required, false)
+  assert.equal(part('search', 'label'), undefined)
+  assert.equal(components.search.slots.find(slot => slot.name === 'label').part, undefined)
+})
+
+test('every open modal has a heading even when the body or footer is omitted', () => {
+  assert.ok(!Object.hasOwn(components.modal.options, 'hasHeading'))
+  assert.deepEqual(part('modal', 'heading').presentWhen, { states: ['open'] })
+  assert.deepEqual(part('modal', 'content').presentWhen.options, { hasContent: true })
+  const footer = part('modal', 'footer')
+  assert.deepEqual(footer.presentWhen.options, { hasFooter: true })
+  assert.ok(footer.contains.includes('button-group'))
+  assert.deepEqual(part('modal', 'button-group').presentWhen, footer.presentWhen)
+  assert.deepEqual(part('modal', 'close').presentWhen.options, { isForcedAction: false })
+})
+
+test('time picker uses the combo box controls and clears a displayed selection in either list state', () => {
+  const picker = part('time-picker', 'picker')
+  assert.equal(picker.component, 'combo-box')
+  for (const name of ['field', 'clear', 'toggle', 'list']) assert.ok(picker.contains.includes(name))
+  for (const id of ['combo-box', 'time-picker'])
+    assert.deepEqual(part(id, 'clear').presentWhen, { states: ['has-selection'] })
+})
+
+test('file input distinguishes previews, rejected file types and form validation', () => {
+  assert.ok(fixture('file-input', '~specific').accept)
+  const invalid = fixture('file-input', '~error')
+  assert.ok(invalid.error && !invalid.accept)
+  for (const [name, state, trigger] of [
+    ['preview', 'has-files', undefined],
+    ['error', 'rejected', undefined],
+    ['validation-message', 'invalid', 'prop'],
+  ]) {
+    assert.deepEqual(part('file-input', name).presentWhen, { states: [state] })
+    assert.equal(components['file-input'].states.find(s => s.name === state).trigger, trigger)
+  }
+})
+
+test('date picker navigation differs between the day and year views', () => {
+  const calendar = part('date-picker', 'calendar')
+  for (const [name, view] of [['navigation', 'choosing-day'], ['year-range-navigation', 'choosing-year']]) {
+    assert.ok(calendar.contains.includes(name))
+    assert.deepEqual(part('date-picker', name).presentWhen.states, ['expanded', view])
+  }
+})
+
+test('composite parts identify the USWDS components they embed', () => {
+  for (const [host, name, child] of [
+    ['date-range-picker', 'start', 'date-picker'],
+    ['date-range-picker', 'end', 'date-picker'],
+    ['header', 'search', 'search'],
+    ['search', 'submit', 'button'],
+    ['button-group', 'button', 'button'],
+    ['modal', 'content', 'prose'],
+    ['modal', 'button-group', 'button-group'],
+    ['icon-list', 'icon', 'icon'],
+    ['memorable-date', 'month', 'select'],
+    ['memorable-date', 'day', 'text-input'],
+    ['memorable-date', 'year', 'text-input'],
+    ['date-picker', 'field', 'text-input'],
+    ['validation', 'field', 'text-input'],
+    ['validation', 'alert', 'alert'],
+    ['language-selector', 'trigger', 'button'],
+    ['collection', 'heading', 'link'],
+  ]) assert.equal(part(host, name).component, child, host + '.' + name)
+})
+
+test('persistent and derived states do not imply an interaction or configurable property', () => {
+  for (const [id, names] of Object.entries({
+    accordion: ['expanded', 'collapsed'],
+    banner: ['expanded', 'collapsed'],
+    'language-selector': ['expanded', 'collapsed'],
+    modal: ['open', 'closed'],
+    'combo-box': ['collapsed', 'has-selection'],
+    'time-picker': ['collapsed', 'has-selection'],
+    'date-picker': ['collapsed'],
+    'character-count': ['over-limit'],
+    link: ['visited'],
+    tooltip: ['hidden'],
+    'in-page-navigation': ['visible', 'has-headings'],
+    'step-indicator': ['meets-minimum-width'],
+  })) {
+    for (const name of names)
+      assert.equal(components[id].states.find(s => s.name === name).trigger, undefined, id + '.' + name)
+  }
+  for (const id of ['checkbox', 'radio'])
+    assert.equal(components[id].states.find(s => s.name === 'checked').trigger, 'prop')
+})
+
+test('slots and visual groups identify the part enclosing their content', () => {
+  assert.deepEqual(part('header', 'navigation').contains, ['close', 'item', 'search'])
+  assert.deepEqual(part('header', 'search').presentWhen.options, { hasSearch: true })
+  assert.equal(components['button-group'].slots.find(slot => slot.name === 'button').part, 'item')
+  assert.deepEqual(part('input-prefix-suffix', 'group').contains, ['prefix', 'field', 'suffix'])
+  assert.ok(!part('range-slider', 'track').contains?.includes('thumb'))
+  assert.equal(part('validation', 'alert').required, false)
+  assert.deepEqual(part('validation', 'alert').contains, ['checklist'])
+  assert.equal(part('validation', 'checklist').required, true)
+})

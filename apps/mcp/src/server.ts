@@ -6,7 +6,7 @@ import {
 } from './analytics.ts'
 import { H3, type H3Event } from 'h3'
 import { defineMcpHandler, defineTool } from 'h3-mcp'
-import accordion from 'uswds-design-data/accordion.json' with { type: 'json' }
+import declarations from './declarations.generated.json' with { type: 'json' }
 import { z } from 'zod'
 import { feedbackHint, feedbackRecorder, feedbackSchema } from './feedback.js'
 import { validateComponent } from './validate.js'
@@ -209,12 +209,15 @@ const app = new H3().all('/mcp', (event) => {
 const getComponent = defineTool({
   name: 'get_component',
   ...readOnlyTool('Get USWDS component design data'),
-  description: 'Read the Accordion declaration for the official @uswds/uswds library, including anatomy, options, markup and guidance.',
-  inputSchema: z.strictObject({ component: z.literal(accordion.name) }),
-  handler: () => ({
-    structuredContent: accordion,
-    content: [{ type: 'text', text: JSON.stringify(accordion) }],
-  }),
+  description: 'Read an official USWDS component’s design data and guidance. Data visualizations and typography have guidance only.',
+  inputSchema: z.strictObject({ component: z.enum(Object.keys(declarations).sort()) }),
+  handler: ({ component }) => {
+    const declaration = declarations[component as keyof typeof declarations]
+    return {
+      structuredContent: declaration,
+      content: [{ type: 'text', text: JSON.stringify(declaration) }],
+    }
+  },
 })
 
 app.all('/mcp/v2', defineMcpHandler({

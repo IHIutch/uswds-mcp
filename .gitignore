@@ -1,6 +1,7 @@
 node_modules/
 dist/
 apps/mcp/src/catalog.json
+apps/mcp/src/declarations.generated.json
 apps/mcp/src/accordion.generated.ts
 .cloudflare/
 .wrangler/
@@ -12,5 +13,8 @@ apps/mcp/docs/.vitepress/cache/
 .eval-results/
 
 apps/mcp/docs/public/design-data/accordion.json
-apps/mcp/docs/public/design-data/components/accordion.json
+apps/mcp/docs/public/design-data/components/*.json
 apps/mcp/docs/.vitepress/accordion.generated.md
+apps/mcp/docs/.vitepress/components.generated.md
+apps/mcp/docs/components/*.generated.md
+apps/mcp/docs/.vitepress/component-sidebar.generated.json

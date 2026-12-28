@@ -43,7 +43,7 @@ Install Google Chrome and run `pnpm --filter uswds-design-data exec playwright i
 | `pnpm check:accordion-data` | Check the declaration, reference and browser behavior in the pinned USWDS release. |
 | `pnpm check:mcp` | Generate and typecheck the server and run its tests. |
 | `pnpm docs:test` | Build and verify the Worker, documentation and routes together. |
-| `pnpm check:adobe` | Validate the dataset against the pinned Adobe schemas with network access. |
+| `pnpm check:adobe` | Validate the dataset offline against the installed Adobe schemas. |
 
 After a data change, run `pnpm generate`, review the generated reference and run `pnpm check`. Commit changes to the package, reference and affected consumers together.
 
