@@ -176,9 +176,29 @@ test('table repeats rows, column headers and cells under separate hosts', () => 
     const slot = collections.find(slot => slot.name === name)
     assert.equal(slot.part, name)
     assert.equal(slot.collection, option)
+    assert.equal(slot.min, 1)
     assert.ok(part('table', host).contains.includes(name))
     assert.equal(options[option].type, 'array')
   }
+})
+
+test('table requires at least one column, one row and one cell per row', () => {
+  const { columns, rows } = components.table.options
+  const columnList = new Validator(columns, '2020-12')
+  const rowList = new Validator(rows, '2020-12')
+  assert.equal(columnList.validate([]).valid, false)
+  assert.equal(rowList.validate([]).valid, false)
+  assert.equal(rowList.validate([{}]).valid, false)
+  assert.ok(columnList.validate([{ key: 'state', label: 'State', type: 'text' }]).valid)
+  assert.ok(rowList.validate([{ state: 'Hawaii' }]).valid)
+})
+
+test('table rejects an empty sort override but accepts zero', () => {
+  const rows = new Validator(components.table.options.rows, '2020-12')
+  const valid = sortValue => rows.validate([{ score: { value: 'None', sortValue } }]).valid
+  assert.equal(valid(''), false)
+  assert.ok(valid(0))
+  assert.ok(valid('0'))
 })
 
 test('table preserves stock column labels, row headers and values by column key', () => {

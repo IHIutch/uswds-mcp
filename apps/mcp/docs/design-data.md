@@ -58,7 +58,7 @@ For example, `[{"label":"Benefits","href":"/benefits","isSelected":true},{"label
 
 ### Match table cells to columns
 
-[Table](/components/table#options) uses `columns` for both the header and the cells in each body row. Give each column a unique `key`. Supply the same keys in every object in `rows`. Column order controls the display order. The caption stays in its own slot.
+[Table](/components/table#options) requires at least one column and one body row. Give each entry in `columns` a unique `key`. Supply the same keys in every object in `rows`. Column order controls the display order. The caption stays in its own slot.
 
 For the sortable example below, supply `States by order of admission` in the `caption` slot. Place `<div class="usa-sr-only usa-table__announcement-region" aria-live="polite"></div>` immediately after the closing `</table>` tag. USWDS uses the caption and this live region to announce the new order.
 
@@ -67,7 +67,9 @@ For the sortable example below, supply `States by order of admission` in the `ca
 | `columns` | `[{"key":"state","label":"State","type":"text","isRowHeader":true},{"key":"order","label":"Order admitted","type":"number","isSortable":true,"sortDirection":"descending"}]` |
 | `rows` | `[{"state":"Hawaii","order":{"value":"50th","sortValue":50}},{"state":"Alaska","order":{"value":"49th","sortValue":49}}]` |
 
-Here the state names are row headers. USWDS displays “50th” and sorts by 50. Use `sortDirection` to describe the current order. USWDS 3.14.0 toggles a preset `aria-sort` when its script initializes, so read the resulting direction after initialization. For a stacked table, omit sorting and use each column’s label as the cell’s `data-label`.
+Here the state names are row headers. USWDS displays “50th” and sorts by 50. Supply a number (including zero) or a nonempty string for `sortValue`. To sort by the displayed text, supply the text alone.
+
+Use `sortDirection` to describe the current order. Within each initialization root, USWDS 3.14.0 toggles only the first sortable header with `aria-sort` set to `ascending` or `descending`. If two tables initialize together with preset directions, only the first changes. Read each table’s direction after initialization. For a stacked table, omit sorting and use each column’s label as the cell’s `data-label`.
 
 For two header rows, give adjacent columns the same `group` label. For example, two columns under “2017” share a heading with `scope="colgroup"` and `colspan="2"`. An ungrouped heading spans both rows. Use distinct keys such as `gdp2017` and `gdp2018` when a label repeats across groups.
 

@@ -70,7 +70,8 @@
     },
     "columns": {
       "type": "array",
-      "description": "Define columns in display order. Use a unique key for each column, even when labels repeat.",
+      "minItems": 1,
+      "description": "Define at least one column in display order. Use a unique key for each column, even when labels repeat.",
       "contains": {
         "required": [
           "sortDirection"
@@ -120,7 +121,7 @@
               "ascending",
               "descending"
             ],
-            "description": "Current aria-sort value (ascending or descending) on at most one sortable column. USWDS 3.14.0 toggles a preset direction during initialization."
+            "description": "Current aria-sort value (ascending or descending) on at most one sortable column per table. USWDS 3.14.0 toggles only the first sortable header with a preset direction within each initialization root."
           }
         },
         "required": [
@@ -147,9 +148,11 @@
     },
     "rows": {
       "type": "array",
-      "description": "Supply one object per row with one cell per column key. Use a string or number, or supply an object with value for display and sortValue for data-sort-value.",
+      "minItems": 1,
+      "description": "Supply at least one row with one cell per column key. Use a string or number, or supply an object with value for display and a nonempty string or number as sortValue for data-sort-value.",
       "items": {
         "type": "object",
+        "minProperties": 1,
         "additionalProperties": {
           "oneOf": [
             {
@@ -173,7 +176,8 @@
                     "string",
                     "number"
                   ],
-                  "description": "Value to compare when sorting formatted content."
+                  "minLength": 1,
+                  "description": "Value to compare when sorting formatted content. An empty string would fall back to the displayed text."
                 }
               },
               "required": [
@@ -247,18 +251,21 @@
       "name": "row",
       "part": "row",
       "collection": "rows",
+      "min": 1,
       "description": "One body row per record."
     },
     {
       "name": "column-header",
       "part": "column-header",
       "collection": "columns",
+      "min": 1,
       "description": "One heading per column in the header row."
     },
     {
       "name": "cell",
       "part": "cell",
       "collection": "columns",
+      "min": 1,
       "description": "Read each cell from the current row using the column key."
     }
   ],
