@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { schemaDirectory } from './adobe-schemas.mjs'
+import { hexToRgb } from './css-color.mjs'
 import component from '../accordion-with-contract.mjs'
 import { resolveSettings } from '../resolve.mjs'
 import { tokens, relationships } from '../dataset.mjs'
@@ -36,9 +37,6 @@ for (const row of relationships) {
   const { tokenPath, resolvedValue } = settings.get(setting)
   const path = tokenPath.map(key => tokens.find(token => token.name.legacyKey === key).uuid)
   assert.deepEqual(result.chain, [row.uuid, ...path])
-  if (row.scope.property === 'color') {
-    const channels = resolvedValue.slice(1).match(/../g).map(hex => parseInt(hex, 16))
-    assert.equal(result.value, 'rgb(' + channels.join(', ') + ')')
-  } else assert.equal(result.value, resolvedValue)
+  assert.equal(result.value, row.scope.property === 'color' ? hexToRgb(resolvedValue) : resolvedValue)
   console.log(setting, '→', tokenPath.join(' → '), '→', result.value)
 }

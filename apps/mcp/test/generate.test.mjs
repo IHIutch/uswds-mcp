@@ -1,9 +1,21 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import test from 'node:test'
+import { createMarkdownRenderer } from 'vitepress'
+import declaration from 'uswds-design-data/accordion-with-contract'
+
+test('the generated package reference renders every Accordion part in the anatomy table', async () => {
+  const file = new URL('../../../packages/design-data/docs/accordion.md', import.meta.url)
+  const anatomy = readFileSync(file, 'utf8').split('## Anatomy\n')[1].split('\n## ')[0]
+  const markdown = await createMarkdownRenderer(process.cwd())
+  const html = markdown.render(anatomy)
+  assert.match(html, /<table\b/)
+  assert.equal(html.match(/<th>/g)?.length, 3)
+  for (const { name } of declaration.anatomy) assert.ok(html.includes(`<td>${name}</td>`), name)
+})
 
 test('generate creates missing data directories and removes only stale catalog outputs', t => {
   const cwd = mkdtempSync(join(tmpdir(), 'uswds-generate-'))

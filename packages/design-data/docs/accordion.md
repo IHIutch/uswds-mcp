@@ -31,7 +31,7 @@ Leave panels visible in the initial HTML so people can read them if JavaScript f
 ## Anatomy
 
 | Part | Purpose | Stock USWDS |
-| --- | --- | --- | --- | --- |
+| --- | --- | --- |
 | root | Groups the sections that share an expansion policy. | `.usa-accordion` |
 | heading | Introduces a section. | `.usa-accordion__heading` |
 | trigger | Toggles the associated panel. | `.usa-accordion__button` |

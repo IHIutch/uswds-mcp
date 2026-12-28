@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { chromium } from 'playwright-core'
+import { hexToRgb } from './css-color.mjs'
 import component from '../accordion-with-contract.mjs'
 import { resolveSettings } from '../resolve.mjs'
 import { relationships, tokens } from '../dataset.mjs'
@@ -50,7 +51,7 @@ try {
   await page.mouse.move(800, 600)
   const part = name => page.locator(core.parts[name].selector).first()
   const style = (name, property) => part(name).evaluate((el, key) => getComputedStyle(el)[key], property)
-  const rgb = suffix => 'rgb(' + value(suffix).slice(1).match(/../g).map(pair => parseInt(pair, 16)).join(', ') + ')'
+  const rgb = suffix => hexToRgb(value(suffix))
   const rem = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize))
   for (const name of ['root', 'heading', 'trigger'])
     assert.equal((await style(name, 'fontFamily')).split(',')[0].replaceAll('"', ''), value('font-family'), name)

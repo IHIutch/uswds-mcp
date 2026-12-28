@@ -37,7 +37,7 @@
     },
     "maxTime": {
       "type": "string",
-      "description": "Latest time in 24-hour HH:MM format."
+      "description": "Latest time in 24-hour HH:MM format. USWDS 3.14.0 treats 00:00 as an omitted maximum, so choices continue through the end of the day."
     },
     "step": {
       "type": "integer",

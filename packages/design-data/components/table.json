@@ -208,7 +208,12 @@
     },
     {
       "name": "column-header-row",
-      "required": true,
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "header-visible"
+        ]
+      },
       "contains": [
         "column-header"
       ],
@@ -216,7 +221,12 @@
     },
     {
       "name": "column-header",
-      "required": true,
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "header-visible"
+        ]
+      },
       "contains": [
         "sort"
       ],
@@ -267,6 +277,12 @@
       "collection": "columns",
       "min": 1,
       "description": "Read each cell from the current row using the column key."
+    }
+  ],
+  "states": [
+    {
+      "name": "header-visible",
+      "description": "The header is visible in the regular layout. Both stacked variants hide it below the stock 480px breakpoint. Keep the column definitions and header markup in both layouts."
     }
   ],
   "accessibility": {

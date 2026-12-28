@@ -3,11 +3,19 @@ import test from 'node:test'
 import { Validator } from '@cfworker/json-schema'
 import schema from 'uswds-design-data/accordion.schema.json' with { type: 'json' }
 import declaration from 'uswds-design-data/accordion-with-contract'
+import plain from 'uswds-design-data/accordion.json' with { type: 'json' }
 import data from '../docs/public/design-data/accordion.json' with { type: 'json' }
 import { accordionSettings } from '../scripts/write-accordion.mjs'
 import { validateComponent } from '../src/validate.ts'
 
 const { core, guidance, activation } = data.$extensions['com.uswds-mcp']
+
+test('the package contract and the two Accordion downloads have distinct identities', () => {
+  assert.equal(new Set([plain.$id, declaration.$id, data.$id]).size, 3)
+  assert.equal(new URL(declaration.$id).protocol, 'pkg:')
+  assert.equal(plain.$id, 'https://uswds-mcp.com/design-data/components/accordion.json')
+  assert.equal(data.$id, 'https://uswds-mcp.com/design-data/accordion.json')
+})
 
 test('accordion anatomy, slots and states resolve to Core bindings', () => {
   const parts = data.anatomy.map(part => part.name)

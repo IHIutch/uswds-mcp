@@ -33,6 +33,7 @@
   "options": {
     "items": {
       "type": "array",
+      "minItems": 1,
       "description": "Steps in the order people complete them.",
       "items": {
         "type": "object",
@@ -92,6 +93,7 @@
       "name": "default",
       "part": "item",
       "collection": "items",
+      "min": 1,
       "description": "USWDS numbers each step automatically."
     }
   ]

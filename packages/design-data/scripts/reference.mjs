@@ -12,6 +12,10 @@ const { package: packageName } = component.implementations[0]
 const pinned = pkg.devDependencies[packageName]
 if (!pinned) throw new Error('Missing conformance dependency ' + packageName)
 
+function tableHeader(...labels) {
+  return `| ${labels.join(' | ')} |\n| ${labels.map(() => '---').join(' | ')} |`
+}
+
 function link(id) {
   const { title, url, checked } = evidence[id]
   return `[${title}](${url})${checked ? ` (checked ${checked})` : ''}`
@@ -45,8 +49,7 @@ Independent reference for USWDS ${version} · Data format ${formatVersion}
 
 The [browser suite](../conformance/accordion/) checks the official USWDS package.
 
-| Implementation | Package | Pinned version |
-| --- | --- | --- |
+${tableHeader('Implementation', 'Package', 'Pinned version')}
 | ${uswds.label} | \`${packageName}\` | ${pinned} |
 
 ${component.description}
@@ -63,8 +66,7 @@ ${link('guidance')}
 
 ## Anatomy
 
-| Part | Purpose | ${uswds.label} |
-| --- | --- | --- | --- | --- |
+${tableHeader('Part', 'Purpose', uswds.label)}
 ${component.anatomy.map(({ name: part, description }) =>
   `| ${part} | ${description} | \`${uswds.parts[part]}\` |`).join('\n')}
 
@@ -72,8 +74,7 @@ ${component.anatomy.map(({ name: part, description }) =>
 
 These values describe the stock Core stylesheet.
 
-| Sass setting | Default | Part | Applies to | Token path | Stock value |
-| --- | --- | --- | --- | --- | --- |
+${tableHeader('Sass setting', 'Default', 'Part', 'Applies to', 'Token path', 'Stock value')}
 ${Object.entries(settingBindings).map(([setting, binding]) => {
   const result = resolved.get(setting)
   return `| \`${setting}\` | \`${JSON.stringify(binding.default)}\` | ${binding.part} | ${binding.target} | ${result?.tokenPath.join(' → ') ?? 'Logical option'} | \`${result?.resolvedValue ?? binding.default}\` |`
@@ -105,8 +106,7 @@ Check both pairs on mount and after every action. These cases describe observed 
 
 ${checks('browser')}
 
-| Scenario | Start | Actions and expected open panels | Source |
-| --- | --- | --- | --- |
+${tableHeader('Scenario', 'Start', 'Actions and expected open panels', 'Source')}
 ${scenarios.map(scenarioRow).join('\n')}
 
 ## Manual review

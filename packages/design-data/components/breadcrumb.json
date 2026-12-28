@@ -34,10 +34,11 @@
     "isTruncated": {
       "type": "boolean",
       "default": false,
-      "description": "Keep the trail on one line and truncate overflow with an ellipsis."
+      "description": "At the stock breakpoint of 480px and above, keep the trail on one line and truncate overflow with an ellipsis. Below 480px, only the parent link is visible regardless of this setting. Keep the full trail in the markup."
     },
     "items": {
       "type": "array",
+      "minItems": 1,
       "description": "The trail in order from the broadest section to the current page.",
       "items": {
         "type": "object",
@@ -89,6 +90,7 @@
       "name": "default",
       "part": "item",
       "collection": "items",
+      "min": 1,
       "description": "Each entry represents one level of the hierarchy."
     }
   ],

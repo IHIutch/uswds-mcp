@@ -76,9 +76,12 @@ function collectionItems(id) {
   const [slot] = slots
   assert.equal(slot.part, 'item')
   assert.equal(slot.collection, 'items')
+  assert.equal(slot.min, 1, id)
   assert.ok(part(id, 'list').contains.includes(slot.part))
   assert.equal(options[slot.collection].type, 'array')
-  return new Validator(options[slot.collection], '2020-12')
+  const items = new Validator(options[slot.collection], '2020-12')
+  assert.equal(items.validate([]).valid, false, id)
+  return items
 }
 
 test('icon list accepts stock rich and plain entries and requires a named icon and content', () => {
@@ -314,6 +317,7 @@ test('only visible parts are required across states and supported layouts', () =
     ['language-selector', 'expanded', ['list', 'option']],
     ['date-picker', 'expanded', ['calendar']],
     ['time-picker', 'expanded', ['list', 'option']],
+    ['table', 'header-visible', ['column-header-row', 'column-header']],
     ['tooltip', 'visible', ['content']],
     ['modal', 'open', ['dialog', 'heading', 'content', 'footer', 'button-group', 'close']],
   ]) {
@@ -404,6 +408,7 @@ test('persistent and derived states do not imply an interaction or configurable 
     tooltip: ['hidden'],
     'in-page-navigation': ['visible', 'has-headings'],
     'step-indicator': ['meets-minimum-width'],
+    table: ['header-visible'],
   })) {
     for (const name of names)
       assert.equal(components[id].states.find(s => s.name === name).trigger, undefined, id + '.' + name)

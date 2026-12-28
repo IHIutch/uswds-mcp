@@ -172,6 +172,41 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
       }
     }
   })
+  await t.test('stacked tables retain header markup while hiding headings below 480px', async t => {
+    const table = await browser.newPage({ offline: true })
+    t.after(() => table.close())
+    const src = 'node_modules/@uswds/uswds/packages/usa-table/src/usa-table--stacked'
+    const template = Twig.twig({ data: readFileSync(src + '/usa-table--stacked.twig', 'utf8'), rethrow: true })
+    await render(table, template.render({}), () => table.locator('table').evaluate(el => {
+      // Remove the example wrapper that forces stacking at all viewport widths.
+      el.parentElement.replaceWith(el)
+    }))
+    for (const variant of ['', 'stacked', 'stacked-header']) {
+      await table.locator('table').evaluate((el, name) => {
+        el.className = name ? 'usa-table usa-table--' + name : 'usa-table'
+      }, variant)
+      for (const width of [479, 480]) {
+        await table.setViewportSize({ width, height: 800 })
+        const visible = !variant || width >= 480
+        assert.equal(await table.locator('thead th').count(), 3)
+        assert.equal(await table.locator('thead tr').isVisible(), visible)
+        assert.equal(await table.locator('thead th:visible').count(), visible ? 3 : 0)
+      }
+    }
+  })
+  await t.test('the stock time picker treats midnight as an omitted upper bound', async () => {
+    const file = 'node_modules/@uswds/uswds/packages/usa-time-picker/src/usa-time-picker.twig'
+    const html = Twig.twig({ data: readFileSync(file, 'utf8'), rethrow: true }).render({})
+    for (const max of ['00:00', '00:01']) {
+      await render(page, html, () => page.locator('.usa-time-picker').evaluate((el, time) => {
+        el.dataset.minTime = '00:00'
+        el.dataset.maxTime = time
+      }, max))
+      const choices = page.locator('select option:not([value=""])')
+      assert.equal(await choices.count(), max === '00:00' ? 48 : 1)
+      assert.equal(await choices.last().getAttribute('value'), max === '00:00' ? '23:30' : '00:00')
+    }
+  })
   await t.test('accordion content remains visible with CSS and no JavaScript', async () => {
     for (const { html } of core.examples) {
       await page.goto('about:blank')
@@ -488,13 +523,20 @@ async function checkStatic(client, page, component) {
     } else if (component === 'breadcrumb') {
       assert.equal(await page.locator(parts.item.selector).last().getAttribute('aria-current'), 'page')
       assert.equal(await page.getByRole('navigation', { name: 'Breadcrumbs' }).count(), 1)
-      const styles = await page.locator(parts.list.selector).evaluate(el => {
-        const { whiteSpace, overflow, textOverflow } = getComputedStyle(el)
-        return [whiteSpace, overflow, textOverflow]
-      })
-      for (const [i, value] of ['nowrap', 'hidden', 'ellipsis'].entries()) {
-        assert.equal(styles[i] === value, exampleId === 'truncate')
+      const viewport = page.viewportSize()
+      for (const width of [479, 480]) {
+        await page.setViewportSize({ ...viewport, width })
+        const styles = await page.locator(parts.list.selector).evaluate(el => {
+          const { whiteSpace, overflow, textOverflow } = getComputedStyle(el)
+          return [whiteSpace, overflow, textOverflow]
+        })
+        for (const [i, value] of ['nowrap', 'hidden', 'ellipsis'].entries())
+          assert.equal(styles[i] === value, width >= 480 && exampleId === 'truncate')
+        const items = await page.locator(parts.item.selector).evaluateAll(links =>
+          links.map(link => getComputedStyle(link).position !== 'absolute'))
+        assert.deepEqual(items, items.map((_, i) => width >= 480 || i === items.length - 2))
       }
+      await page.setViewportSize(viewport)
     } else if (component === 'card') {
       assert.ok(await page.locator(parts.root.selector).count() > 1)
       if (exampleId !== 'default') assert.ok(await page.locator('.usa-card__img > img[alt]').count())
