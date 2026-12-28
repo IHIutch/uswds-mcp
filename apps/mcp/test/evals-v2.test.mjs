@@ -61,6 +61,10 @@ test('offline v2 report preserves declaration evidence and rejected attempts bef
   const report = JSON.parse(readFileSync(path))
   assert.equal(report.version, 1)
   assert.equal(report.dataset, 'uswds-mcp-v2')
+  assert.equal(report.preflight.length, 6)
+  assert.ok(report.preflight.every(item => item.eligible && item.outcome === 'retrieved'))
+  assert.deepEqual(report.preflight.find(item => item.component === 'data-visualizations').supported,
+    ['guidance', 'narrative', 'data'])
   const [time, recovery] = report.results
   assert.deepEqual(time.failures, [])
   assert.deepEqual(recovery.failures, [])

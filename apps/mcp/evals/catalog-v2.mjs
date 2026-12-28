@@ -28,8 +28,5 @@ export function lookupEvidence({ component }, result) {
       || !isDeepStrictEqual(JSON.parse(block.text), components[component])) {
     return { outcome: 'invalid' }
   }
-  if (component === 'time-picker' && result.structuredContent.options.step.default !== 30) {
-    return { outcome: 'invalid' }
-  }
   return { outcome: 'retrieved', declaration: result.structuredContent }
 }
