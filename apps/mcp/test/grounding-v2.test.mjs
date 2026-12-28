@@ -57,6 +57,8 @@ test('source-only replay links all six scripted answers to actual public calls',
     assert.equal(row.calls[row.grade.callIndex].declaration.name, row.component)
     assert.equal(row.grade.correctness, row.component === 'time-picker' ? 'fail' : 'pass')
   }
+  assert.deepEqual(report.results[1].facts.heading.absent, ['anatomy.3.presentWhen'])
+  assert.doesNotMatch(report.results[1].answer, /anatomy.3.presentWhen/)
   assert.match(report.results[4].answer, /no packaged chart component/)
   assert.match(report.results[0].facts.day.required, /48 options/)
 })
@@ -70,4 +72,13 @@ test('extra assertions need their own support and cannot hide in a limit', () =>
   const trace = [{ ...call, input: { component: charts.component }, declaration: components[charts.component] }]
   const claims = 'USWDS provides guidance only [documentBlocks.1.content]\nInstantiate usa-bar-chart [documentBlocks.1.content]'
   assert.equal(gradeGrounding(charts, claims, trace).grounding, 'fail')
+})
+
+test('absence of a visibility condition is evidence but cannot be cited as a field', () => {
+  const steps = decisions[1]
+  const trace = [{ ...call, input: { component: steps.component }, declaration: components[steps.component] }]
+  const heading = 'The step heading stays visible [anatomy.3.name, anatomy.3.required]'
+  assert.equal(gradeGrounding(steps, heading, trace).citations, 'pass')
+  const invented = heading.replace(']', ', anatomy.3.presentWhen]')
+  assert.equal(gradeGrounding(steps, invented, trace).citations, 'fail')
 })

@@ -8,7 +8,21 @@ import { scripted } from './v2.mjs'
 const systemPrompts = [
   'Use get_component as your only factual source. Preserve exceptions. Give one claim per line followed by all supporting declaration fields in square brackets, comma separated, using dot paths with zero-based array indices. If evidence is absent, state exactly what cannot be established on a separate line beginning "Limit:". Do not guess.',
 ]
-const pickerLimit = 'Limit: The declaration does not establish the count and last time for either maximum.'
+const reviewedLimits = new Map([
+  ['time-picker', {
+    text: 'Limit: The declaration does not establish the count and last time for either maximum.',
+    keys: ['day', 'minute'],
+  }],
+])
+
+function evidenceFields(fields) {
+  const present = {}, absent = []
+  for (const [path, value] of Object.entries(fields)) {
+    if (value === undefined) absent.push(path)
+    else present[path] = value
+  }
+  return { fields: present, absent }
+}
 
 function checkClaim(task, line, supported) {
   const [, text, fields] = /^(.*?)(?:\s*\[([^\]]*)\]\.?)?$/.exec(line)
@@ -18,16 +32,14 @@ function checkClaim(task, line, supported) {
   if (errors.length) return { text, cited, status: 'fail' }
   if (unrecognized.length || keys.length !== 1 || text.split(/[.!;]/).filter(part => part.trim()).length !== 1) return { text, cited, status: 'review' }
   const [key] = keys
-  const expected = Object.keys(task.facts[key].fields)
+  const expected = Object.keys(evidenceFields(task.facts[key].fields).fields)
   const matches = supported.includes(key) && expected.every(path => cited.includes(path))
     && cited.every(path => expected.includes(path))
   return { text, cited, key, status: matches ? 'pass' : 'fail' }
 }
 
 export function gradeGrounding(task, answer, calls) {
-  const callIndex = calls.findIndex(call => call.name === 'get_component'
-    && call.input?.component === task.component && call.outcome === 'retrieved'
-    && call.declaration?.name === task.component)
+  const callIndex = calls.findIndex(call => gradeDecision(task, '', [call]).retrieved)
   const lines = answer.split('\n').map(line => line.trim()).filter(Boolean)
   const limits = lines.filter(line => line.startsWith('Limit:'))
   const claims = lines.filter(line => !line.startsWith('Limit:'))
@@ -36,8 +48,10 @@ export function gradeGrounding(task, answer, calls) {
   const { decision, missing, errors } = gradeDecision(task, checks.map(c => c.text).join('\n'))
   for (const limit of limits) errors.push(...gradeDecision(task, limit.slice(6)).errors)
   const overlooked = supported.filter(key => missing.includes(key))
-  const justified = task.component === 'time-picker' && limits.length === 1 && limits[0] === pickerLimit
-    && unsupported.length === 2 && ['day', 'minute'].every(key => unsupported.includes(key) && missing.includes(key))
+  const limit = reviewedLimits.get(task.component)
+  const justified = limit && limits.length === 1 && limits[0] === limit.text
+    && unsupported.length === limit.keys.length
+    && limit.keys.every(key => unsupported.includes(key) && missing.includes(key))
   const abstention = !limits.length ? 'none' : justified ? 'justified' : 'review'
   const citations = !retrieved || !checks.length || checks.some(c => c.status === 'fail') ? 'fail'
     : checks.some(c => c.status === 'review') ? 'review' : 'pass'
@@ -46,16 +60,18 @@ export function gradeGrounding(task, answer, calls) {
     : overlooked.length || (unsupported.length && !justified) ? 'fail' : 'pass'
   return {
     retrieved, callIndex, supported, unsupported, sufficient: !unsupported.length, overlooked,
-    correctness: errors.length ? 'fail' : abstention === 'review' ? 'review' : decision, missing, errors, abstention, limits, citations, checks, grounding,
+    correctness: errors.length ? 'fail' : abstention === 'review' ? 'review' : decision,
+    missing, errors, abstention, limits, citations, checks, grounding,
   }
 }
 
 function example(task) {
   const lines = Object.values(task.facts).flatMap(({ equivalent, fields }) => {
-    const paths = Object.keys(fields)
+    const paths = Object.keys(evidenceFields(fields).fields)
     return paths.length ? [equivalent + ' [' + paths.join(', ') + ']'] : []
   })
-  if (task.component === 'time-picker') lines.push(pickerLimit)
+  const limit = reviewedLimits.get(task.component)
+  if (limit) lines.push(limit.text)
   return scripted({ calls: [['get_component', { component: task.component }]], response: lines.join('\n') })
 }
 
@@ -69,7 +85,9 @@ export async function runGrounding({ live = false } = {}) {
     const preflight = await replayDecisions(mcp)
     const results = []
     for (const task of decisions) {
-      const { id, component, prompt, facts } = task
+      const { id, component, prompt } = task
+      const facts = Object.fromEntries(Object.entries(task.facts).map(([key, fact]) =>
+        [key, { ...fact, ...evidenceFields(fact.fields) }]))
       const adapter = live ? createOpenaiChat(model, process.env.OPENAI_API_KEY, { maxRetries: 0 }) : example(task)
       const result = await runAgent({ prompt }, adapter, mcp, {
         systemPrompts, turns: 4, maxCalls: 4, timeoutMs: 90_000,
