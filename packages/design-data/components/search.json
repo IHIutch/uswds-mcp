@@ -45,6 +45,11 @@
         }
       ],
       "description": "Choose a search layout."
+    },
+    "label": {
+      "type": "string",
+      "default": "Search",
+      "description": "Names the search field through a visually hidden label. The submit button uses the same text unless given its own label."
     }
   },
   "anatomy": [
@@ -71,10 +76,6 @@
     }
   ],
   "slots": [
-    {
-      "name": "label",
-      "description": "The accessible name supplied by the visually hidden search label."
-    },
     {
       "name": "submit",
       "part": "submit",

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import test from 'node:test'
+import { Validator } from '@cfworker/json-schema'
 import { components } from './components.mjs'
 
 // https://designsystem.digital.gov/components/overview/ at USWDS 3.14.0.
@@ -48,6 +49,39 @@ test('anatomy and slots refer to declared parts', () => {
     for (const slot of slots)
       if (slot.part) assert.ok(parts.has(slot.part), name + '.' + slot.part)
   }
+})
+
+test('button group accepts one or more buttons in its default slot', () => {
+  const group = components['button-group']
+  assert.deepEqual(group.slots.map(slot => slot.name), ['default'])
+  const [slot] = group.slots
+  assert.equal(slot.part, 'item')
+  assert.deepEqual(slot.accepts, [part('button-group', 'button').component])
+  assert.equal(slot.min, 1)
+  assert.equal(slot.max, undefined)
+  assert.equal(slot.collection, undefined)
+})
+
+test('search configures the hidden field label separately from submit content', () => {
+  const { options, slots } = components.search
+  assert.equal(options.label.type, 'string')
+  assert.equal(options.label.default, 'Search')
+  assert.equal(part('search', 'label'), undefined)
+  assert.deepEqual(slots.map(slot => slot.name), ['submit'])
+})
+
+test('breadcrumb repeats an item for each labeled entry in the trail', () => {
+  const { slots, options } = components.breadcrumb
+  assert.deepEqual(slots.map(slot => slot.name), ['default'])
+  const [slot] = slots
+  assert.equal(slot.part, 'item')
+  assert.equal(slot.collection, 'items')
+  assert.ok(part('breadcrumb', 'list').contains.includes(slot.part))
+  const trail = new Validator(options[slot.collection], '2020-12')
+  assert.ok(trail.validate([{ label: 'Home', href: '/' }, { label: 'Contact', isCurrent: true }]).valid)
+  for (const invalid of ['Home', ['Home'], [{}], [{ label: 1 }], [{ label: 'Home', href: true }],
+    [{ label: 'Home', isCurrent: 'true' }]])
+    assert.equal(trail.validate(invalid).valid, false, JSON.stringify(invalid))
 })
 
 test('Boolean options and visual parts follow the Adobe naming rules', () => {
@@ -139,8 +173,6 @@ test('only visible parts are required across states and supported layouts', () =
   assert.deepEqual(part('footer', 'signup').presentWhen.options, { size: 'big' })
   assert.equal(part('header', 'navigation').required, false)
   assert.equal(part('header', 'item').required, false)
-  assert.equal(part('search', 'label'), undefined)
-  assert.equal(components.search.slots.find(slot => slot.name === 'label').part, undefined)
 })
 
 test('every open modal has a heading even when the body or footer is omitted', () => {
@@ -230,7 +262,6 @@ test('persistent and derived states do not imply an interaction or configurable 
 test('slots and visual groups identify the part enclosing their content', () => {
   assert.deepEqual(part('header', 'navigation').contains, ['close', 'item', 'search'])
   assert.deepEqual(part('header', 'search').presentWhen.options, { hasSearch: true })
-  assert.equal(components['button-group'].slots.find(slot => slot.name === 'button').part, 'item')
   assert.deepEqual(part('input-prefix-suffix', 'group').contains, ['prefix', 'field', 'suffix'])
   assert.ok(!part('range-slider', 'track').contains?.includes('thumb'))
   assert.equal(part('validation', 'alert').required, false)

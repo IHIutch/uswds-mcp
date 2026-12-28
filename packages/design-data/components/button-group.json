@@ -63,9 +63,13 @@
   ],
   "slots": [
     {
-      "name": "button",
+      "name": "default",
       "part": "item",
-      "description": "A labeled action control."
+      "accepts": [
+        "button"
+      ],
+      "min": 1,
+      "description": "One or more labeled actions, each in its own item."
     }
   ],
   "accessibility": {
