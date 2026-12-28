@@ -32,17 +32,6 @@
   ],
   "anatomy": [
     {
-      "name": "root",
-      "required": true,
-      "contains": [
-        "label",
-        "prefix",
-        "field",
-        "suffix"
-      ],
-      "description": "Groups a value with its unit or symbol."
-    },
-    {
       "name": "label",
       "required": true,
       "description": "Identifies the value and its unit."
@@ -55,6 +44,7 @@
     {
       "name": "field",
       "required": true,
+      "component": "text-input",
       "description": "Accepts the value without the affix."
     },
     {

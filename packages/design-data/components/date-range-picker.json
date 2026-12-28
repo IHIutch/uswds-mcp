@@ -42,35 +42,16 @@
   },
   "anatomy": [
     {
-      "name": "root",
-      "required": true,
-      "contains": [
-        "start",
-        "end"
-      ],
-      "description": "Coordinates the two dates and their limits."
-    },
-    {
       "name": "start",
       "required": true,
+      "component": "date-picker",
       "description": "Date picker for the beginning of the interval."
     },
     {
       "name": "end",
       "required": true,
+      "component": "date-picker",
       "description": "Date picker for the end of the interval."
-    }
-  ],
-  "slots": [
-    {
-      "name": "start",
-      "part": "start",
-      "description": "The starting date picker."
-    },
-    {
-      "name": "end",
-      "part": "end",
-      "description": "The ending date picker."
     }
   ],
   "accessibility": {

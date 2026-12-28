@@ -36,23 +36,13 @@
     }
   ],
   "options": {
-    "multiline": {
+    "isMultiline": {
       "type": "boolean",
       "default": false,
       "description": "Use a textarea for an answer that spans several lines."
     }
   },
   "anatomy": [
-    {
-      "name": "root",
-      "required": true,
-      "contains": [
-        "label",
-        "field",
-        "error"
-      ],
-      "description": "Groups the prompt with the text entry area and feedback."
-    },
     {
       "name": "label",
       "required": true,
@@ -66,6 +56,11 @@
     {
       "name": "error",
       "required": false,
+      "presentWhen": {
+        "states": [
+          "error"
+        ]
+      },
       "description": "Explains how to correct a problem."
     }
   ],

@@ -46,18 +46,6 @@
   },
   "anatomy": [
     {
-      "name": "root",
-      "required": true,
-      "contains": [
-        "label",
-        "field",
-        "toggle",
-        "clear",
-        "list"
-      ],
-      "description": "Combines text entry and a list of choices."
-    },
-    {
       "name": "label",
       "required": true,
       "description": "Names the choice."
@@ -79,15 +67,25 @@
     },
     {
       "name": "list",
-      "required": true,
+      "required": false,
       "contains": [
         "option"
       ],
+      "presentWhen": {
+        "states": [
+          "expanded"
+        ]
+      },
       "description": "Shows matching choices."
     },
     {
       "name": "option",
-      "required": true,
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "expanded"
+        ]
+      },
       "description": "Represents one selectable result."
     }
   ],

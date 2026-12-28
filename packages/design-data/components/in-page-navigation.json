@@ -53,15 +53,6 @@
   },
   "anatomy": [
     {
-      "name": "root",
-      "required": true,
-      "contains": [
-        "heading",
-        "list"
-      ],
-      "description": "Identifies the local navigation area."
-    },
-    {
       "name": "heading",
       "required": true,
       "description": "Names the outline."

@@ -31,7 +31,7 @@
     }
   ],
   "options": {
-    "external": {
+    "isExternal": {
       "type": "boolean",
       "default": false,
       "description": "Display the external link indicator."
@@ -39,7 +39,7 @@
   },
   "anatomy": [
     {
-      "name": "root",
+      "name": "surface",
       "required": true,
       "contains": [
         "label",
@@ -55,6 +55,11 @@
     {
       "name": "icon",
       "required": false,
+      "presentWhen": {
+        "options": {
+          "isExternal": true
+        }
+      },
       "description": "Indicates an external destination."
     }
   ],

@@ -42,7 +42,7 @@
   },
   "anatomy": [
     {
-      "name": "root",
+      "name": "list",
       "required": true,
       "contains": [
         "item"
@@ -61,6 +61,7 @@
     {
       "name": "icon",
       "required": true,
+      "component": "icon",
       "description": "Reinforces the item’s meaning."
     },
     {

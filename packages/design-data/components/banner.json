@@ -32,12 +32,13 @@
   ],
   "anatomy": [
     {
-      "name": "root",
+      "name": "container",
       "required": true,
       "contains": [
         "header",
         "content"
       ],
+      "component": "accordion",
       "description": "Groups the government notice and verification details."
     },
     {
@@ -67,7 +68,12 @@
     },
     {
       "name": "content",
-      "required": true,
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "expanded"
+        ]
+      },
       "description": "Explains the domain and HTTPS indicators."
     }
   ],

@@ -31,21 +31,13 @@
     }
   ],
   "options": {
-    "truncate": {
+    "isTruncated": {
       "type": "boolean",
       "default": false,
       "description": "Keep the trail on one line and truncate overflow with an ellipsis."
     }
   },
   "anatomy": [
-    {
-      "name": "root",
-      "required": true,
-      "contains": [
-        "list"
-      ],
-      "description": "Identifies the breadcrumb navigation."
-    },
     {
       "name": "list",
       "required": true,

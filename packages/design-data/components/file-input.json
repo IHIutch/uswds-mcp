@@ -31,7 +31,7 @@
     }
   ],
   "options": {
-    "multiple": {
+    "isMultiple": {
       "type": "boolean",
       "default": false,
       "description": "Allow more than one file."
@@ -42,18 +42,6 @@
     }
   },
   "anatomy": [
-    {
-      "name": "root",
-      "required": true,
-      "contains": [
-        "label",
-        "hint",
-        "field",
-        "preview",
-        "error"
-      ],
-      "description": "Groups file selection and feedback."
-    },
     {
       "name": "label",
       "required": true,

@@ -31,22 +31,13 @@
     }
   ],
   "options": {
-    "unstyled": {
+    "isUnstyled": {
       "type": "boolean",
       "default": false,
       "description": "Use a text treatment in secondary navigation."
     }
   },
   "anatomy": [
-    {
-      "name": "root",
-      "required": true,
-      "contains": [
-        "trigger",
-        "list"
-      ],
-      "description": "Provides the language switch or menu."
-    },
     {
       "name": "trigger",
       "required": true,

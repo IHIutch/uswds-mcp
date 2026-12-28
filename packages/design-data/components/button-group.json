@@ -31,7 +31,7 @@
     }
   ],
   "options": {
-    "segmented": {
+    "isSegmented": {
       "type": "boolean",
       "default": false,
       "description": "Join adjacent controls into a single visual group."
@@ -39,7 +39,7 @@
   },
   "anatomy": [
     {
-      "name": "root",
+      "name": "group",
       "required": true,
       "contains": [
         "item"
@@ -57,6 +57,7 @@
     {
       "name": "button",
       "required": true,
+      "component": "button",
       "description": "Invokes the action."
     }
   ],

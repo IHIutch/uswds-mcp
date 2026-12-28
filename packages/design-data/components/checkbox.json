@@ -31,22 +31,13 @@
     }
   ],
   "options": {
-    "tile": {
+    "isTile": {
       "type": "boolean",
       "default": false,
       "description": "Display the option as a bordered tile."
     }
   },
   "anatomy": [
-    {
-      "name": "root",
-      "required": true,
-      "contains": [
-        "control",
-        "label"
-      ],
-      "description": "Pairs the selection control with its label."
-    },
     {
       "name": "control",
       "required": true,

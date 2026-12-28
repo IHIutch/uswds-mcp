@@ -31,22 +31,22 @@
     }
   ],
   "options": {
-    "borderless": {
+    "isBorderless": {
       "type": "boolean",
       "default": false,
       "description": "Remove outer and vertical borders."
     },
-    "compact": {
+    "isCompact": {
       "type": "boolean",
       "default": false,
       "description": "Reduce row height."
     },
-    "striped": {
+    "isStriped": {
       "type": "boolean",
       "default": false,
       "description": "Shade alternating rows."
     },
-    "stickyHeader": {
+    "hasStickyHeader": {
       "type": "boolean",
       "default": false,
       "description": "Keep the column headings visible during vertical scrolling."
@@ -63,7 +63,7 @@
       ],
       "description": "Choose the stacked presentation for small screens."
     },
-    "scrollable": {
+    "isScrollable": {
       "type": "boolean",
       "default": false,
       "description": "Allow horizontal scrolling in a surrounding container."
@@ -71,7 +71,7 @@
   },
   "anatomy": [
     {
-      "name": "root",
+      "name": "grid",
       "required": true,
       "contains": [
         "caption",

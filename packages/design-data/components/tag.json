@@ -31,7 +31,7 @@
     }
   ],
   "options": {
-    "big": {
+    "isBig": {
       "type": "boolean",
       "default": false,
       "description": "Use the larger tag size."
@@ -39,15 +39,15 @@
   },
   "anatomy": [
     {
-      "name": "root",
+      "name": "label",
       "required": true,
       "description": "Displays the label beside the content it describes."
     }
   ],
   "slots": [
     {
-      "name": "root",
-      "part": "root",
+      "name": "label",
+      "part": "label",
       "description": "A category or status word."
     }
   ]

@@ -31,22 +31,13 @@
     }
   ],
   "options": {
-    "multiple": {
+    "isMultiple": {
       "type": "boolean",
       "default": false,
       "description": "Allow multiple selections in the native list."
     }
   },
   "anatomy": [
-    {
-      "name": "root",
-      "required": true,
-      "contains": [
-        "label",
-        "field"
-      ],
-      "description": "Pairs a prompt with the selection control."
-    },
     {
       "name": "label",
       "required": true,

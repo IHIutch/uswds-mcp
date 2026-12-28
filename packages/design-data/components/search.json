@@ -49,36 +49,31 @@
   },
   "anatomy": [
     {
-      "name": "root",
+      "name": "container",
       "required": true,
       "contains": [
-        "label",
         "field",
         "submit"
       ],
       "description": "Groups the search query and action."
     },
     {
-      "name": "label",
-      "required": true,
-      "description": "Names the field for assistive technology."
-    },
-    {
       "name": "field",
       "required": true,
+      "component": "text-input",
       "description": "Accepts the query."
     },
     {
       "name": "submit",
       "required": true,
+      "component": "button",
       "description": "Starts the search."
     }
   ],
   "slots": [
     {
       "name": "label",
-      "part": "label",
-      "description": "The name of the search field."
+      "description": "The accessible name supplied by the visually hidden search label."
     },
     {
       "name": "submit",

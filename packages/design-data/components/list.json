@@ -31,12 +31,12 @@
     }
   ],
   "options": {
-    "ordered": {
+    "isOrdered": {
       "type": "boolean",
       "default": false,
       "description": "Number entries to indicate sequence."
     },
-    "unstyled": {
+    "isUnstyled": {
       "type": "boolean",
       "default": false,
       "description": "Remove the default list styling."
@@ -44,7 +44,7 @@
   },
   "anatomy": [
     {
-      "name": "root",
+      "name": "container",
       "required": true,
       "contains": [
         "item"

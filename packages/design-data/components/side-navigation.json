@@ -32,14 +32,6 @@
   ],
   "anatomy": [
     {
-      "name": "root",
-      "required": true,
-      "contains": [
-        "list"
-      ],
-      "description": "Identifies the secondary navigation."
-    },
-    {
       "name": "list",
       "required": true,
       "contains": [

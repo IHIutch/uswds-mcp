@@ -32,11 +32,11 @@
   ],
   "anatomy": [
     {
-      "name": "root",
+      "name": "container",
       "required": true,
       "contains": [
         "masthead",
-        "links",
+        "link-list",
         "usagov"
       ],
       "description": "Groups the agency identity and public resources."
@@ -61,7 +61,7 @@
       "description": "Names the site and its agency."
     },
     {
-      "name": "links",
+      "name": "link-list",
       "required": true,
       "description": "Lists required agency destinations."
     },
@@ -83,8 +83,8 @@
       "description": "An agency logo."
     },
     {
-      "name": "links",
-      "part": "links",
+      "name": "link-list",
+      "part": "link-list",
       "description": "Agency information and policy links."
     },
     {

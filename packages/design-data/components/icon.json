@@ -61,7 +61,7 @@
   },
   "anatomy": [
     {
-      "name": "root",
+      "name": "symbol",
       "required": true,
       "description": "Displays the selected symbol."
     }

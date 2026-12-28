@@ -32,7 +32,7 @@
   ],
   "anatomy": [
     {
-      "name": "root",
+      "name": "container",
       "required": true,
       "contains": [
         "heading",

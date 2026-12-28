@@ -55,12 +55,12 @@
       ],
       "description": "Choose a button treatment in place of the primary style."
     },
-    "inverse": {
+    "isInverse": {
       "type": "boolean",
       "default": false,
       "description": "Adapt an outline button for a dark background."
     },
-    "big": {
+    "isBig": {
       "type": "boolean",
       "default": false,
       "description": "Increase the size of the button."
@@ -68,7 +68,7 @@
   },
   "anatomy": [
     {
-      "name": "root",
+      "name": "surface",
       "required": true,
       "contains": [
         "label",
@@ -84,6 +84,7 @@
     {
       "name": "icon",
       "required": false,
+      "component": "icon",
       "description": "Adds a visual cue for the action."
     }
   ],

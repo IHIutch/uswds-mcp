@@ -43,7 +43,7 @@
       ],
       "description": "Choose the header layout."
     },
-    "megamenu": {
+    "hasMegamenu": {
       "type": "boolean",
       "default": false,
       "description": "Arrange dropdown links in multiple columns."
@@ -51,7 +51,7 @@
   },
   "anatomy": [
     {
-      "name": "root",
+      "name": "container",
       "required": true,
       "contains": [
         "title",
@@ -73,19 +73,19 @@
     },
     {
       "name": "navigation",
-      "required": true,
+      "required": false,
       "contains": [
         "item"
       ],
-      "description": "Organizes the main destinations."
+      "description": "Organizes destinations when the header includes navigation."
     },
     {
       "name": "item",
-      "required": true,
+      "required": false,
       "contains": [
         "submenu"
       ],
-      "description": "Links to a section or reveals a group of links."
+      "description": "Links to a section or opens a submenu within the navigation."
     },
     {
       "name": "submenu",
@@ -95,6 +95,7 @@
     {
       "name": "search",
       "required": false,
+      "component": "search",
       "description": "Offers a site search."
     }
   ],

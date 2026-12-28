@@ -31,17 +31,17 @@
     }
   ],
   "options": {
-    "flag": {
+    "isFlag": {
       "type": "boolean",
       "default": false,
       "description": "Place the media beside the text."
     },
-    "mediaRight": {
+    "isMediaRight": {
       "type": "boolean",
       "default": false,
       "description": "Position the media on the right of a flag card."
     },
-    "headerFirst": {
+    "isHeaderFirst": {
       "type": "boolean",
       "default": false,
       "description": "Display the heading above the media."
@@ -49,7 +49,7 @@
   },
   "anatomy": [
     {
-      "name": "root",
+      "name": "container",
       "required": true,
       "contains": [
         "header",

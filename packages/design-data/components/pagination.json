@@ -31,21 +31,13 @@
     }
   ],
   "options": {
-    "unbounded": {
+    "isUnbounded": {
       "type": "boolean",
       "default": false,
       "description": "Show page links without a known final page."
     }
   },
   "anatomy": [
-    {
-      "name": "root",
-      "required": true,
-      "contains": [
-        "list"
-      ],
-      "description": "Identifies navigation through a result set."
-    },
     {
       "name": "list",
       "required": true,

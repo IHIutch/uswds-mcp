@@ -22,7 +22,7 @@
       "property": "color",
       "attribute": "border",
       "options": {
-        "bordered": true
+        "isBordered": true
       }
     },
     "$ref": "12a2b5b4-f84e-44a5-b2ee-1d2f01b4c114",
@@ -56,7 +56,7 @@
       "part": "content",
       "property": "border-width",
       "options": {
-        "bordered": true
+        "isBordered": true
       }
     },
     "context": "Border",
@@ -71,7 +71,7 @@
   {
     "scope": {
       "component": "accordion",
-      "part": "root",
+      "part": "container",
       "property": "font-family"
     },
     "context": "Value",

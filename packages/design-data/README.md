@@ -1,6 +1,6 @@
 # USWDS Design Data
 
-One independent [Accordion declaration](components/accordion.json) for the official USWDS 3.14.0 library. Read the JSON directly without installing dependencies. This package owns the declaration and tests the pinned USWDS release. The [MCP generator](../../apps/mcp/scripts/write-accordion.mjs) consumes its exports through a local workspace dependency.
+The [component declarations](components/) cover the USWDS 3.14.0 catalog. Read the JSON directly or import the validated catalog from `uswds-design-data/components`. The [MCP generator](../../apps/mcp/scripts/generate.mjs) uses that catalog for the docs, JSON downloads and MCP v2.
 
 ## Run the Accordion conformance checks
 
@@ -20,7 +20,7 @@ For a new browser expectation, update the declaration, [reference checks](contra
 
 ## Package exports
 
-Use `uswds-design-data/accordion.json` for the declaration and `uswds-design-data/accordion.schema.json` for the USWDS extension schema. In Node, `validate` from `uswds-design-data/validate` checks the declaration’s extension and references, then returns the resolved settings as a map. The JSON can be read without the Node validator.
+Use `uswds-design-data/accordion.json` for the plain visual declaration, `uswds-design-data/accordion-with-contract` for the v1 markup contract and `uswds-design-data/accordion.schema.json` for the USWDS extension schema. In Node, `validate` from `uswds-design-data/validate` checks the declaration’s extension and references, then returns the resolved settings as a map. The JSON can be read without the Node validator.
 
 ## Format
 
@@ -32,7 +32,7 @@ The scenarios express the observed open sets and focus across multiple DOM eleme
 
 ## Accordion defaults
 
-[Accordion relationships](relationships/accordion.json) follow Adobe’s [relationship format](https://opensource.adobe.com/spectrum-design-data/spec/relationship-format/). The trigger background and the content border when `bordered` is true refer to the same theme alias. The relationship extension identifies the Sass setting. The [resolver](resolve.mjs) follows UUID aliases and rejects type mismatches, cycles and incompatible option conditions.
+[Accordion relationships](relationships/accordion.json) follow Adobe’s [relationship format](https://opensource.adobe.com/spectrum-design-data/spec/relationship-format/). The trigger background and the content border when `isBordered` is true refer to the same theme alias. The relationship extension identifies the Sass setting. The [resolver](resolve.mjs) follows UUID aliases and rejects type mismatches, cycles and incompatible option conditions.
 
 | Sass setting suffix | Default | Stock USWDS behavior |
 | --- | --- | --- |
@@ -53,7 +53,7 @@ With [design-data 0.65.0](https://github.com/adobe/spectrum-design-data/releases
 pnpm check:cli
 ```
 
-The additional audit reports Spectrum vocabulary advisories for `disclosure`, `root` and `trigger` (SPEC-034/035), draft anatomy (SPEC-073), and the absence of a component role or Adobe behavior contract (SPEC-123). The group contains native buttons. Adding a button role to the entire group would misrepresent the markup.
+The additional audit reports advisories about Spectrum vocabulary, draft anatomy, slot naming and accessibility metadata. Check them against the USWDS source. For example, Accordion contains native buttons. Assigning the entire group a button role would misrepresent the markup.
 
 ## Update a release
 

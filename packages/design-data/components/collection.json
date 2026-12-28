@@ -31,7 +31,7 @@
     }
   ],
   "options": {
-    "condensed": {
+    "isCondensed": {
       "type": "boolean",
       "default": false,
       "description": "Reduce spacing for a collection of headings."
@@ -39,7 +39,7 @@
   },
   "anatomy": [
     {
-      "name": "root",
+      "name": "list",
       "required": true,
       "contains": [
         "item"

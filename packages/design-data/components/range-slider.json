@@ -54,16 +54,6 @@
   },
   "anatomy": [
     {
-      "name": "root",
-      "required": true,
-      "contains": [
-        "label",
-        "track",
-        "value"
-      ],
-      "description": "Groups the range with its prompt."
-    },
-    {
       "name": "label",
       "required": true,
       "description": "Names the quantity."

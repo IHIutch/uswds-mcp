@@ -42,17 +42,6 @@
   },
   "anatomy": [
     {
-      "name": "root",
-      "required": true,
-      "contains": [
-        "label",
-        "hint",
-        "field",
-        "mask"
-      ],
-      "description": "Pairs a formatted input with instructions."
-    },
-    {
       "name": "label",
       "required": true,
       "description": "Identifies the requested value."
@@ -65,6 +54,7 @@
     {
       "name": "field",
       "required": true,
+      "component": "text-input",
       "description": "Receives the typed characters."
     },
     {

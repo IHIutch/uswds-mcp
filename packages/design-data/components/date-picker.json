@@ -50,18 +50,6 @@
   },
   "anatomy": [
     {
-      "name": "root",
-      "required": true,
-      "contains": [
-        "label",
-        "hint",
-        "field",
-        "toggle",
-        "calendar"
-      ],
-      "description": "Groups the written date with its calendar controls."
-    },
-    {
       "name": "label",
       "required": true,
       "description": "Identifies the date being requested."
@@ -83,21 +71,36 @@
     },
     {
       "name": "calendar",
-      "required": true,
+      "required": false,
       "contains": [
         "navigation",
         "day"
       ],
+      "presentWhen": {
+        "states": [
+          "expanded"
+        ]
+      },
       "description": "Displays the month and its dates."
     },
     {
       "name": "navigation",
-      "required": true,
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "expanded"
+        ]
+      },
       "description": "Changes the displayed month or year."
     },
     {
       "name": "day",
-      "required": true,
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "expanded"
+        ]
+      },
       "description": "Represents a date in the calendar."
     }
   ],

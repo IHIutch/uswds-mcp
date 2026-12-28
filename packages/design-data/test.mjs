@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { validate } from './scripts/validate.mjs'
 import component from './accordion-with-contract.mjs'
+import accordion from './components/accordion.json' with { type: 'json' }
 import pkg from './package.json' with { type: 'json' }
 import { checkReferences } from './contract.mjs'
 import { tokens, relationships } from './dataset.mjs'
@@ -87,7 +88,7 @@ test('a relationship must match the declared component, part, attribute, conditi
   const border = relationships.find(row => row.scope.attribute === 'border')
   const check = row => resolveSettings(component, tokens, [row])
   for (const patch of [{ component: 'button' }, { part: 'trigger' }, { part: 'missing' },
-    { attribute: 'background' }, { property: 'width' }, { options: {} }, { options: { bordered: false } },
+    { attribute: 'background' }, { property: 'width' }, { options: {} }, { options: { isBordered: false } },
     { options: { state: ['missing'] } }])
     assert.throws(() => check({ ...border, scope: { ...border.scope, ...patch } }), /Invalid relationship/)
   assert.throws(() => check({ ...border, $ref: primitive.uuid }), /Unexpected Sass default/)
@@ -151,3 +152,12 @@ rejectChange('the default case must omit the multiple option', (s) => {
 rejectChange('the panel border must stay conditional', (_, { settingBindings }) => {
   delete settingBindings['$theme-accordion-border-color'].when
 }, /Invalid relationship options/)
+
+test('Accordion relationships reference plain declaration names before v1 translation', () => {
+  for (const { scope } of relationships) {
+    assert.ok(accordion.anatomy.some(p => p.name === scope.part))
+    for (const key of Object.keys(scope.options ?? {})) assert.ok(Object.hasOwn(accordion.options, key))
+  }
+  assert.deepEqual(Object.keys(component.options), ['allowMultiple', 'bordered', 'iconPosition'])
+  assert.equal(component.anatomy.find(p => p.name === 'content').required, true)
+})

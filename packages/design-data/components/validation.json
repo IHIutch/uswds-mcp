@@ -38,16 +38,6 @@
   },
   "anatomy": [
     {
-      "name": "root",
-      "required": true,
-      "contains": [
-        "checklist",
-        "label",
-        "field"
-      ],
-      "description": "Pairs a field with a live checklist."
-    },
-    {
       "name": "checklist",
       "required": true,
       "contains": [

@@ -38,16 +38,6 @@
   },
   "anatomy": [
     {
-      "name": "root",
-      "required": true,
-      "contains": [
-        "label",
-        "field",
-        "message"
-      ],
-      "description": "Groups a limited response with its count."
-    },
-    {
       "name": "label",
       "required": true,
       "description": "Names the response."
@@ -55,6 +45,7 @@
     {
       "name": "field",
       "required": true,
+      "component": "text-input",
       "description": "Accepts the text being counted."
     },
     {

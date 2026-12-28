@@ -49,3 +49,69 @@ test('anatomy and slots refer to declared parts', () => {
       if (slot.part) assert.ok(parts.has(slot.part), name + '.' + slot.part)
   }
 })
+
+test('Boolean options and visual parts follow the Adobe naming rules', () => {
+  for (const { name, options = {}, anatomy = [] } of Object.values(components)) {
+    for (const [key, option] of Object.entries(options))
+      if (option.type === 'boolean') assert.match(key, /^(is|has)[A-Z]/, name + '.' + key)
+    for (const part of anatomy)
+      assert.doesNotMatch(part.name, /^(root|wrapper|slot|host|view|pseudo)$/, name + '.' + part.name)
+  }
+})
+
+test('embedded components and presence conditions resolve in the catalog', () => {
+  for (const { name, anatomy = [], states = [], options = {} } of Object.values(components)) {
+    for (const part of anatomy) {
+      const label = name + '.' + part.name
+      if (part.component) {
+        assert.notEqual(part.component, name, label)
+        assert.ok(Object.hasOwn(components, part.component), label)
+        assert.ok(!components[part.component].lifecycle?.deprecated, label)
+      }
+      if (!part.presentWhen) continue
+      assert.ok(!part.required, label)
+      for (const state of part.presentWhen.states ?? [])
+        assert.ok(states.some(s => s.name === state), label)
+      for (const [key, value] of Object.entries(part.presentWhen.options ?? {})) {
+        const option = options[key]
+        assert.ok(option, label)
+        for (const choice of [value].flat()) {
+          if (option.values) assert.ok(option.values.some(v => v.value === choice), label)
+          else assert.equal(typeof choice, option.type, label)
+        }
+      }
+    }
+  }
+})
+
+const part = (component, name) => components[component].anatomy.find(p => p.name === name)
+
+test('only visible parts are required across states and supported layouts', () => {
+  for (const [component, state, parts] of [
+    ['accordion', 'expanded', ['content']],
+    ['banner', 'expanded', ['content']],
+    ['combo-box', 'expanded', ['list', 'option']],
+    ['date-picker', 'expanded', ['calendar', 'navigation', 'day']],
+    ['time-picker', 'expanded', ['list', 'option']],
+    ['tooltip', 'visible', ['content']],
+    ['modal', 'open', ['dialog', 'heading', 'content', 'footer', 'close']],
+  ]) {
+    for (const name of parts) assert.deepEqual(part(component, name).presentWhen.states, [state], component + '.' + name)
+  }
+  assert.deepEqual(part('modal', 'close').presentWhen.options, { isForcedAction: false })
+  assert.equal(part('header', 'navigation').required, false)
+  assert.equal(part('header', 'item').required, false)
+  assert.equal(part('search', 'label'), undefined)
+  assert.equal(components.search.slots.find(slot => slot.name === 'label').part, undefined)
+})
+
+test('composite parts identify the USWDS components they embed', () => {
+  for (const [host, name, child] of [
+    ['date-range-picker', 'start', 'date-picker'],
+    ['date-range-picker', 'end', 'date-picker'],
+    ['header', 'search', 'search'],
+    ['search', 'submit', 'button'],
+    ['button-group', 'button', 'button'],
+    ['icon-list', 'icon', 'icon'],
+  ]) assert.equal(part(host, name).component, child, host + '.' + name)
+})

@@ -1,7 +1,21 @@
 import declaration from './components/accordion.json' with { type: 'json' }
 import contract from './accordion-contract.json' with { type: 'json' }
 
+// Keep v1 rule paths and markup options stable while the plain declaration describes visual parts.
+export const contractPart = name => name === 'container' ? 'root' : name
+export function contractOption(name) {
+  if (name === 'isMultiselectable') return 'allowMultiple'
+  if (name === 'isBordered') return 'bordered'
+  return name
+}
+
 export default {
   ...declaration,
+  options: Object.fromEntries(Object.entries(declaration.options).map(([name, option]) => [contractOption(name), option])),
+  anatomy: declaration.anatomy.map(({ presentWhen, ...part }) => {
+    const name = contractPart(part.name)
+    // Collapsed content is hidden, but its panel must still exist in the markup.
+    return { ...part, name, required: contract.core.parts[name].required }
+  }),
   $extensions: { 'com.uswds-mcp': contract },
 }

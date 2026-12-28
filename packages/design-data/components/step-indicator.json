@@ -31,10 +31,10 @@
     }
   ],
   "options": {
-    "noLabels": {
+    "hasLabels": {
       "type": "boolean",
-      "default": false,
-      "description": "Hide the segment labels."
+      "default": true,
+      "description": "Show the segment labels."
     },
     "counters": {
       "type": "string",
@@ -48,7 +48,7 @@
       ],
       "description": "Show numbered circles on the segments."
     },
-    "center": {
+    "isCentered": {
       "type": "boolean",
       "default": false,
       "description": "Center labels beneath their markers."
@@ -56,16 +56,7 @@
   },
   "anatomy": [
     {
-      "name": "root",
-      "required": true,
-      "contains": [
-        "segments",
-        "heading"
-      ],
-      "description": "Groups the progress display and current task."
-    },
-    {
-      "name": "segments",
+      "name": "track",
       "required": true,
       "contains": [
         "segment"
@@ -83,6 +74,11 @@
     {
       "name": "label",
       "required": false,
+      "presentWhen": {
+        "options": {
+          "hasLabels": true
+        }
+      },
       "description": "Names a step."
     },
     {

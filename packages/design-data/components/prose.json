@@ -32,15 +32,15 @@
   ],
   "anatomy": [
     {
-      "name": "root",
+      "name": "content",
       "required": true,
       "description": "Sets the typographic context for a block of text."
     }
   ],
   "slots": [
     {
-      "name": "root",
-      "part": "root",
+      "name": "content",
+      "part": "content",
       "description": "Headings, paragraphs, lists and other article content."
     }
   ]

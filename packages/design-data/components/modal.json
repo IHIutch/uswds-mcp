@@ -31,12 +31,12 @@
     }
   ],
   "options": {
-    "large": {
+    "isLarge": {
       "type": "boolean",
       "default": false,
       "description": "Use the wider dialog layout."
     },
-    "forcedAction": {
+    "isForcedAction": {
       "type": "boolean",
       "default": false,
       "description": "Require an explicit choice and prevent dismissal with Escape or the backdrop."
@@ -44,34 +44,63 @@
   },
   "anatomy": [
     {
-      "name": "root",
-      "required": true,
+      "name": "dialog",
+      "required": false,
       "contains": [
         "heading",
         "content",
         "footer",
         "close"
       ],
+      "presentWhen": {
+        "states": [
+          "open"
+        ]
+      },
       "description": "Contains the dialog above the underlying page."
     },
     {
       "name": "heading",
-      "required": true,
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "open"
+        ]
+      },
       "description": "Identifies the decision or task."
     },
     {
       "name": "content",
       "required": false,
+      "presentWhen": {
+        "states": [
+          "open"
+        ]
+      },
       "description": "Explains the consequences or presents fields."
     },
     {
       "name": "footer",
       "required": false,
+      "presentWhen": {
+        "states": [
+          "open"
+        ]
+      },
       "description": "Groups the available actions."
     },
     {
       "name": "close",
       "required": false,
+      "presentWhen": {
+        "states": [
+          "open"
+        ],
+        "options": {
+          "isForcedAction": false
+        }
+      },
+      "component": "button",
       "description": "Dismisses a standard dialog."
     }
   ],

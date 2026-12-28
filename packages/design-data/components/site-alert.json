@@ -43,31 +43,37 @@
       ],
       "description": "Choose the severity of the announcement."
     },
-    "slim": {
+    "isSlim": {
       "type": "boolean",
       "default": false,
       "description": "Use the compact treatment."
     },
-    "noIcon": {
+    "hasIcon": {
       "type": "boolean",
-      "default": false,
-      "description": "Suppress the status icon."
+      "default": true,
+      "description": "Show the status icon."
     }
   },
   "anatomy": [
     {
-      "name": "root",
+      "name": "announcement",
       "required": true,
       "contains": [
         "icon",
         "heading",
         "text"
       ],
+      "component": "alert",
       "description": "Identifies a sitewide announcement."
     },
     {
       "name": "icon",
       "required": false,
+      "presentWhen": {
+        "options": {
+          "hasIcon": true
+        }
+      },
       "description": "Signals the type of notice."
     },
     {

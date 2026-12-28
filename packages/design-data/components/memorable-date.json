@@ -32,17 +32,6 @@
   ],
   "anatomy": [
     {
-      "name": "root",
-      "required": true,
-      "contains": [
-        "legend",
-        "month",
-        "day",
-        "year"
-      ],
-      "description": "Groups the parts of one date."
-    },
-    {
       "name": "legend",
       "required": true,
       "description": "Names the date."

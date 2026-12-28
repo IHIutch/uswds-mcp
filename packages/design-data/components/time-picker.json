@@ -48,18 +48,6 @@
   },
   "anatomy": [
     {
-      "name": "root",
-      "required": true,
-      "contains": [
-        "label",
-        "hint",
-        "field",
-        "toggle",
-        "list"
-      ],
-      "description": "Groups the time entry and available times."
-    },
-    {
       "name": "label",
       "required": true,
       "description": "Identifies the time being requested."
@@ -81,15 +69,25 @@
     },
     {
       "name": "list",
-      "required": true,
+      "required": false,
       "contains": [
         "option"
       ],
+      "presentWhen": {
+        "states": [
+          "expanded"
+        ]
+      },
       "description": "Lists the scheduled times in order."
     },
     {
       "name": "option",
-      "required": true,
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "expanded"
+        ]
+      },
       "description": "Represents one available time."
     }
   ],

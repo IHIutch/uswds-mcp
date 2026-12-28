@@ -53,22 +53,18 @@
   },
   "anatomy": [
     {
-      "name": "root",
-      "required": true,
-      "contains": [
-        "trigger",
-        "content"
-      ],
-      "description": "Pairs a control with its temporary description."
-    },
-    {
       "name": "trigger",
       "required": true,
       "description": "Reveals the description on hover or focus."
     },
     {
       "name": "content",
-      "required": true,
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "visible"
+        ]
+      },
       "description": "Displays the supplemental message."
     }
   ],

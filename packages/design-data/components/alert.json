@@ -52,20 +52,20 @@
       ],
       "description": "Choose a visual treatment for the message."
     },
-    "slim": {
+    "isSlim": {
       "type": "boolean",
       "default": false,
       "description": "Reduce the vertical space around the message."
     },
-    "noIcon": {
+    "hasIcon": {
       "type": "boolean",
-      "default": false,
-      "description": "Omit the status icon."
+      "default": true,
+      "description": "Show the status icon."
     }
   },
   "anatomy": [
     {
-      "name": "root",
+      "name": "container",
       "required": true,
       "contains": [
         "icon",
@@ -77,6 +77,11 @@
     {
       "name": "icon",
       "required": false,
+      "presentWhen": {
+        "options": {
+          "hasIcon": true
+        }
+      },
       "description": "Signals the type of message."
     },
     {

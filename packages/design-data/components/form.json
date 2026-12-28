@@ -31,7 +31,7 @@
     }
   ],
   "options": {
-    "large": {
+    "isLarge": {
       "type": "boolean",
       "default": false,
       "description": "Allow a wider form at larger screen sizes."
@@ -39,7 +39,7 @@
   },
   "anatomy": [
     {
-      "name": "root",
+      "name": "container",
       "required": true,
       "contains": [
         "group",
