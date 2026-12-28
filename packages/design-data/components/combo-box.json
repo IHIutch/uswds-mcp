@@ -77,7 +77,7 @@
           "expanded"
         ]
       },
-      "description": "Shows matching choices or a message when there are no matches."
+      "description": "Shows the available choices or a message when the list is empty."
     },
     {
       "name": "option",
@@ -128,12 +128,12 @@
     {
       "name": "has-results",
       "trigger": "interaction",
-      "description": "At least one choice matches the query."
+      "description": "The list offers at least one choice. With filtering disabled, it keeps all choices visible even if none match the query."
     },
     {
       "name": "no-results",
       "trigger": "interaction",
-      "description": "No choice matches the query."
+      "description": "The list has no selectable options and displays a no-results message."
     }
   ],
   "accessibility": {
