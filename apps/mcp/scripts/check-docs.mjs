@@ -198,6 +198,9 @@ try {
       }
     }
     if (path === '/design-data') {
+      const guide = content(one('main'))
+      assert.ok(guide.includes('usa-table__announcement-region" aria-live="polite"'))
+      assert.ok(guide.includes('clicking GDP sorts by State'))
       const [args, curl, button] = nodes.filter(n => n.tagName === 'pre')
         .map(content)
       assert.deepEqual(JSON.parse(args), { component: 'button' })

@@ -20,7 +20,7 @@
     },
     {
       "type": "accessibility",
-      "content": "Use a caption for the title and scope on simple row and column headers. Associate complex headers by ID. Make the scrolling container focusable with tabindex=\"0\"."
+      "content": "Use a caption for the title and scope on simple row and column headers. Associate complex headers by ID. Make the scrolling container focusable with tabindex=\"0\". For sorting, supply a caption and place a usa-table__announcement-region with aria-live=\"polite\" immediately after the table."
     }
   ],
   "implementations": [
@@ -107,12 +107,12 @@
           "group": {
             "type": "string",
             "minLength": 1,
-            "description": "Shared heading above adjacent columns in a two-tier header. Leave ungrouped columns spanning both tiers."
+            "description": "Shared heading above adjacent columns in a two-tier header. Ungrouped headings span both tiers. Avoid sorting when a heading’s position in its own row differs from its body column."
           },
           "isSortable": {
             "type": "boolean",
             "default": false,
-            "description": "Enable the USWDS sort control on this column with data-sortable."
+            "description": "Enable data-sortable only when the header and body column positions match. Sorting requires a caption and an announcement region immediately after the table."
           },
           "sortDirection": {
             "type": "string",
@@ -241,7 +241,7 @@
     {
       "name": "caption",
       "part": "caption",
-      "description": "A title and any attribution."
+      "description": "A title and any attribution. Required for sortable tables."
     },
     {
       "name": "row",
