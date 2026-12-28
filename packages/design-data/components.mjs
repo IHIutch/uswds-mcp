@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict'
-import { globSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { schemas, validateAdobe } from './scripts/adobe-schemas.mjs'
 
+const directory = new URL('./components/', import.meta.url)
+const files = readdirSync(directory).filter(file => file.endsWith('.json')).sort()
+
 export const components = Object.fromEntries(
-  globSync('components/*.json', { cwd: import.meta.dirname }).sort().map(file => {
-    const component = JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'))
-    assert.equal(file, `components/${component.name}.json`)
-    assert.equal(component.$id, 'https://uswds-mcp.com/design-data/' + file)
+  files.map(file => {
+    const component = JSON.parse(readFileSync(new URL(file, directory), 'utf8'))
+    assert.equal(file, `${component.name}.json`)
+    assert.equal(component.$id, 'https://uswds-mcp.com/design-data/components/' + file)
     assert.equal(component.$schema, schemas.get('component').$id)
     assert.ok(!('$extensions' in component), file)
     return [component.name, component]
