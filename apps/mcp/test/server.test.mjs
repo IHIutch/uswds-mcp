@@ -468,6 +468,12 @@ async function checkInteractive(client, page, component) {
     assert.equal(await target.getAttribute('aria-hidden'), 'true')
     await trigger.press('Enter')
     assert.equal(await target.getAttribute('aria-modal'), 'true')
+    const heading = target.locator(api.parts.heading.selector)
+    assert.ok(await heading.isVisible(), exampleId)
+    assert.equal(await target.getAttribute('aria-labelledby'), await heading.getAttribute('id'), exampleId)
+    const title = (await heading.innerText()).trim()
+    assert.ok(title, exampleId)
+    assert.equal(await page.getByRole('dialog', { name: title, exact: true }).count(), 1, exampleId)
     assert.ok(await target.evaluate(el => el.contains(document.activeElement)))
     for (const key of ['Tab', 'Shift+Tab']) {
       const steps = await target.locator('[data-close-modal]').count() + 1

@@ -20,7 +20,7 @@
     },
     {
       "type": "accessibility",
-      "content": "Give the dialog a heading and a description. Make sure aria-labelledby and aria-describedby reference existing elements. Keep focus inside the open dialog and return it to the opener on close. Provide a clear way to leave, including an explicit choice in a forced-action dialog."
+      "content": "Set aria-labelledby to the ID of the dialog heading and aria-describedby to the ID of existing descriptive text. Keep focus inside the open dialog and return it to the opener on close. Provide a clear way to leave, including an explicit choice in a forced-action dialog."
     }
   ],
   "implementations": [
@@ -40,10 +40,6 @@
       "type": "boolean",
       "default": false,
       "description": "Require an explicit choice and prevent dismissal with Escape or the backdrop."
-    },
-    "hasHeading": {
-      "type": "boolean",
-      "description": "Whether the dialog includes a visible title."
     },
     "hasContent": {
       "type": "boolean",
@@ -77,12 +73,9 @@
       "presentWhen": {
         "states": [
           "open"
-        ],
-        "options": {
-          "hasHeading": true
-        }
+        ]
       },
-      "description": "Identifies the decision or task."
+      "description": "Gives the dialog its visible title and accessible name."
     },
     {
       "name": "content",

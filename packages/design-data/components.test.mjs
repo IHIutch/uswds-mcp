@@ -143,8 +143,9 @@ test('only visible parts are required across states and supported layouts', () =
   assert.equal(components.search.slots.find(slot => slot.name === 'label').part, undefined)
 })
 
-test('modal title, body and footer are independent of each other', () => {
-  assert.deepEqual(part('modal', 'heading').presentWhen.options, { hasHeading: true })
+test('every open modal has a heading even when the body or footer is omitted', () => {
+  assert.ok(!Object.hasOwn(components.modal.options, 'hasHeading'))
+  assert.deepEqual(part('modal', 'heading').presentWhen, { states: ['open'] })
   assert.deepEqual(part('modal', 'content').presentWhen.options, { hasContent: true })
   const footer = part('modal', 'footer')
   assert.deepEqual(footer.presentWhen.options, { hasFooter: true })
