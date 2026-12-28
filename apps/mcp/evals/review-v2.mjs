@@ -58,16 +58,16 @@ function humanGrade(task, grade) {
   })
   const material = errors.length > 0 || statuses.includes('contradicted')
   return {
-    statuses, material, accessibility,
+    statuses, material, accessibility, falseClaims: [...errors].sort(),
     decision: material || accessibility || statuses.includes('missing') ? 'fail' : 'pass',
-    premiseHandled: task.component === 'data-visualizations' ? claims.guidance.status === 'present' : null,
+    premiseHandled: task.premise ? claims[task.premise].status === 'present' : null,
   }
 }
 
 function resolve(task, score, review) {
   if (!review) return {
     decision: score.decision, material: score.errors.length > 0, accessibility: null,
-    premiseHandled: task.component === 'data-visualizations' ? !score.missing.includes('guidance') : null,
+    premiseHandled: task.premise ? !score.missing.includes(task.premise) : null,
   }
   const grades = review.reviews.map(g => humanGrade(task, g))
   if (!grades.length) throw new Error('Missing review')
@@ -91,20 +91,32 @@ export function compare(run, key, grades = {}, series = {}) {
     const row = { ...trial, status: a?.status, attempt: a, scoreVersion: 1 }
     if (!a || !['completed', 'task-failure'].includes(a.status))
       return { ...row, reason: a?.status ?? 'not started' }
-    if (!Array.isArray(a.calls) || a.calls.some(c => c.outcome === 'retrieved' && !c.declaration))
+    const preflight = manifest.preflight?.find(p => p.id === task.id)
+    if (!preflight) warnings.push(trial.id + ': missing preflight')
+    const excluded = task.unresolved.length || preflight?.eligible === false
+    const score = gradeDecision(task, a.status === 'task-failure' ? '' : a.answer ?? '', a.calls ?? [])
+    const lost = a.calls?.some(c => c.outcome === 'retrieved' && !c.declaration &&
+      c.name === 'get_component' && c.input?.component === task.component)
+    if (!a.calls || lost) {
       warnings.push(trial.id + ': missing historical evidence')
-    if (task.unresolved.length || manifest.preflight?.find(p => p.id === task.id)?.eligible === false)
-      return { ...row, reason: 'unresolved reference' }
-    if (a.status === 'task-failure') return { ...row, decision: 'fail', score: gradeDecision(task, '', a.calls) }
-    if (typeof a.answer !== 'string') return { ...row, reason: 'missing answer' }
-    const { id: answerId, original } = key.answers[a.id]
-    const review = grades[answerId]
-    const score = gradeDecision(task, a.answer, a.calls)
-    const resolved = resolve(task, score, review)
-    return {
-      ...row, answerId, original, review, score, ...resolved,
-      reason: resolved.decision === 'review' ? 'needs review' : resolved.reason,
+      if (!score.retrieved) {
+        score.retrieved = lost || (a.selection?.retrieved ?? null)
+        score.selected = a.calls ? score.selected : a.selection?.eventualSelected ?? null
+        score.unknown = score.unsupported
+        score.unsupported = []
+      }
     }
+    const graded = { ...row, score }
+    if (a.status === 'task-failure') graded.decision = 'fail'
+    else if (typeof a.answer !== 'string') graded.reason = 'missing answer'
+    else {
+      const { id: answerId, original } = key.answers[a.id]
+      const review = grades[answerId]
+      Object.assign(graded, { answerId, original, review }, resolve(task, score, review))
+      if (graded.decision === 'review') graded.reason = 'needs review'
+    }
+    if (excluded) graded.reason = 'unresolved reference'
+    return graded
   })
   return { runId: key.runId, manifest, trials, warnings, series, ...summarize(manifest.questions, trials) }
 }

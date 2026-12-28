@@ -10,7 +10,7 @@ export function digest(value) {
 export function rubric(task) {
   const { facts, forbidden, limit, unresolved, rubricRevision, promptRevision } = task
   return {
-    promptRevision, rubricRevision, forbidden, limit, unresolved,
+    promptRevision, rubricRevision, forbidden, limit, unresolved, premise: task.premise ?? null,
     facts: Object.fromEntries(Object.entries(facts).map(([key, { required, equivalent, reference }]) =>
       [key, { required, equivalent, reference }])),
   }

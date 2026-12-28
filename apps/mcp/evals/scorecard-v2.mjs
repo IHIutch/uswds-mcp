@@ -23,10 +23,11 @@ function card(rows) {
   return {
     passed, passRate: rows.length ? passed.count / rows.length : null,
     firstSelected: count(available, r => r.attempt.calls?.[0]?.selected),
-    selected: count(available, r => r.score.selected),
-    valid: count(calls, c => c.valid), retrieved: count(available, r => r.score.retrieved),
+    selected: count(available.filter(r => r.score.selected != null), r => r.score.selected),
+    valid: count(calls, c => c.valid), retrieved: count(available.filter(r => r.score.retrieved != null), r => r.score.retrieved),
     skipped: count(available, r => r.attempt.calls?.length === 0),
     recovered: count(available, r => r.attempt.selection?.recovered),
+    supportUnknown: available.reduce((n, r) => n + (r.score.unknown?.length ?? 0), 0),
     supported: {
       count: available.reduce((n, r) => n + r.score.supported.length, 0),
       total: available.reduce((n, r) => n + r.score.supported.length + r.score.unsupported.length, 0),

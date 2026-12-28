@@ -90,7 +90,9 @@ references exclude the pair. Task failures count as failures. Cases with no
 complete eligible pair have null deltas and no weight. Average the remaining
 case deltas equally. Inspect trial IDs, claim reviews, calls and unsupported
 facts alongside the estimate. Selection and support cover B on these six
-lookup-eligible tasks, including skips. Premise handling tracks the chart
+lookup-eligible tasks, including skips. If the saved declaration is lost,
+a recorded retrieval still counts. Facts with unknown support appear under
+`supportUnknown` and are omitted from the support denominator. Premise handling tracks the chart
 guidance claim. Accessibility needs human review. Per-pass resources sum
 both passing and failing trials within each condition and divide by passes.
 Missing totals or zero passes yield null per pass. Context estimates use

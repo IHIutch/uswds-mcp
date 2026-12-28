@@ -17,7 +17,7 @@ export function syncDecisions(lf) {
 export async function publish(lf, report) {
   const { runId, manifest, trials } = report
   const graded = trials.filter(t => !t.reason && t.decision)
-  const groups = Map.groupBy(graded, t => t.condition + '-' + t.pairId.split(':').at(-1))
+  const groups = Map.groupBy(graded, t => t.condition + '-' + t.repetition)
   const urls = []
   if (!groups.size) throw new Error('No graded trials')
   const reportId = digest(report)

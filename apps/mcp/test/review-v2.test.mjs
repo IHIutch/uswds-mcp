@@ -37,6 +37,8 @@ test('blind packet hides traces, binds reviews to answers and retains disagreeme
   const grades = { [id]: { reviews: [pass, fail] } }
   const row = () => compare(run, key, grades).trials.find(r => r.answerId === id)
   assert.equal(row().reason, 'disputed')
+  grades[id].reviews = [fail, { ...fail, errors: ['Invented option'] }]
+  assert.equal(row().reason, 'disputed')
   grades[id].adjudication = { ...fail, rationale: 'Unsupported fallback' }
   assert.equal(row().decision, 'fail')
   assert.equal(row().original.decision, 'pass')
@@ -69,7 +71,13 @@ test('case weighting, skipped calls, missing evidence, costs and diagnostic isol
   assert.equal(report.B.cost.total, null)
   assert.equal(compare(run, key, {}, { judge: [0], browser: [1], diagnostic: [1] }).deltaPP, report.deltaPP)
   delete run.attempts.find(a => a.calls.length).calls[0].declaration
-  assert.match(compare(run, prepare(run).key).warnings.join(), /evidence/)
+  delete run.manifest.preflight
+  const historical = compare(run, prepare(run).key)
+  assert.match(historical.warnings.join(), /historical evidence/)
+  assert.equal(historical.B.retrieved.count, 1)
+  assert.equal(historical.B.supportUnknown, 4)
+  assert.match(historical.warnings.join(), /preflight/)
+  assert.equal(historical.deltaPP, report.deltaPP)
   run.manifest.questions[0].prompt += '?'
   assert.throws(() => prepare(run), /stale/)
 })
@@ -89,6 +97,7 @@ test('separates exclusions and failures, includes failed costs and reviews acces
     { reviews: [{ claims, errors: [], accessibility: r === b }] }]))
   const report = compare(run, key, grades)
   assert.equal(report.counts.excluded, 3)
+  assert.ok(report.trials.find(r => r.reason === 'unresolved reference').original)
   assert.equal(report.cases[0].B.cost.perPass, 6)
   assert.equal(report.pairs[0].accessibilityRegression, true)
   assert.equal(report.cases[0].B.valid.count, 3)

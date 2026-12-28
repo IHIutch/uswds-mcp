@@ -84,7 +84,7 @@ test('Langfuse sync and experiments use the SDK against a local HTTP stand-in', 
     assert.equal(dataset.name, 'uswds-mcp-v2-decisions-v1')
     const caseId = decisions[0].id
     const trial = { caseId, id: caseId + ':1:B', pairId: caseId + ':1', condition: 'B',
-      answerId: 'opaque', decision: 'pass', scoreVersion: 1 }
+      repetition: 1, answerId: 'opaque', decision: 'pass', scoreVersion: 1 }
     const report = { manifest: metadata, runId: 'local', trials: [trial] }
     await assert.rejects(publish(lf, report), /did not accept all/)
     scoreStatus = 202

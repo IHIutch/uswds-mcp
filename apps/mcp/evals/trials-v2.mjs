@@ -17,11 +17,14 @@ const settings = {
   turns: 4, maxCalls: 4, timeoutMs: 90_000,
 }
 
-function schedule(cases, seed) {
+function schedule(cases, seed, reviewed) {
   return cases.flatMap(({ id: caseId }) => [1, 2, 3].flatMap(n => {
     const pairId = `${caseId}:${n}`
     const order = parseInt(digest([seed, pairId])[0], 16) % 2 ? ['A', 'B'] : ['B', 'A']
-    return order.map(condition => ({ caseId, pairId, condition, id: pairId + ':' + condition }))
+    return order.map(condition => ({
+      caseId, pairId, condition, id: pairId + ':' + condition,
+      ...(reviewed && { repetition: n }),
+    }))
   }))
 }
 
@@ -52,11 +55,11 @@ function budget(count) {
   return { maxRequests, maxOutputTokens: maxRequests * settings.modelOptions.max_output_tokens }
 }
 
-function makeManifest(cases, seed, model, tool) {
+function makeManifest(cases, seed, model, tool, reviewed) {
   const provider = model === 'scripted' ? null : new URL(process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1')
-  const trials = schedule(cases, seed)
+  const trials = schedule(cases, seed, reviewed)
   return {
-    version: 1, dataset: 'uswds-mcp-v2-probes', seed, trials, settings, model,
+    version: 1, dataset: reviewed ? dataset : 'uswds-mcp-v2-probes', seed, trials, settings, model,
     host: {
       node: process.version, tanstack: pkg.devDependencies['@tanstack/ai'],
       openaiAdapter: pkg.devDependencies['@tanstack/ai-openai'],
@@ -99,9 +102,8 @@ export async function runPairs({
   try {
     const [tool] = mcp.tools
     const validator = new Validator(tool.inputSchema, '2020-12')
-    const manifest = makeManifest(cases, seed ?? saved?.seed ?? crypto.randomUUID(), model, tool)
+    const manifest = makeManifest(cases, seed ?? saved?.seed ?? crypto.randomUUID(), model, tool, reviewed)
     if (reviewed) {
-      manifest.dataset = dataset
       manifest.preflight = await replayDecisions(mcp, decisions.filter(d => cases.some(f => f.id === d.id)))
       if (live && manifest.preflight.some(row => !row.eligible)) throw new Error('Unresolved decision')
     }
