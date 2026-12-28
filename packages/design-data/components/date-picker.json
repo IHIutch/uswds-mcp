@@ -75,6 +75,7 @@
       "required": false,
       "contains": [
         "navigation",
+        "year-range-navigation",
         "day",
         "month",
         "year"
@@ -96,6 +97,17 @@
         ]
       },
       "description": "Changes the displayed month or year."
+    },
+    {
+      "name": "year-range-navigation",
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "expanded",
+          "choosing-year"
+        ]
+      },
+      "description": "Moves to the previous or next set of 12 years."
     },
     {
       "name": "day",

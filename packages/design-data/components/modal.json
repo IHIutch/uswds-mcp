@@ -40,6 +40,10 @@
       "type": "boolean",
       "default": false,
       "description": "Require an explicit choice and prevent dismissal with Escape or the backdrop."
+    },
+    "hasFooter": {
+      "type": "boolean",
+      "description": "Whether the dialog includes footer actions."
     }
   },
   "anatomy": [
@@ -85,7 +89,10 @@
       "presentWhen": {
         "states": [
           "open"
-        ]
+        ],
+        "options": {
+          "hasFooter": true
+        }
       },
       "description": "Groups the available actions."
     },

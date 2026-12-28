@@ -104,11 +104,20 @@ test('only visible parts are required across states and supported layouts', () =
   for (const view of ['day', 'month', 'year'])
     assert.deepEqual(part('date-picker', view).presentWhen.states, ['expanded', 'choosing-' + view])
   assert.deepEqual(part('footer', 'signup').presentWhen.options, { size: 'big' })
+  assert.deepEqual(part('modal', 'footer').presentWhen.options, { hasFooter: true })
   assert.deepEqual(part('modal', 'close').presentWhen.options, { isForcedAction: false })
   assert.equal(part('header', 'navigation').required, false)
   assert.equal(part('header', 'item').required, false)
   assert.equal(part('search', 'label'), undefined)
   assert.equal(components.search.slots.find(slot => slot.name === 'label').part, undefined)
+})
+
+test('date picker navigation differs between the day and year views', () => {
+  const calendar = part('date-picker', 'calendar')
+  for (const [name, view] of [['navigation', 'choosing-day'], ['year-range-navigation', 'choosing-year']]) {
+    assert.ok(calendar.contains.includes(name))
+    assert.deepEqual(part('date-picker', name).presentWhen.states, ['expanded', view])
+  }
 })
 
 test('composite parts identify the USWDS components they embed', () => {
