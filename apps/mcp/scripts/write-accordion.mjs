@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import declaration from 'uswds-design-data/accordion-with-contract'
 import { validate } from 'uswds-design-data/validate'
 import { componentGuidance } from '../src/components/define-component.ts'
@@ -60,6 +60,7 @@ export function writeAccordion(version, { sources, examples, settings }) {
     $id: 'https://uswds-mcp.com/design-data/accordion.json',
     $extensions: { 'com.uswds-mcp': extension },
   }
+  mkdirSync('docs/public/design-data', { recursive: true })
   writeFileSync('docs/public/design-data/accordion.json', JSON.stringify(data, null, 2) + '\n')
   writeFileSync('docs/.vitepress/accordion.generated.md', reference(data, extension))
 }
