@@ -161,6 +161,20 @@ test('time picker uses the combo box controls and clears a displayed selection i
     assert.deepEqual(part(id, 'clear').presentWhen, { states: ['has-selection'] })
 })
 
+test('file input distinguishes previews, rejected file types and form validation', () => {
+  assert.ok(fixture('file-input', '~specific').accept)
+  const invalid = fixture('file-input', '~error')
+  assert.ok(invalid.error && !invalid.accept)
+  for (const [name, state, trigger] of [
+    ['preview', 'has-files', 'interaction'],
+    ['error', 'rejected', 'interaction'],
+    ['validation-message', 'invalid', 'prop'],
+  ]) {
+    assert.deepEqual(part('file-input', name).presentWhen, { states: [state] })
+    assert.equal(components['file-input'].states.find(s => s.name === state).trigger, trigger)
+  }
+})
+
 test('date picker navigation differs between the day and year views', () => {
   const calendar = part('date-picker', 'calendar')
   for (const [name, view] of [['navigation', 'choosing-day'], ['year-range-navigation', 'choosing-year']]) {

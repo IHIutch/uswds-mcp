@@ -53,6 +53,16 @@
       "description": "Explains file requirements."
     },
     {
+      "name": "validation-message",
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "invalid"
+        ]
+      },
+      "description": "Shows the form’s validation message above the input."
+    },
+    {
       "name": "field",
       "required": true,
       "description": "Accepts files through the native chooser or enhanced drop target."
@@ -60,12 +70,22 @@
     {
       "name": "preview",
       "required": false,
-      "description": "Shows selected file names and thumbnails."
+      "presentWhen": {
+        "states": [
+          "has-files"
+        ]
+      },
+      "description": "Shows a name and thumbnail or file icon for each selected file."
     },
     {
       "name": "error",
       "required": false,
-      "description": "Explains why a selection was rejected."
+      "presentWhen": {
+        "states": [
+          "rejected"
+        ]
+      },
+      "description": "Reports that a selected file has an unsupported type."
     }
   ],
   "slots": [
@@ -80,12 +100,32 @@
       "description": "Accepted formats or other requirements."
     },
     {
+      "name": "validation-message",
+      "part": "validation-message",
+      "description": "A correction supplied by the form."
+    },
+    {
       "name": "error",
       "part": "error",
-      "description": "A correction for the file selection."
+      "description": "An optional replacement for the built-in file type rejection message."
     }
   ],
   "states": [
+    {
+      "name": "has-files",
+      "trigger": "interaction",
+      "description": "One or more accepted files are selected."
+    },
+    {
+      "name": "rejected",
+      "trigger": "interaction",
+      "description": "A file failed the accept restriction. The input clears the selection and removes its previews."
+    },
+    {
+      "name": "invalid",
+      "trigger": "prop",
+      "description": "The form marks the field as invalid, independently of file type checks."
+    },
     {
       "name": "disabled",
       "trigger": "prop",
