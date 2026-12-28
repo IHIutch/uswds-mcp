@@ -8,16 +8,27 @@ function table(headers, rows) {
   return [row(headers), row(headers.map(() => '---')), ...rows.map(row)].join('\n')
 }
 
+function itemFields(schema, prefix = '') {
+  const lines = []
+  for (const [key, field] of Object.entries(schema.properties ?? {})) {
+    const path = prefix + key
+    const conditional = schema.oneOf?.some(branch => branch.required?.includes(key))
+    const status = schema.required?.includes(key) ? 'required' : conditional ? 'conditional' : 'optional'
+    const type = field.type === 'array' ? field.items.type + '[]' : [field.type].flat().join(' or ')
+    lines.push(`${code(path)} (${type}, ${status}) — ${field.description}`)
+    if (field.properties) lines.push(...itemFields(field, path + '.'))
+    if (field.items?.properties) lines.push(...itemFields(field.items, path + '[].'))
+  }
+  return lines
+}
+
 function optionsTable(options) {
   return table(['Option', 'What it changes'], Object.entries(options).map(([name, option]) => {
     const details = [option.description]
     if (option.values) details.push('**Allowed values** ' + list(option.values.map(v => v.value)))
     if (option.minimum != null) details.push('**Minimum** ' + code(option.minimum))
     if (option.default != null) details.push('**Default** ' + code(option.default))
-    for (const [key, field] of Object.entries(option.items?.properties ?? {})) {
-      const status = option.items.required?.includes(key) ? 'required' : 'optional'
-      details.push(`${code(key)} (${field.type}, ${status}) — ${field.description}`)
-    }
+    if (option.items) details.push(...itemFields(option.items))
     return [code(name) + '<br>' + option.type, details.join('<br>')]
   }))
 }

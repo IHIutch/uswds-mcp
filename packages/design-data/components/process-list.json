@@ -30,6 +30,28 @@
       "package": "@uswds/uswds"
     }
   ],
+  "options": {
+    "items": {
+      "type": "array",
+      "description": "Steps in the order people complete them.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "heading": {
+            "type": "string",
+            "description": "A short action or stage name."
+          },
+          "content": {
+            "type": "string",
+            "description": "Supporting instructions, including paragraphs or a nested list of tasks."
+          }
+        },
+        "required": [
+          "heading"
+        ]
+      }
+    }
+  },
   "anatomy": [
     {
       "name": "list",
@@ -67,14 +89,10 @@
   ],
   "slots": [
     {
-      "name": "heading",
-      "part": "heading",
-      "description": "A short action or stage name."
-    },
-    {
-      "name": "content",
-      "part": "content",
-      "description": "Supporting text or a list of tasks."
+      "name": "default",
+      "part": "item",
+      "collection": "items",
+      "description": "USWDS numbers each step automatically."
     }
   ]
 }

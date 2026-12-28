@@ -38,6 +38,47 @@
     "size": {
       "type": "string",
       "description": "Type size token used to scale the list."
+    },
+    "items": {
+      "type": "array",
+      "description": "List entries in reading order.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "icon": {
+            "type": "object",
+            "description": "The leading icon.",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Symbol name in the USWDS sprite."
+              },
+              "color": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Color token for this icon. Omit or set to null to inherit the list color."
+              },
+              "utilities": {
+                "type": "string",
+                "description": "Space-separated utility classes for the icon."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "content": {
+            "type": "string",
+            "description": "Text or rich content, such as a heading and paragraph."
+          }
+        },
+        "required": [
+          "icon",
+          "content"
+        ]
+      }
     }
   },
   "anatomy": [
@@ -72,14 +113,10 @@
   ],
   "slots": [
     {
-      "name": "icon",
-      "part": "icon",
-      "description": "The leading symbol."
-    },
-    {
-      "name": "content",
-      "part": "content",
-      "description": "The item text."
+      "name": "default",
+      "part": "item",
+      "collection": "items",
+      "description": "Pair each icon with its message."
     }
   ]
 }

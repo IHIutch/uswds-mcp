@@ -35,6 +35,93 @@
       "type": "boolean",
       "default": false,
       "description": "Reduce spacing for a collection of headings."
+    },
+    "items": {
+      "type": "array",
+      "description": "Resources in display order.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "heading": {
+            "type": "string",
+            "description": "The linked title."
+          },
+          "href": {
+            "type": "string",
+            "description": "The destination of the heading link."
+          },
+          "description": {
+            "type": "string",
+            "description": "A brief summary of the resource."
+          },
+          "media": {
+            "type": "object",
+            "description": "Supply either an image with src and alt or a calendar date.",
+            "properties": {
+              "src": {
+                "type": "string",
+                "description": "Image URL."
+              },
+              "alt": {
+                "type": "string",
+                "description": "Alternative text for the image. Use an empty string for a decorative image."
+              },
+              "date": {
+                "type": "string",
+                "description": "Date or timestamp for the calendar display."
+              }
+            },
+            "oneOf": [
+              {
+                "required": [
+                  "src",
+                  "alt"
+                ],
+                "properties": {
+                  "date": false
+                }
+              },
+              {
+                "required": [
+                  "date"
+                ],
+                "properties": {
+                  "src": false,
+                  "alt": false
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "type": "array",
+            "description": "Groups of related details, such as attribution and topics.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "Accessible name for the group."
+                },
+                "items": {
+                  "type": "array",
+                  "description": "Individual details, such as an author, date or tag.",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "label",
+                "items"
+              ]
+            }
+          }
+        },
+        "required": [
+          "heading",
+          "href"
+        ]
+      }
     }
   },
   "anatomy": [
@@ -81,24 +168,10 @@
   ],
   "slots": [
     {
-      "name": "media",
-      "part": "media",
-      "description": "An image or calendar date."
-    },
-    {
-      "name": "heading",
-      "part": "heading",
-      "description": "The linked title."
-    },
-    {
-      "name": "description",
-      "part": "description",
-      "description": "A brief summary."
-    },
-    {
-      "name": "metadata",
-      "part": "metadata",
-      "description": "Attribution, dates or tags."
+      "name": "default",
+      "part": "item",
+      "collection": "items",
+      "description": "Each entry links to one resource."
     }
   ],
   "accessibility": {
