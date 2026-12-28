@@ -34,12 +34,12 @@
     "isFlag": {
       "type": "boolean",
       "default": false,
-      "description": "Place the media beside the text."
+      "description": "Place the media beside the text at the flag breakpoint (640px by default). Below it, the media and text stack."
     },
     "isMediaRight": {
       "type": "boolean",
       "default": false,
-      "description": "Position the media on the right of a flag card."
+      "description": "Place the media on the right of a flag card at or above the flag breakpoint (640px by default)."
     },
     "isHeaderFirst": {
       "type": "boolean",

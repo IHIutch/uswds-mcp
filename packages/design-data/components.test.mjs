@@ -70,6 +70,21 @@ test('search configures the hidden field label separately from submit content', 
   assert.deepEqual(slots.map(slot => slot.name), ['submit'])
 })
 
+test('required collection slots and their array options reject empty collections', () => {
+  for (const { name, slots = [], options } of Object.values(components)) {
+    for (const slot of slots) {
+      if (!slot.collection) continue
+      const id = name + '.' + slot.name
+      if (part(name, slot.part).required) assert.ok(slot.min >= 1, id)
+      if (slot.min > 0) {
+        const schema = options[slot.collection]
+        assert.equal(schema.type, 'array', id)
+        assert.equal(new Validator(schema, '2020-12').validate([]).valid, false, id)
+      }
+    }
+  }
+})
+
 function collectionItems(id) {
   const { slots, options } = components[id]
   assert.deepEqual(slots.map(slot => slot.name), ['default'])
@@ -78,10 +93,7 @@ function collectionItems(id) {
   assert.equal(slot.collection, 'items')
   assert.equal(slot.min, 1, id)
   assert.ok(part(id, 'list').contains.includes(slot.part))
-  assert.equal(options[slot.collection].type, 'array')
-  const items = new Validator(options[slot.collection], '2020-12')
-  assert.equal(items.validate([]).valid, false, id)
-  return items
+  return new Validator(options[slot.collection], '2020-12')
 }
 
 test('icon list accepts stock rich and plain entries and requires a named icon and content', () => {
@@ -167,7 +179,7 @@ test('side navigation uses Spectrum defaults and supports link destinations', ()
 })
 
 test('table repeats rows, column headers and cells under separate hosts', () => {
-  const { slots, options } = components.table
+  const { slots } = components.table
   const caption = slots.find(slot => slot.name === 'caption')
   assert.equal(caption.part, 'caption')
   assert.equal(caption.collection, undefined)
@@ -181,16 +193,13 @@ test('table repeats rows, column headers and cells under separate hosts', () => 
     assert.equal(slot.collection, option)
     assert.equal(slot.min, 1)
     assert.ok(part('table', host).contains.includes(name))
-    assert.equal(options[option].type, 'array')
   }
 })
 
-test('table requires at least one column, one row and one cell per row', () => {
+test('table accepts a single column and row and requires a cell per row', () => {
   const { columns, rows } = components.table.options
   const columnList = new Validator(columns, '2020-12')
   const rowList = new Validator(rows, '2020-12')
-  assert.equal(columnList.validate([]).valid, false)
-  assert.equal(rowList.validate([]).valid, false)
   assert.equal(rowList.validate([{}]).valid, false)
   assert.ok(columnList.validate([{ key: 'state', label: 'State', type: 'text' }]).valid)
   assert.ok(rowList.validate([{ state: 'Hawaii' }]).valid)
@@ -407,6 +416,7 @@ test('persistent and derived states do not imply an interaction or configurable 
     link: ['visited'],
     tooltip: ['hidden'],
     'in-page-navigation': ['visible', 'has-headings'],
+    pagination: ['has-previous-page', 'has-next-page', 'meets-minimum-width'],
     'step-indicator': ['meets-minimum-width'],
     table: ['header-visible'],
   })) {

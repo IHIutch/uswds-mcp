@@ -52,6 +52,12 @@
     {
       "name": "previous",
       "required": false,
+      "presentWhen": {
+        "states": [
+          "has-previous-page",
+          "meets-minimum-width"
+        ]
+      },
       "description": "Links to the preceding page."
     },
     {
@@ -67,6 +73,12 @@
     {
       "name": "next",
       "required": false,
+      "presentWhen": {
+        "states": [
+          "has-next-page",
+          "meets-minimum-width"
+        ]
+      },
       "description": "Links to the following page."
     }
   ],
@@ -80,6 +92,20 @@
       "name": "next",
       "part": "next",
       "description": "The next-page label."
+    }
+  ],
+  "states": [
+    {
+      "name": "has-previous-page",
+      "description": "The current page follows the first page."
+    },
+    {
+      "name": "has-next-page",
+      "description": "The current page is before the last page or the total is unknown."
+    },
+    {
+      "name": "meets-minimum-width",
+      "description": "The viewport meets the pagination breakpoint ($theme-pagination-breakpoint, 640px by default)."
     }
   ],
   "accessibility": {

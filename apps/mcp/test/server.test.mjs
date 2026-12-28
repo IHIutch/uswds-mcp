@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { checkValidation } from '../scripts/check-validation.mjs'
 import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { decodeSessionId } from '@posthog/mcp'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
@@ -11,6 +12,12 @@ import { components as declarations } from 'uswds-design-data/components'
 import declaration from '../docs/public/design-data/accordion.json' with { type: 'json' }
 
 const { core, activation } = declaration.$extensions['com.uswds-mcp']
+
+function isPresent({ presentWhen }, states, options = {}) {
+  return (presentWhen.states ?? []).every(state => states.includes(state))
+    && Object.entries(presentWhen.options ?? {}).every(([key, value]) =>
+      Array.isArray(value) ? value.includes(options[key]) : value === options[key])
+}
 
 test('discover and use USWDS examples over Streamable HTTP', async t => {
   let endpoint = process.env.MCP_URL
@@ -88,8 +95,7 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
         }, { checked, indeterminate })
         const states = [indeterminate ? 'indeterminate' : 'determinate']
         if (checked) states.push('checked')
-        const visible = marks.filter(name => anatomy.find(part => part.name === name)
-          .presentWhen.states.every(state => states.includes(state)))
+        const visible = marks.filter(name => isPresent(anatomy.find(part => part.name === name), states))
         const expected = image === 'none' ? [] : image.includes('indeterminate') ? ['dash'] : ['checkmark']
         assert.deepEqual(visible, expected, states.join(', '))
       }
@@ -103,28 +109,30 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
       menu: '.usa-menu-btn', navigation: '.usa-nav', close: '.usa-nav__close',
       item: '.usa-nav__primary-item', submenu: '.usa-nav__submenu', search: '.usa-search',
     }
-    async function check(...states) {
+    async function check(hasSearch, ...states) {
       for (const [name, selector] of Object.entries(selectors)) {
-        const { presentWhen } = declarations.header.anatomy.find(part => part.name === name)
-        const expected = presentWhen.states.every(state => states.includes(state))
+        const part = declarations.header.anatomy.find(part => part.name === name)
+        const expected = isPresent(part, states, { hasSearch })
         assert.equal(await header.locator(selector).first().isVisible(), expected, name + ' in ' + states)
       }
     }
-    for (const width of [1023, 1024]) {
+    for (const [width, hasSearch] of [[1023, true], [1024, true], [1023, false], [1024, false]]) {
       await header.setViewportSize({ width, height: 800 })
-      await render(header, fixture)
+      await render(header, fixture, async () => {
+        if (!hasSearch) await header.locator(selectors.search).evaluate(form => form.remove())
+      })
       const states = []
       if (width < 1024) {
         states.push('mobile-navigation')
-        await check(...states)
+        await check(hasSearch, ...states)
         await header.locator(selectors.menu).click()
       }
-      await check(...states, 'navigation-visible')
+      await check(hasSearch, ...states, 'navigation-visible')
       await header.locator('.usa-accordion__button').first().click()
-      await check(...states, 'navigation-visible', 'submenu-expanded')
+      await check(hasSearch, ...states, 'navigation-visible', 'submenu-expanded')
       if (width < 1024) {
         await header.locator(selectors.close).click()
-        await check(...states)
+        await check(hasSearch, ...states)
       }
     }
   })
@@ -147,7 +155,7 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
       assert.deepEqual(await page.locator('.usa-in-page-nav__link').allTextContents(), links)
       for (const name of ['heading', 'list', 'link']) {
         const part = anatomy.find(p => p.name === name)
-        const expected = part.required || part.presentWhen.states.every(state => states.includes(state))
+        const expected = isPresent(part, states)
         const element = page.locator('.usa-in-page-nav__' + name).first()
         assert.equal(await element.isVisible(), expected, `${name} at minimum ${minimum ?? 'default'}`)
       }
@@ -166,13 +174,41 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
       await render(steps, template.render(fixture))
       for (const width of [639, 640]) {
         await steps.setViewportSize({ width, height: 800 })
-        const count = fixture.showLabels && width >= 640 ? fixture.steps.length : 0
+        const states = width >= 640 ? ['meets-minimum-width'] : []
+        const count = isPresent(label, states, { hasLabels: fixture.showLabels }) ? fixture.steps.length : 0
         assert.equal(await steps.locator('.usa-step-indicator__segment-label:visible').count(), count)
         assert.ok(await steps.locator('.usa-step-indicator__heading').isVisible())
       }
     }
   })
+  await t.test('pagination links depend on the current page and viewport width', async t => {
+    const pager = await browser.newPage({ offline: true })
+    t.after(() => pager.close())
+    const components = resolve('node_modules/@uswds/uswds/packages')
+    const src = components + '/usa-pagination/src'
+    const template = Twig.twig({ path: src + '/usa-pagination.twig', namespaces: { components }, async: false, rethrow: true })
+    const fixture = JSON.parse(readFileSync(src + '/content/usa-pagination.json', 'utf8'))
+    const { items } = fixture.pagination
+    for (const current of [1, 2, items]) {
+      fixture.pagination.current = current
+      await render(pager, template.render(fixture))
+      for (const width of [639, 640]) {
+        await pager.setViewportSize({ width, height: 800 })
+        const states = []
+        if (current > 1) states.push('has-previous-page')
+        if (current < items) states.push('has-next-page')
+        if (width >= 640) states.push('meets-minimum-width')
+        for (const name of ['previous', 'next']) {
+          const part = declarations.pagination.anatomy.find(part => part.name === name)
+          const link = pager.locator('.usa-pagination__' + name + '-page')
+          assert.equal(await link.isVisible(), isPresent(part, states), `${name} on page ${current} at ${width}px`)
+        }
+      }
+    }
+  })
   await t.test('stacked tables retain header markup while hiding headings below 480px', async t => {
+    const row = declarations.table.anatomy.find(part => part.name === 'column-header-row')
+    const heading = declarations.table.anatomy.find(part => part.name === 'column-header')
     const table = await browser.newPage({ offline: true })
     t.after(() => table.close())
     const src = 'node_modules/@uswds/uswds/packages/usa-table/src/usa-table--stacked'
@@ -187,10 +223,10 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
       }, variant)
       for (const width of [479, 480]) {
         await table.setViewportSize({ width, height: 800 })
-        const visible = !variant || width >= 480
+        const states = !variant || width >= 480 ? ['header-visible'] : []
         assert.equal(await table.locator('thead th').count(), 3)
-        assert.equal(await table.locator('thead tr').isVisible(), visible)
-        assert.equal(await table.locator('thead th:visible').count(), visible ? 3 : 0)
+        assert.equal(await table.locator('thead tr').isVisible(), isPresent(row, states))
+        assert.equal(await table.locator('thead th:visible').count(), isPresent(heading, states) ? 3 : 0)
       }
     }
   })
