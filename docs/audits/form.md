@@ -1,0 +1,44 @@
+# Form audit · #75
+
+**Disposition — Mismatch.** The [Form declaration at a80dc5518ec0d5ed53bbfc3f3228fc799d280dfc](https://github.com/IHIutch/uswds-mcp/blob/a80dc5518ec0d5ed53bbfc3f3228fc799d280dfc/packages/design-data/components/form.json) encodes layout as visual enclosure. The schema, MCP v2 and download checks pass. Scope follows [#58](https://github.com/IHIutch/uswds-mcp/issues/58).
+
+## Finding — visual enclosure
+
+`anatomy[0].contains` puts group, field and action under container. `anatomy[1].contains` puts only legend under group. Adobe's [normative nesting rule](https://github.com/adobe/spectrum-design-data/blob/c4256ad9409425ff81abe80eb2ab432b52a35ded/packages/design-data-spec/spec/anatomy-format.md#nesting) reserves these edges for visible bounds or framing. DOM or layout nesting alone is expressly excluded. The component format calls the list informative, but the anatomy rules constrain what it may describe.
+
+Stock [Form Sass](https://github.com/uswds/uswds/blob/v3.14.0/packages/usa-form/src/styles/_usa-form.scss) applies typography and width constraints. [Fieldset Sass](https://github.com/uswds/uswds/blob/v3.14.0/packages/usa-fieldset/src/styles/_usa-fieldset.scss) removes the border and padding. Neither frames the listed children in the browser check below. A renderer could infer nonexistent frames. A reader following the generated tree as markup could leave the controls outside the fieldset, losing the association with its legend.
+
+**Smallest correction.** Remove both `contains` arrays. Keep the semantic grouping instruction in prose and clarify that the fieldset wraps its legend and related controls. Moving field under group would still encode DOM nesting. Verify with the fixture below, then regenerate the page and check that it shows flat parts and retains the grouping guidance.
+
+## Declaration review
+
+- **Identity and format.** The [component format](https://github.com/adobe/spectrum-design-data/blob/c4256ad9409425ff81abe80eb2ab432b52a35ded/packages/design-data-spec/spec/component-format.md) requires a schema-valid object with URI `$id`, kebab-case `name`, `displayName` and `meta`. The canonical Form URL, `form`, Form, containers category and [documentation link](https://designsystem.digital.gov/components/form/) fit. The draft version and schema URI match. `implementations[0]` identifies the web class `usa-form` in `@uswds/uswds`, as used on a native form in the [3.14.0 name examples](https://github.com/uswds/uswds/blob/v3.14.0/packages/templates/usa-name-form.twig).
+- **Purpose and guidance.** The description and `documentBlocks[0..2]` cover one submission, vertical flow, matching source and visual order, adjacent errors, labels, one descriptive legend per related set and explaining required marks. These agree with the linked guidance. The [account template](https://github.com/uswds/uswds/blob/v3.14.0/packages/templates/usa-create-account/_usa-create-account-inner.twig) pairs required markers with native required inputs. The [Form test pattern](https://github.com/uswds/uswds/blob/v3.14.0/packages/usa-form/src/test/test-pattern/test-usa-form.twig) places errors beside controls and explicitly scopes error styling to `usa-form-group`. That wrapper differs from a semantic fieldset.
+- **Width.** `options.isLarge` is a caller choice, boolean with default false. Add `usa-form--large` to opt in. At mobile-lg the cap changes from mobile to mobile-lg. Below it neither cap applies. The option promises room, not a fixed width or a viewport state. Child input width utilities remain independent.
+- **Parts and content.** Required container and field describe a form asking at least one question. Group and legend are optional across forms, with one legend when grouping. The name examples have multiple labeled inputs and hints inside one fieldset and no submit action. [Sign-in](https://github.com/uswds/uswds/blob/v3.14.0/packages/templates/usa-sign-in/usa-sign-in-form/usa-sign-in-form.twig) puts inputs, a submit input and recovery link inside the fieldset. Optional action fits both. The three `slots[].name` values are unique and match declared `part` hosts (SPEC-104). Legend, field and action take free content. No collection, fixed child type or embedded component is implied. Missing min/max leave fills optional and unbounded. A required part does not require a slot fill. Consumers still need the prose for one legend per group and labeled fields. A global legend limit would undercount multiple fieldsets.
+- **Spectrum comparison.** At 4.28.1, [form-item](https://github.com/adobe/spectrum-design-data/blob/c4256ad9409425ff81abe80eb2ab432b52a35ded/packages/design-data/components/form-item.json) is archived and deprecated. [Field](https://github.com/adobe/spectrum-design-data/blob/c4256ad9409425ff81abe80eb2ab432b52a35ded/packages/design-data/components/field.json) distinguishes the bordered field containing a value from its surrounding container. Both reference specific field-label and help-text components. Neither models whole-form submission. USWDS allows varied caller content, so no fixed `component` link (SPEC-106) or `accepts` list is warranted.
+- **Behavior and accessibility.** No Form-specific JS submission handler, focus state, visibility switch or disabled/error option appears in the Form package. Validation and submission use native controls or application code. The declaration promises no endpoint, method or automatic processing. No `states` or `presentWhen` is needed for a CSS width change. The optional structured accessibility contract is absent. The prose makes no unconditional landmark or announcement claim.
+
+## Reproduction and delivery
+
+At the pinned revision run `pnpm install --frozen-lockfile`, then the following from the root.
+
+1. `pnpm check:adobe` passed all 47 declarations against installed `@adobe/design-data-spec` 10.4.0 ([schema](https://github.com/adobe/spectrum-design-data/blob/c4256ad9409425ff81abe80eb2ab432b52a35ded/packages/design-data-spec/schemas/component.schema.json)). With `design-data` 0.65.0 on PATH, `pnpm check:cli` passed strict dataset validation and reported no audit errors. **Advisories only** were SPEC-035 for described custom terms group and legend, SPEC-073 for draft anatomy and SPEC-123 for missing role, behavior contract or exemption. These checks do not establish visible enclosure.
+2. `pnpm docs:test` passed all 47 download and structured response checks. For a direct Form check, run Vite's `preview({preview:{host:'127.0.0.1',port:0}})` from `apps/mcp` after the build, as in [check-docs](../../apps/mcp/scripts/check-docs.mjs). POST JSON-RPC 2.0 requests with an id, JSON content type and Accept `application/json, text/event-stream` to `/mcp/v2`. With `tools/list` and empty params, the sole tool was `get_component` and `inputSchema.properties.component.enum` included `form`. With `tools/call` and params `{"name":"get_component","arguments":{"component":"form"}}`, Node strict deep equality passed independently for `result.structuredContent`, parsed `result.content[0].text` and parsed GET [canonical JSON](https://uswds-mcp.com/design-data/components/form.json) against the parsed source file. Use the preview origin for both GETs to pin the build.
+3. Inspect the returned [reference page](https://uswds-mcp.com/components/form) main element at `/components/form`. Usage and Accessibility preserve all three blocks. Options shows boolean and false. The nested list reproduces both problematic edges and all five required/optional labels. Slot descriptions, package, class, version, lookup argument and download agree. No separate presentation discrepancy found.
+4. Load 3.14.0 `dist/css/uswds.min.css` in otherwise empty same-origin frames at 479, 480 and 640 CSS px with default browser settings and zero body margin. Render the following twice per frame, adding `usa-form--large` to the second form and changing both label and input IDs together.
+
+   ```html
+   <form class="usa-form">
+     <fieldset class="usa-fieldset">
+       <legend class="usa-legend">Name</legend>
+       <label class="usa-label" for="i">First</label>
+       <input id="i" class="usa-input" name="first">
+       <input type="submit" class="usa-button">
+     </fieldset>
+   </form>
+   ```
+
+   Read computed styles on each form and fieldset. Both had transparent backgrounds, zero padding and zero border widths throughout. Default/large form widths were 479/479 (no max), 320/480 and 320/480 px. In the 480 px frame set the first input required, prevent default on submit and count events. Call `form.requestSubmit(form.querySelector('[type=submit]'))` empty and then filled. Observed zero then one submit event with the submit input as submitter.
+
+No material unknown remains for these claims. The browser check covers stock CSS and native submission only. It does not test application processing or assistive technology.
