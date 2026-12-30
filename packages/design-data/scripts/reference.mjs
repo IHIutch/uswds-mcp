@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import process from 'node:process'
+import uswdsPackage from '../node_modules/@uswds/uswds/package.json' with { type: 'json' }
 import component from '../accordion-with-contract.mjs'
-import pkg from '../package.json' with { type: 'json' }
 import { validate } from './validate.mjs'
 
 const resolved = validate(component)
@@ -9,8 +9,6 @@ const { mappings: implementations, core, settingBindings, scenarios, checks: exp
 const { allowMultiple } = component.options
 const { uswds } = implementations
 const { package: packageName } = component.implementations[0]
-const pinned = pkg.devDependencies[packageName]
-if (!pinned) throw new Error('Missing conformance dependency ' + packageName)
 
 function tableHeader(...labels) {
   return `| ${labels.join(' | ')} |\n| ${labels.map(() => '---').join(' | ')} |`
@@ -50,7 +48,7 @@ Independent reference for USWDS ${version} · Data format ${formatVersion}
 The [browser suite](../conformance/accordion/) checks the official USWDS package.
 
 ${tableHeader('Implementation', 'Package', 'Pinned version')}
-| ${uswds.label} | \`${packageName}\` | ${pinned} |
+| ${uswds.label} | \`${packageName}\` | ${uswdsPackage.version} |
 
 ${component.description}
 

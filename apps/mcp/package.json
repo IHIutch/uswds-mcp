@@ -31,10 +31,10 @@
     "h3-mcp": "0.2.0",
     "parse5": "^8.1.1",
     "posthog-node": "6.9.0",
-    "zod": "^4.6.7"
+    "zod": "catalog:"
   },
   "devDependencies": {
-    "@cfworker/json-schema": "4.1.8",
+    "@cfworker/json-schema": "catalog:",
     "@cloudflare/vite-plugin": "^2.0.3",
     "@langfuse/client": "6.2.0",
     "@langfuse/otel": "6.2.0",
@@ -45,9 +45,9 @@
     "@tanstack/ai-mcp": "1.4.0",
     "@tanstack/ai-openai": "1.3.0",
     "@types/node": "^22.20.8",
-    "@uswds/uswds": "3.14.0",
+    "@uswds/uswds": "catalog:",
     "cf": "1.1.0",
-    "playwright-core": "1.66.0",
+    "playwright-core": "catalog:",
     "twig": "3.0.0",
     "typescript": "^6.0.3",
     "vite": "^8.4.2",
