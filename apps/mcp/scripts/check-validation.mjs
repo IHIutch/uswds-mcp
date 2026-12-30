@@ -257,6 +257,23 @@ export async function checkValidation(t, client) {
     assert.equal((await validate('modal', modal.replace('aria-controls="confirm"', 'aria-controls="absent"'))).valid, null)
   })
 
+  await t.test('recognize the USWDS Search label on the associated search field only', async () => {
+    const search = '<label class="usa-sr-only" for="q">Search</label><input class="usa-input" type="search" id="q">'
+    for (const scope of ['fragment', 'document']) {
+      const result = await validate('text-input', search, scope)
+      assert.equal(result.valid, true)
+      assert.deepEqual(result.findings, [])
+      const wrong = await validate('text-input', search.replace('for="q"', 'for="other"'), scope)
+      assert.equal(wrong.valid, scope === 'document' ? false : null)
+      assert.equal(wrong.findings[0].rule, 'text-input.parts.root.attributes.id.labelledBy')
+    }
+    assert.equal((await validate('text-input', search.replace('usa-sr-only', 'usa-label'), 'document')).valid, true)
+    assert.equal((await validate('text-input', search.replace('type="search"', 'type="text"'), 'document')).valid, false)
+    assert.equal((await validate('text-input', search.replaceAll('label', 'span'), 'document')).valid, false)
+    const duplicate = await validate('text-input', search + '<span id="q"></span>', 'document')
+    assert.deepEqual(duplicate.findings.map(f => f.rule), ['text-input.parts.root.attributes.id.unique'])
+  })
+
   await t.test('separate unknowns, warnings and errors', async () => {
     const partialGroup = radio.slice(radio.indexOf('<div'), radio.indexOf('</fieldset>'))
     assert.equal((await validate('radio', partialGroup)).valid, null)

@@ -8,6 +8,7 @@ type Attribute<Part extends string> = {
   position?: 'last'
   type?: 'presence' | 'idrefs'
   labelledBy?: Part
+  alternativeLabel?: { inputType: string, class: string }
   requiredTarget?: { whenClass: string, part: Part }
   value?: string
   values?: readonly string[]
