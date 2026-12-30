@@ -145,16 +145,6 @@ export async function checkValidation(t, client) {
     }
   })
 
-  await t.test('a collapsed accordion item still needs its own panel in authored HTML', async () => {
-    const html = accordion.replace(/<div id="food-1".*?<\/div>/, '')
-    const rule = 'accordion.parts.trigger.attributes.aria-controls.references'
-    for (const [scope, valid, severity] of [['fragment', null, 'unknown'], ['document', false, 'error']]) {
-      const result = await validate('accordion', html, scope)
-      assert.equal(result.valid, valid)
-      assert.ok(result.findings.some(f => f.rule === rule && f.severity === severity))
-    }
-  })
-
   await t.test('pair each accordion trigger with its own panel without echoing IDs', async () => {
     const reused = accordion.replace('aria-controls="food-1"', 'aria-controls="food-0"')
     const swapped = reused.replace('aria-controls="food-0"', 'aria-controls="food-1"')

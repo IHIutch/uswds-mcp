@@ -1,7 +1,5 @@
 import declaration from './components/accordion.json' with { type: 'json' }
-import { bindHTML } from './bindings/html.mjs'
-import binding from './bindings/html/accordion.json' with { type: 'json' }
-import legacy from './accordion-contract.json' with { type: 'json' }
+import contract from './accordion-contract.json' with { type: 'json' }
 import pkg from './package.json' with { type: 'json' }
 
 // Keep v1 rule paths and markup options stable while the plain declaration describes visual parts.
@@ -10,34 +8,6 @@ export function contractOption(name) {
   if (name === 'isMultiselectable') return 'allowMultiple'
   if (name === 'isBordered') return 'bordered'
   return name
-}
-
-export const bindAccordion = input => bindHTML(declaration, input, {
-  partName: contractPart,
-  optionName: contractOption,
-  variantName: (name, value) => ({
-    isBordered: 'bordered',
-    isMultiselectable: 'multiselectable',
-    iconPosition: { start: 'iconStart', end: 'iconEnd' }[value],
-  })[name],
-})
-const html = bindAccordion(binding)
-const { root, trigger, heading, content } = html.parts
-const contract = {
-  ...legacy,
-  core: { ...legacy.core, ...html },
-  mappings: {
-    uswds: {
-      ...legacy.mappings.uswds,
-      parts: {
-        root: root.selector,
-        item: 'Heading and panel siblings',
-        trigger: trigger.selector,
-        heading: heading.selector,
-        content: content.selector,
-      },
-    },
-  },
 }
 
 export default {

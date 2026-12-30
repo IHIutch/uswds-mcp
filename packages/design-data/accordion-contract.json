@@ -253,6 +253,13 @@
         "behavior",
         "toggle"
       ],
+      "parts": {
+        "root": ".usa-accordion",
+        "item": "Heading and panel siblings",
+        "trigger": ".usa-accordion__button",
+        "heading": ".usa-accordion__heading",
+        "content": ".usa-accordion__content"
+      },
       "initial": "Set aria-expanded=\"true\" on the trigger.",
       "styling": "Read aria-expanded on the button.",
       "example": [
@@ -302,6 +309,106 @@
     }
   },
   "core": {
+    "parts": {
+      "root": {
+        "selector": ".usa-accordion",
+        "composedBy": ".usa-banner",
+        "required": true,
+        "attributes": {
+          "data-allow-multiple": {
+            "type": "presence"
+          }
+        }
+      },
+      "heading": {
+        "selector": ".usa-accordion__heading",
+        "elements": [
+          "h1",
+          "h2",
+          "h3",
+          "h4",
+          "h5",
+          "h6"
+        ],
+        "parent": "root",
+        "required": true,
+        "multiple": true,
+        "description": "Choose a heading level that fits the page outline."
+      },
+      "trigger": {
+        "selector": ".usa-accordion__button",
+        "elements": [
+          "button"
+        ],
+        "parent": "heading",
+        "multiple": false,
+        "required": true,
+        "description": "Give the button an accessible name. CSS supplies the plus/minus icon.",
+        "attributes": {
+          "type": {
+            "required": true,
+            "value": "button",
+            "impact": "A trigger inside a form could submit it unexpectedly."
+          },
+          "aria-expanded": {
+            "required": true,
+            "values": [
+              "true",
+              "false"
+            ],
+            "evidence": "behavior",
+            "impact": "The initial panel visibility and announced state may disagree."
+          },
+          "aria-controls": {
+            "required": true,
+            "references": "content.id",
+            "pairedAfterParent": true,
+            "evidence": "toggle",
+            "impact": "The trigger may toggle the wrong panel, even in another accordion. The intended panel may stay closed.",
+            "description": "Set aria-controls to the unique ID of the panel following this heading, without #."
+          }
+        }
+      },
+      "content": {
+        "selector": ".usa-accordion__content",
+        "parent": "root",
+        "required": true,
+        "multiple": true,
+        "description": "Place the panel immediately after its heading. The example uses usa-prose for typography.",
+        "attributes": {
+          "id": {
+            "required": true,
+            "unique": true
+          }
+        }
+      }
+    },
+    "variants": {
+      "bordered": {
+        "option": "bordered",
+        "value": true,
+        "part": "root",
+        "class": "usa-accordion--bordered"
+      },
+      "multiselectable": {
+        "option": "allowMultiple",
+        "value": true,
+        "part": "root",
+        "attribute": "data-allow-multiple"
+      },
+      "iconStart": {
+        "option": "iconPosition",
+        "value": "start",
+        "part": "root",
+        "class": "usa-accordion--icon-start"
+      },
+      "iconEnd": {
+        "option": "iconPosition",
+        "value": "end",
+        "part": "root",
+        "class": "usa-accordion--icon-end"
+      }
+    },
     "stateBindings": {
       "expanded": {
         "aria-expanded": "true",
