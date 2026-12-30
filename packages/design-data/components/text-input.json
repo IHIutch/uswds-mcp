@@ -62,6 +62,27 @@
         ]
       },
       "description": "Explains how to correct a problem."
+    },
+    {
+      "name": "help-text",
+      "required": false,
+      "description": "Gives a hint that can remain alongside an error message."
+    },
+    {
+      "name": "container",
+      "required": false,
+      "presentWhen": {
+        "states": [
+          "error"
+        ]
+      },
+      "contains": [
+        "label",
+        "help-text",
+        "error",
+        "field"
+      ],
+      "description": "Frames the field and its messages when the answer needs correction."
     }
   ],
   "slots": [
@@ -74,6 +95,11 @@
       "name": "error",
       "part": "error",
       "description": "A specific correction."
+    },
+    {
+      "name": "help-text",
+      "part": "help-text",
+      "description": "Instructions or an example of the expected answer."
     }
   ],
   "states": [
@@ -99,5 +125,141 @@
       "input"
     ],
     "focusable": true
+  },
+  "$extensions": {
+    "com.uswds-mcp.html": {
+      "implementation": "@uswds/uswds",
+      "parts": {
+        "container": {
+          "selector": ".usa-form-group",
+          "elements": [
+            "div"
+          ],
+          "classesByState": {
+            "error": "usa-form-group--error"
+          }
+        },
+        "label": {
+          "selector": ".usa-label",
+          "elements": [
+            "label"
+          ],
+          "alternative": {
+            "selector": ".usa-sr-only",
+            "when": {
+              "part": "field",
+              "attribute": "type",
+              "value": "search"
+            }
+          },
+          "classesByState": {
+            "error": "usa-label--error"
+          },
+          "attributes": {
+            "for": {
+              "required": true,
+              "references": "field.id",
+              "scope": "component"
+            }
+          }
+        },
+        "help-text": {
+          "selector": ".usa-hint",
+          "elements": [
+            "div",
+            "span"
+          ],
+          "attributes": {
+            "id": {
+              "required": true
+            }
+          }
+        },
+        "error": {
+          "selector": ".usa-error-message",
+          "elements": [
+            "span"
+          ],
+          "attributes": {
+            "id": {
+              "required": true
+            },
+            "role": {
+              "required": true,
+              "value": "alert"
+            }
+          }
+        },
+        "field": {
+          "implementations": {
+            "usa-input": {
+              "selector": ".usa-input",
+              "elements": [
+                "input"
+              ]
+            },
+            "usa-textarea": {
+              "selector": ".usa-textarea",
+              "elements": [
+                "textarea"
+              ]
+            }
+          },
+          "classesByState": {
+            "error": "usa-input--error",
+            "success": "usa-input--success"
+          },
+          "attributes": {
+            "id": {
+              "required": true
+            },
+            "aria-describedby": {
+              "references": [
+                "help-text.id",
+                "error.id"
+              ],
+              "separator": "space",
+              "scope": "component",
+              "required": "when-present"
+            }
+          }
+        }
+      },
+      "structure": {
+        "container": {
+          "children": [
+            {
+              "part": "label",
+              "min": 1,
+              "max": 1
+            },
+            {
+              "part": "help-text",
+              "min": 0,
+              "max": 1
+            },
+            {
+              "part": "error",
+              "min": 1,
+              "max": 1
+            },
+            {
+              "part": "field",
+              "min": 1,
+              "max": 1
+            }
+          ]
+        }
+      },
+      "options": {
+        "isMultiline": {
+          "part": "field",
+          "implementations": {
+            "false": "usa-input",
+            "true": "usa-textarea"
+          }
+        }
+      }
+    }
   }
 }

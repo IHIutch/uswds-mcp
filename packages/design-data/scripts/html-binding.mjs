@@ -4,22 +4,45 @@ const className = z.string().regex(/^[a-z][a-z0-9_-]*$/)
 const selector = z.string().regex(/^\.[a-z][a-z0-9_-]*$/)
 const name = z.string().regex(/^[a-z][a-z0-9-]*$/)
 const required = z.boolean()
+const reference = z.string().endsWith('.id')
+const scope = z.enum(['item', 'component'])
 const attribute = z.union([
   z.strictObject({ required }),
   z.strictObject({ required, value: z.string() }),
   z.strictObject({ required, values: z.array(z.string()).min(1) }),
-  z.strictObject({ required, references: z.string().endsWith('.id'), scope: z.literal('item') }),
+  z.strictObject({ required, references: reference, scope }),
+  // Include the ID of each present target. Omit the attribute if none are present.
+  z.strictObject({
+    required: z.literal('when-present'),
+    references: z.array(reference).min(1)
+      .refine(refs => new Set(refs).size === refs.length, 'Duplicate ID reference'),
+    separator: z.literal('space'),
+    scope,
+  }),
 ])
-const partBinding = z.strictObject({
-  selector,
-  composedBy: selector.optional(),
-  elements: z.array(name).min(1).optional(),
-  attributes: z.record(name, attribute).optional(),
-})
+
+function partBinding(part, state) {
+  const elements = z.array(name).min(1)
+  return z.strictObject({
+    selector: selector.optional(),
+    elements: elements.optional(),
+    implementations: z.record(name, z.strictObject({ selector, elements })).optional(),
+    composedBy: selector.optional(),
+    alternative: z.strictObject({
+      selector,
+      when: z.strictObject({ part, attribute: name, value: z.string() }),
+    }).optional(),
+    classesByState: z.partialRecord(state, className).optional(),
+    attributes: z.record(name, attribute).optional(),
+  }).refine(binding => binding.implementations
+    ? !binding.selector && !binding.elements
+    : !!binding.selector, 'Specify a selector or implementation-specific markup')
+}
 
 function optionBinding(option, part) {
   if (option.type === 'boolean') return z.union([
     z.strictObject({ part, class: className }),
+    z.strictObject({ part, implementations: z.strictObject({ false: name, true: name }) }),
     z.strictObject({ part, attribute: name, type: z.literal('presence') }),
   ])
   if (option.type !== 'string' || !option.values?.length) return z.never()
@@ -55,28 +78,53 @@ function checkReferences({ parts, structure }, ctx) {
     }
   }
   for (const [owner, binding] of Object.entries(parts)) {
+    const scope = items.has(owner) ? 'item' : 'component'
     for (const [key, rule] of Object.entries(binding.attributes ?? {})) {
       if (!rule.references) continue
-      const target = rule.references.slice(0, -3)
       const path = ['parts', owner, 'attributes', key]
-      if (!items.has(owner) || items.get(owner) !== items.get(target))
-        ctx.addIssue({ code: 'custom', path, message: 'Reference must stay within a repeating group' })
-      else if (!parts[target].attributes?.id?.required)
-        ctx.addIssue({ code: 'custom', path: ['parts', target, 'attributes', 'id'], message: 'Reference target must require an ID' })
+      for (const ref of [rule.references].flat()) {
+        const target = ref.slice(0, -3)
+        if (!Object.hasOwn(parts, target))
+          ctx.addIssue({ code: 'custom', path, message: 'Unknown reference target: ' + ref })
+        else if (rule.scope !== scope || items.get(owner) !== items.get(target))
+          ctx.addIssue({ code: 'custom', path, message: 'Reference outside its ' + rule.scope + ' scope' })
+        else if (parts[target].attributes?.id?.required !== true)
+          ctx.addIssue({ code: 'custom', path: ['parts', target, 'attributes', 'id'], message: 'Reference target must require an ID' })
+      }
     }
   }
 }
 
-export function htmlExtensions({ anatomy = [], implementations = [], options = {} }) {
+function checkImplementations({ implementation, parts, options }, web, ctx) {
+  const declared = web.filter(row => row.package === implementation).map(row => row.componentName)
+  for (const [part, binding] of Object.entries(parts)) {
+    if (!binding.implementations) continue
+    for (const key of Object.keys(binding.implementations))
+      if (!declared.includes(key))
+        ctx.addIssue({ code: 'custom', path: ['parts', part, 'implementations', key], message: 'Undeclared web implementation' })
+    if (!Object.values(options).some(option => option.part === part && option.implementations))
+      ctx.addIssue({ code: 'custom', path: ['parts', part, 'implementations'], message: 'Missing option mapping' })
+  }
+  for (const [key, option] of Object.entries(options)) {
+    if (!option.implementations) continue
+    const bindings = Object.keys(parts[option.part].implementations ?? {})
+    const choices = new Set(Object.values(option.implementations))
+    if (choices.size !== 2 || bindings.length !== choices.size || !bindings.every(key => choices.has(key)))
+      ctx.addIssue({ code: 'custom', path: ['options', key, 'implementations'], message: 'Map both values to distinct implementations of the bound part' })
+  }
+}
+
+export function htmlExtensions({ anatomy = [], implementations = [], options = {}, states = [] }) {
+  const web = implementations.filter(row => row.platform === 'web')
   const names = anatomy.map(entry => entry.name)
   const part = z.enum(names)
   const parents = anatomy.filter(entry => entry.contains?.length)
   const html = z.strictObject({
-    implementation: z.enum(implementations.filter(row => row.platform === 'web').map(row => row.package)),
-    parts: z.record(part, partBinding),
+    implementation: z.enum(web.map(row => row.package)),
+    parts: z.record(part, partBinding(part, z.enum(states.map(state => state.name)))),
     structure: z.strictObject(Object.fromEntries(parents.map(({ name, contains }) => [name, structureRule(contains, names)]))),
     options: z.strictObject(Object.fromEntries(Object.entries(options).map(([key, option]) => [key, optionBinding(option, part)]))),
-  }).superRefine(checkReferences)
+  }).superRefine(checkReferences).superRefine((binding, ctx) => checkImplementations(binding, web, ctx))
 
   return z.strictObject({ 'com.uswds-mcp.html': html })
 }

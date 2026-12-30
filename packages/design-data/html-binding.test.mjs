@@ -11,6 +11,16 @@ test('the published Accordion binding validates without changing its data', () =
   assert.deepEqual(schema.parse(accordion.$extensions), accordion.$extensions)
 })
 
+function rejectsBinding(component, description, edit, path) {
+  test('reject ' + description + ' with a binding path', () => {
+    const input = structuredClone(component.$extensions)
+    edit(input[namespace])
+    const result = htmlExtensions(component).safeParse(input)
+    assert.equal(result.success, false)
+    assert.ok(result.error.issues.some(issue => issue.path.join('.').startsWith(namespace + '.' + path)), result.error.message)
+  })
+}
+
 for (const [description, edit, path] of [
   ['a missing anatomy binding', b => delete b.parts.heading, 'parts.heading'],
   ['an undeclared part', b => { b.parts.extra = b.parts.trigger }, 'parts'],
@@ -18,6 +28,7 @@ for (const [description, edit, path] of [
   ['a misspelled constraint', b => { b.parts.trigger.element = 'button' }, 'parts.trigger'],
   ['an invalid attribute value list', b => { b.parts.trigger.attributes['aria-expanded'].values = [] }, 'parts.trigger.attributes.aria-expanded'],
   ['a missing reference scope', b => delete b.parts.trigger.attributes['aria-controls'].scope, 'parts.trigger.attributes.aria-controls'],
+  ['component scope inside an item', b => { b.parts.trigger.attributes['aria-controls'].scope = 'component' }, 'parts.trigger.attributes.aria-controls'],
   ['a reference outside the item', b => { b.parts.trigger.attributes['aria-controls'].references = 'container.id' }, 'parts.trigger.attributes.aria-controls'],
   ['an optional panel ID', b => { b.parts.content.attributes.id.required = false }, 'parts.content.attributes.id'],
   ['a duplicate sibling', b => b.structure.container.repeat.push('heading'), 'structure.container'],
@@ -26,15 +37,7 @@ for (const [description, edit, path] of [
   ['an unknown option owner', b => { b.options.isBordered.part = 'unknown' }, 'options.isBordered'],
   ['a missing option value', b => delete b.options.iconPosition.classes.end, 'options.iconPosition.classes.end'],
   ['a different implementation', b => { b.implementation = 'other' }, 'implementation'],
-]) {
-  test('reject ' + description + ' with a binding path', () => {
-    const input = structuredClone(accordion.$extensions)
-    edit(input[namespace])
-    const result = schema.safeParse(input)
-    assert.equal(result.success, false)
-    assert.ok(result.error.issues.some(issue => issue.path.join('.').startsWith(namespace + '.' + path)), result.error.message)
-  })
-}
+]) rejectsBinding(accordion, description, edit, path)
 
 test('only the HTML namespace is permitted on Accordion', () => {
   assert.equal(schema.safeParse({}).success, false)
@@ -68,3 +71,60 @@ test('the declaration chooses part names, sibling order and cardinality', () => 
   binding.structure.list = { children: [{ part: 'term', min: 1, max: 3 }, { part: 'definition', min: 0 }] }
   assert.deepEqual(extensions.parse({ [namespace]: binding })[namespace], binding)
 })
+
+const textInput = components['text-input']
+
+test('Text Input selects the Core control and links its label, including Search', () => {
+  const { parts, options } = textInput.$extensions[namespace]
+  const mapping = options.isMultiline
+  assert.equal(mapping.part, 'field')
+  for (const [multiline, element, component] of [[false, 'input', 'usa-input'], [true, 'textarea', 'usa-textarea']]) {
+    assert.equal(mapping.implementations[multiline], component)
+    const control = parts.field.implementations[component]
+    assert.equal(control.selector, '.' + component)
+    assert.deepEqual(control.elements, [element])
+  }
+  assert.equal(parts.label.selector, '.usa-label')
+  assert.deepEqual(parts.label.elements, ['label'])
+  assert.deepEqual(parts.label.alternative, {
+    selector: '.usa-sr-only', when: { part: 'field', attribute: 'type', value: 'search' },
+  })
+  assert.deepEqual(parts.label.attributes.for, { required: true, references: 'field.id', scope: 'component' })
+})
+
+test('Text Input describes either control with an optional hint and the required error alert on error', () => {
+  const { parts, structure } = textInput.$extensions[namespace]
+  const hint = textInput.anatomy.find(part => part.name === 'help-text')
+  assert.equal(hint.required, false)
+  assert.equal(hint.presentWhen, undefined)
+  assert.equal(parts['help-text'].selector, '.usa-hint')
+  assert.deepEqual(parts.field.attributes['aria-describedby'], {
+    references: ['help-text.id', 'error.id'], separator: 'space', scope: 'component', required: 'when-present',
+  })
+  assert.deepEqual(textInput.anatomy.find(part => part.name === 'error').presentWhen.states, ['error'])
+  assert.equal(parts.error.selector, '.usa-error-message')
+  assert.deepEqual(parts.error.attributes.role, { required: true, value: 'alert' })
+  assert.equal(parts.field.classesByState.error, 'usa-input--error')
+  assert.equal(parts.label.classesByState.error, 'usa-label--error')
+  assert.deepEqual(textInput.anatomy.find(part => part.name === 'container').presentWhen.states, ['error'])
+  assert.equal(parts.container.classesByState.error, 'usa-form-group--error')
+  assert.deepEqual(structure.container.children.map(({ part, min }) => [part, min]),
+    [['label', 1], ['help-text', 0], ['error', 1], ['field', 1]])
+})
+
+for (const [description, edit, path] of [
+  ['an undeclared control', b => {
+    b.parts.field.implementations.other = b.parts.field.implementations['usa-input']
+    delete b.parts.field.implementations['usa-input']
+    b.options.isMultiline.implementations.false = 'other'
+  }, 'parts.field.implementations.other'],
+  ['a repeated control choice', b => { b.options.isMultiline.implementations.true = 'usa-input' }, 'options.isMultiline'],
+  ['a dangling label target', b => { b.parts.label.attributes.for.references = 'missing.id' }, 'parts.label.attributes.for'],
+  ['a dangling description target', b => {
+    b.parts.field.attributes['aria-describedby'].references[1] = 'missing.id'
+  }, 'parts.field.attributes.aria-describedby'],
+  ['a conditional field ID', b => {
+    b.parts.field.attributes.id = b.parts.field.attributes['aria-describedby']
+  }, 'parts.field.attributes.id'],
+  ['an optional error ID', b => { b.parts.error.attributes.id.required = false }, 'parts.error.attributes.id'],
+]) rejectsBinding(textInput, description, edit, path)
