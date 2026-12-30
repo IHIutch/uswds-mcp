@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict'
-import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { decisions, gradeDecision, replayDecisions } from '../evals/decisions-v2.mjs'
+import { decisionFixtures, digest } from '../evals/fixtures-v2.mjs'
 import { connect } from '../evals/runner.mjs'
 import { auditCoverage, audits, groups } from '../evals/audit-coverage.mjs'
 
@@ -12,9 +11,8 @@ test('reviewed decisions reconcile to the 47 audits without extending the pilot'
   assert.equal(rows.filter(row => row.status === 'pending evidence').length, 39)
   assert.deepEqual(rows.filter(row => row.status === 'covered').map(row => row.issue).sort(),
     [66, 70, 88, 91, 97, 99, 102, 104].sort())
-  const pilot = readFileSync(new URL('../evals/rubrics-v2.mjs', import.meta.url))
-  assert.equal(createHash('sha256').update(pilot).digest('hex'),
-    '6d67e2c8b1c44bddd40d87fd2b52df3533da9f16c14ea2eed481eaec069d0657')
+  // Frozen pilot #111 at 292591d, including prompts, targets and rubric revisions.
+  assert.equal(digest(decisionFixtures), '2ba5aa10964de4aa713ee500a1fb688fbc2ff6cd022d9d5c50446bae6a339123')
   assert.deepEqual(development.slice(0, 6), decisions)
   assert.equal(decisions.length, 6)
   assert.equal(development[6].component, 'character-count')
@@ -43,6 +41,30 @@ test('offline review rejects incomplete audit mappings and invalid dataset membe
   assert.throws(() => auditCoverage(audits, [...groups, { ...first, split: 'heldOut', variants: [variant] }]), /split/)
 })
 
+test('only reviewed browser checks and pinned guidance ranges count as evidence', () => {
+  const { rows } = auditCoverage()
+  const sources = component => rows.find(row => row.component === component).cases[0].sources
+  for (const component of ['step-indicator', 'table', 'pagination']) {
+    assert.ok(sources(component).some(link => /^test\/server\.test\.mjs#L\d+$/.test(link)), component)
+  }
+  assert.ok(sources('data-visualizations').some(link => link.endsWith('#L412-L442')))
+  const held = groups.find(group => group.split === 'heldOut')
+  const [task] = held.variants
+  const { target } = task.facts
+  const review = reference => {
+    const facts = { ...task.facts, target: { ...target, reference } }
+    return auditCoverage(audits, [{ ...held, variants: [{ ...task, facts }] }])
+  }
+  for (const source of [
+    'server.test.mjs (bogus)',
+    target.reference.replace('typography/typography.md', 'missing/missing.md'),
+    target.reference.replace('#L48-L54', '#L54-L48'),
+    target.reference.replace('#L48-L54', '#L48-L9999'),
+  ]) {
+    assert.throws(() => review(source), /reference/, source)
+  }
+})
+
 test('a related component cannot leak a held-out decision into development', () => {
   const held = groups.at(-1)
   const prose = { ...held.variants[0], component: 'prose', id: 'prose-measure' }
@@ -53,9 +75,19 @@ test('a related component cannot leak a held-out decision into development', () 
   const paraphrase = { ...variant, facts: { ...variant.facts, target: {
     ...variant.facts.target, required: 'Aim for roughly 66 characters per line',
   } } }
-  for (const task of [variant, paraphrase]) {
-    assert.throws(() => auditCoverage(audits, [...groups, { ...copy, variants: [task] }]), /split/)
+  const swapped = structuredClone(variant)
+  for (const fact of Object.values(swapped.facts)) {
+    const { required, equivalent } = fact
+    fact.required = '  ' + equivalent.toUpperCase() + '  '
+    fact.equivalent = required
   }
+  for (const task of [variant, paraphrase, swapped]) {
+    const renamed = { ...copy, decisionId: 'another-key', variants: [task] }
+    assert.throws(() => auditCoverage(audits, [...groups, renamed]), /split/)
+    assert.throws(() => auditCoverage(audits, [renamed, ...groups]), /split/)
+  }
+  const related = { ...copy, split: 'heldOut', variants: [swapped] }
+  assert.equal(auditCoverage(audits, [...groups, related]).heldOut.at(-1), swapped)
 })
 
 test('unverified findings keep their audit follow-up and stay outside both datasets', () => {

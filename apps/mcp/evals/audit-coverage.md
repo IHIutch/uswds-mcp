@@ -35,18 +35,25 @@ earn answer credit. Generated code needs its own behavior test.
 2. Follow the Character count or Typography example. Give each question a
    stable ID, natural prompt, prompt and rubric revisions, required facts,
    accepted equivalents, scope limit and a plausible forbidden answer.
-   Cite the installed version and source lines or pin guidance to the
-   reviewed site commit. Verify source meaning by hand. Offline checks can
-   detect version and file drift but cannot validate remote prose.
+   Cite the installed USWDS version, package path and line ranges. The
+   offline check verifies each range against the installed file. For a
+   browser check, map the citation in `browserChecks` to the test title in
+   `test/server.test.mjs`. For site guidance, read the cited lines at the
+   pinned commit and register the exact links in `reviewedGuidance`. The
+   offline check rejects unknown citations. Reviewers verify the meaning of
+   the evidence and any changes to the pinned sources.
    Map direct declaration support separately. Use empty fields
    for absent evidence and explicitly review changes to the expected gaps.
 3. Record the observation and supported methods. Register the group in
    development or reserve it for held-out review before tuning. Put rewordings
    in the same group's variants with distinct IDs. All groups for a component
    share one split. Reuse the same `decisionId` across related components.
-   The check also catches repeated prompts and required facts. Reviewers must
-   identify semantic equivalents when the wording and facts both change.
-   Leave the six pilot rubrics and trial defaults frozen.
+   The check also catches repeated prompts and matching sets of facts across
+   splits. Either accepted wording can match each fact, regardless of case,
+   spacing or fact order. Reviewers still need to identify paraphrases that
+   use entirely new wording. Leave the six pilot rubrics and trial defaults
+   frozen. The baseline test checks the six decision fixtures, including
+   their prompts, targets and rubric revisions.
 4. Rerun the commands above. Review unsupported facts, including the two
    known Time picker outcomes. Use only the selected split from
    `auditCoverage()` with `replayDecisions` and follow the

@@ -146,18 +146,33 @@ export const groups = [
 
 const stock = new URL('../node_modules/@uswds/uswds/', import.meta.url)
 const { version } = JSON.parse(readFileSync(new URL('package.json', stock)))
-const chartGuide = site + 'data-visualizations/data-visualizations.md#L64-L70'
+const chartGuide = site + 'data-visualizations/data-visualizations.md'
+const reviewedGuidance = new Map([
+  [measure, [measure]],
+  ['https://designsystem.digital.gov/components/data-visualizations/ (General guidance and Bar charts, checked 2026-12-28)',
+    [chartGuide + '#L64-L70', chartGuide + '#L412-L442']],
+])
+const browserChecks = new Map([
+  ['server.test.mjs (639/640px)', 'step indicator labels require both the configured width and enabled labels'],
+  ['server.test.mjs (479/480px)', 'stacked tables retain header markup while hiding headings below 480px'],
+  ['server.test.mjs (unbounded, desktop)', 'pagination links depend on the current page and viewport width'],
+])
+const serverTests = readFileSync(new URL('../test/server.test.mjs', import.meta.url), 'utf8').split('\n')
 
 function evidenceLinks(reference) {
   return reference.split(/ and (?=@uswds|https:|server\.test)/).flatMap(source => {
-    if (/^server\.test\.mjs \([^)]+\)$/.test(source)) return 'test/server.test.mjs'
-    if (source === 'https://designsystem.digital.gov/components/data-visualizations/ (General guidance and Bar charts, checked 2026-12-28)') return chartGuide
-    if (source.startsWith(site) && /^[\w/-]+\.md#L\d+-L\d+$/.test(source.slice(site.length))) return source
+    const stale = new Error('Stale evidence reference: ' + source)
+    if (reviewedGuidance.has(source)) return reviewedGuidance.get(source)
+    if (browserChecks.has(source)) {
+      const title = browserChecks.get(source)
+      const line = serverTests.findIndex(text => text.trimStart().startsWith("await t.test('" + title + "',"))
+      if (line < 0) throw stale
+      return 'test/server.test.mjs#L' + (line + 1)
+    }
 
     const prefix = '@uswds/uswds@' + version + '/packages/'
     const root = 'https://github.com/uswds/uswds/'
     if (source === prefix + ' (no chart package)') return root + 'tree/v' + version + '/packages'
-    const stale = new Error('Stale evidence reference: ' + source)
     const match = /^([\w/-]+\.\w+)(?::(\d+-\d+(?:,\d+-\d+)*))?$/.exec(source.slice(prefix.length))
     if (!source.startsWith(prefix) || !match) throw stale
     const [, file, lines] = match
@@ -176,6 +191,14 @@ function evidenceLinks(reference) {
 
 function required(text) {
   return typeof text === 'string' && text.trim().length > 0
+}
+
+function normalize(text) {
+  return text.trim().toLowerCase().replace(/\s+/g, ' ')
+}
+
+function coversFacts(answers, facts) {
+  return facts.every(pair => pair.some(phrase => answers.has(phrase)))
 }
 
 function checkTask(task, ids) {
@@ -205,6 +228,7 @@ export function auditCoverage(mapping = audits, reviewed = groups) {
   const ids = new Set()
   const byComponent = new Map()
   const membership = new Map()
+  const answerKeys = []
   for (const { decisionId, variants, split, methods, observation } of reviewed) {
     const component = variants[0]?.component
     if (!Object.hasOwn(components, component) || variants.some(task => task.component !== component)) {
@@ -220,8 +244,16 @@ export function auditCoverage(mapping = audits, reviewed = groups) {
     // Related components can ask the same question under different case IDs.
     const keys = ['component:' + component, 'decision:' + decisionId]
     for (const task of variants) {
-      keys.push('prompt:' + task.prompt.trim().toLowerCase().replace(/\s+/g, ' '))
-      keys.push('facts:' + JSON.stringify(Object.values(task.facts).map(fact => fact.required).sort()))
+      keys.push('prompt:' + normalize(task.prompt))
+      // Either accepted phrasing can identify a fact. One shared fact alone need not identify a decision.
+      const facts = Object.values(task.facts).map(fact => [normalize(fact.required), normalize(fact.equivalent)])
+      const answers = new Set(facts.flat())
+      for (const other of answerKeys) {
+        if (other.split !== split && coversFacts(answers, other.facts) && coversFacts(other.answers, facts)) {
+          throw new Error('Conflicting split: ' + task.id + ' and ' + other.id)
+        }
+      }
+      answerKeys.push({ id: task.id, split, facts, answers })
     }
     for (const key of keys) {
       if (membership.has(key) && membership.get(key) !== split) throw new Error('Conflicting split: ' + decisionId)
