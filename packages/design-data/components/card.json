@@ -45,6 +45,18 @@
       "type": "boolean",
       "default": false,
       "description": "Display the heading above the media."
+    },
+    "mediaStyle": {
+      "type": "string",
+      "values": [
+        {
+          "value": "inset"
+        },
+        {
+          "value": "exdent"
+        }
+      ],
+      "description": "Inset the media from the card edges or extend it over the border."
     }
   },
   "anatomy": [
@@ -61,7 +73,7 @@
     },
     {
       "name": "header",
-      "required": true,
+      "required": false,
       "contains": [
         "heading"
       ],
@@ -69,13 +81,21 @@
     },
     {
       "name": "heading",
-      "required": true,
+      "required": false,
       "description": "Names the item."
     },
     {
       "name": "media",
       "required": false,
+      "contains": [
+        "thumbnail"
+      ],
       "description": "Illustrates the subject."
+    },
+    {
+      "name": "thumbnail",
+      "required": false,
+      "description": "Frames the image within the media area."
     },
     {
       "name": "body",
@@ -109,5 +129,115 @@
       "part": "footer",
       "description": "Links or actions for the item."
     }
-  ]
+  ],
+  "$extensions": {
+    "com.uswds-mcp.html": {
+      "implementation": "@uswds/uswds",
+      "root": {
+        "selector": ".usa-card",
+        "children": [
+          {
+            "part": "container",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      },
+      "parts": {
+        "container": {
+          "selector": ".usa-card__container"
+        },
+        "header": {
+          "selector": ".usa-card__header"
+        },
+        "heading": {
+          "selector": ".usa-card__heading",
+          "elements": [
+            "h1",
+            "h2",
+            "h3",
+            "h4",
+            "h5",
+            "h6"
+          ]
+        },
+        "media": {
+          "selector": ".usa-card__media"
+        },
+        "thumbnail": {
+          "selector": ".usa-card__img"
+        },
+        "body": {
+          "selector": ".usa-card__body"
+        },
+        "footer": {
+          "selector": ".usa-card__footer"
+        }
+      },
+      "structure": {
+        "container": {
+          "children": [
+            {
+              "part": "header",
+              "min": 0,
+              "max": 1
+            },
+            {
+              "part": "media",
+              "min": 0,
+              "max": 1
+            },
+            {
+              "part": "body",
+              "min": 0
+            },
+            {
+              "part": "footer",
+              "min": 0,
+              "max": 1
+            }
+          ]
+        },
+        "header": {
+          "children": [
+            {
+              "part": "heading",
+              "min": 1,
+              "max": 1
+            }
+          ]
+        },
+        "media": {
+          "children": [
+            {
+              "part": "thumbnail",
+              "min": 1,
+              "max": 1
+            }
+          ]
+        }
+      },
+      "options": {
+        "isFlag": {
+          "part": "root",
+          "class": "usa-card--flag"
+        },
+        "isMediaRight": {
+          "part": "root",
+          "class": "usa-card--media-right"
+        },
+        "isHeaderFirst": {
+          "part": "root",
+          "class": "usa-card--header-first"
+        },
+        "mediaStyle": {
+          "part": "media",
+          "classes": {
+            "inset": "usa-card__media--inset",
+            "exdent": "usa-card__media--exdent"
+          }
+        }
+      }
+    }
+  }
 }

@@ -1,15 +1,26 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { components } from './components.mjs'
 import { htmlExtensions } from './scripts/html-binding.mjs'
 
-const accordion = components.accordion
+const { accordion, card } = components
 const schema = htmlExtensions(accordion)
 const namespace = 'com.uswds-mcp.html'
 
 test('the published Accordion binding validates without changing its data', () => {
   assert.deepEqual(schema.parse(accordion.$extensions), accordion.$extensions)
 })
+
+function rejectBinding(component, description, edit, path) {
+  test('reject ' + description + ' with a binding path', () => {
+    const input = structuredClone(component.$extensions)
+    edit(input[namespace])
+    const result = htmlExtensions(component).safeParse(input)
+    assert.equal(result.success, false)
+    assert.ok(result.error.issues.some(issue => issue.path.join('.').startsWith(namespace + '.' + path)), result.error.message)
+  })
+}
 
 for (const [description, edit, path] of [
   ['a missing anatomy binding', b => delete b.parts.heading, 'parts.heading'],
@@ -26,15 +37,7 @@ for (const [description, edit, path] of [
   ['an unknown option owner', b => { b.options.isBordered.part = 'unknown' }, 'options.isBordered'],
   ['a missing option value', b => delete b.options.iconPosition.classes.end, 'options.iconPosition.classes.end'],
   ['a different implementation', b => { b.implementation = 'other' }, 'implementation'],
-]) {
-  test('reject ' + description + ' with a binding path', () => {
-    const input = structuredClone(accordion.$extensions)
-    edit(input[namespace])
-    const result = schema.safeParse(input)
-    assert.equal(result.success, false)
-    assert.ok(result.error.issues.some(issue => issue.path.join('.').startsWith(namespace + '.' + path)), result.error.message)
-  })
-}
+]) rejectBinding(accordion, description, edit, path)
 
 test('only the HTML namespace is permitted on Accordion', () => {
   assert.equal(schema.safeParse({}).success, false)
@@ -68,3 +71,59 @@ test('the declaration chooses part names, sibling order and cardinality', () => 
   binding.structure.list = { children: [{ part: 'term', min: 1, max: 3 }, { part: 'definition', min: 0 }] }
   assert.deepEqual(extensions.parse({ [namespace]: binding })[namespace], binding)
 })
+
+test('Card binds optional sections under the inner container in source order', () => {
+  const binding = htmlExtensions(card).parse(card.$extensions)[namespace]
+  const { root, parts, structure } = binding
+  assert.equal(binding.implementation, '@uswds/uswds')
+  assert.equal(root.selector, '.usa-card')
+  assert.deepEqual(root.children, [{ part: 'container', min: 1, max: 1 }])
+  for (const name of ['container', 'header', 'heading', 'media', 'body', 'footer'])
+    assert.equal(parts[name].selector, '.usa-card__' + name)
+  assert.deepEqual(structure.container.children, [
+    { part: 'header', min: 0, max: 1 },
+    { part: 'media', min: 0, max: 1 },
+    { part: 'body', min: 0 },
+    { part: 'footer', min: 0, max: 1 },
+  ])
+  assert.deepEqual(structure.header.children, [{ part: 'heading', min: 1, max: 1 }])
+  assert.deepEqual(parts.heading.elements, ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'])
+  assert.deepEqual(structure.media.children, [{ part: 'thumbnail', min: 1, max: 1 }])
+  assert.equal(parts.thumbnail.selector, '.usa-card__img')
+  for (const part of card.anatomy)
+    assert.equal(part.required, part.name === 'container', part.name)
+})
+
+// USWDS 3.14.0 usa-card.twig puts the overrides on the li and media_classes on its nested media.
+test('the default, flag and media examples distinguish Card modifiers from media treatments', () => {
+  const { options } = card.$extensions[namespace]
+  function fixture(variant) {
+    const file = 'node_modules/@uswds/uswds/packages/usa-card/src/content/usa-card' + variant + '.json'
+    return JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'))
+  }
+  const standard = fixture('')
+  const flag = fixture('~flag')
+  const media = fixture('~media')
+  assert.equal(card.options.isFlag.default, standard.modifier === options.isFlag.class)
+  assert.equal(card.options.isHeaderFirst.default, standard.cards[0].header_first)
+  assert.equal(card.options.isMediaRight.default, standard.cards[0].flag_direction === 'right')
+  assert.deepEqual(options.isFlag, { part: 'root', class: flag.modifier })
+  assert.ok(flag.cards.some(entry => entry.flag_direction === 'right'))
+  assert.deepEqual(options.isMediaRight, { part: 'root', class: 'usa-card--media-right' })
+  assert.ok(media.cards.some(entry => entry.header_first))
+  assert.deepEqual(options.isHeaderFirst, { part: 'root', class: 'usa-card--header-first' })
+  assert.equal(options.mediaStyle.part, 'media')
+  for (const style of ['inset', 'exdent']) {
+    const modifier = 'usa-card__media--' + style
+    assert.ok(media.cards.some(entry => entry.media.media_classes === modifier))
+    assert.equal(options.mediaStyle.classes[style], modifier)
+  }
+})
+
+for (const [description, edit, path] of [
+  ['an unknown Card child', b => { b.structure.media.children[0].part = 'absent' }, 'structure.media'],
+  ['a duplicate Card child', b => b.structure.container.children.push({ part: 'media', min: 0 }), 'structure.container'],
+  ['an undeclared Card option owner', b => { b.options.isFlag.part = 'absent' }, 'options.isFlag'],
+  ['a missing Card root used by an option', b => delete b.root, 'options.isFlag.part'],
+  ['a nested section directly on the Card root', b => { b.root.children[0].part = 'header' }, 'root.children.0.part'],
+]) rejectBinding(card, description, edit, path)
