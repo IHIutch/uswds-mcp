@@ -12,7 +12,7 @@ const attribute = z.union([
 ])
 const partBinding = z.strictObject({
   selector,
-  pseudoElement: z.enum(['::before', '::after']).optional(),
+  pseudoElement: z.literal('::before').optional(),
   composedBy: selector.optional(),
   elements: z.array(name).min(1).optional(),
   attributes: z.record(name, attribute).optional(),
