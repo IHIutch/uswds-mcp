@@ -73,6 +73,9 @@ These counts measure calls. A coverage or styling view can be routine, and an un
 
 ### Offline MCP v2 evaluation
 
+See the [47-audit coverage map and contribution workflow](apps/mcp/evals/audit-coverage.md)
+for reviewed cases beyond the frozen pilot and the held-out split.
+
 Run `pnpm eval:v2` from the workspace root. With `EVAL_MCP_URL` unset, it starts a
 local test Worker with analytics disabled. The scripted agent needs no model
 credentials and writes only a local report under `apps/mcp/.eval-results/v2/`.
