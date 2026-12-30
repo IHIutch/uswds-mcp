@@ -53,6 +53,10 @@ for (const [description, edit, path, component = accordion] of [
   ['a missing reference scope', b => delete b.parts.trigger.attributes['aria-controls'].scope, 'parts.trigger.attributes.aria-controls'],
   ['a reference outside the item', b => { b.parts.trigger.attributes['aria-controls'].references = 'container.id' }, 'parts.trigger.attributes.aria-controls'],
   ['an optional panel ID', b => { b.parts.content.attributes.id.required = false }, 'parts.content.attributes.id'],
+  ['a panel ID required on only some elements', b => {
+    b.parts.content.elements = ['div', 'section']
+    b.parts.content.attributes.id.on = ['section']
+  }, 'parts.content.attributes.id'],
   ['a duplicate sibling', b => b.structure.container.repeat.push('heading'), 'structure.container'],
   ['an undeclared sibling', b => b.structure.container.repeat.push('absent'), 'structure.container'],
   ['an impossible range', b => { b.structure.heading.children[0].min = 2 }, 'structure.heading'],

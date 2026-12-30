@@ -46,6 +46,11 @@ function structureRule(contains, names) {
   }, 'Duplicate child binding')
 }
 
+function requiresId({ attributes, elements }) {
+  const id = attributes?.id
+  return id?.required && (!id.on || elements?.every(element => id.on.includes(element)))
+}
+
 function checkReferences({ parts, structure, options }, ctx) {
   for (const [key, option] of Object.entries(options)) {
     if (parts[option.part].text)
@@ -77,8 +82,8 @@ function checkReferences({ parts, structure, options }, ctx) {
       const target = rule.references.slice(0, -3)
       if (!items.has(owner) || items.get(owner) !== items.get(target))
         ctx.addIssue({ code: 'custom', path, message: 'Reference must stay within a repeating group' })
-      else if (!parts[target].attributes?.id?.required)
-        ctx.addIssue({ code: 'custom', path: ['parts', target, 'attributes', 'id'], message: 'Reference target must require an ID' })
+      else if (!requiresId(parts[target]))
+        ctx.addIssue({ code: 'custom', path: ['parts', target, 'attributes', 'id'], message: 'Reference target must require an ID on every element' })
     }
   }
 }
