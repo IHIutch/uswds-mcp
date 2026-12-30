@@ -37,7 +37,7 @@ Use the [Twig example](https://github.com/uswds/uswds/blob/v3.14.0/packages/usa-
 
 ## Delivery
 
-Ran `pnpm docs:build` and inspected the generated `apps/mcp/docs/.vitepress/dist/components/time-picker.html` main content in Chrome. Usage and accessibility guidance, all four types and descriptions, step bounds/default, midnight exception, required/optional/conditional parts, Combo box link, both slots, state descriptions and triggers (including two “Unspecified”), role, focus, intents, package and v2 argument agree with the source. The page summarizes anatomy without exposing the containment tree. Slot names match their hosts. The JSON carries the full relationships and the same option condition.
+Ran `pnpm docs:build` and inspected the generated `apps/mcp/docs/.vitepress/dist/components/time-picker.html` main content in Chrome. Usage and accessibility guidance, all four types and descriptions, step bounds/default, midnight exception, required/optional/conditional parts, Combo box link, both slots, state descriptions and triggers (including two “Unspecified”), role, focus, intents, package and v2 argument agree with the source. The Anatomy list groups `field`, `clear`, `toggle` and `list` under `picker`, with `option` nested under `list`. The `label` and `hint` parts sit alongside `picker` and host the slots of the same names.
 
 For an isolated equivalent of the [discovery test](https://github.com/IHIutch/uswds-mcp/blob/a80dc55/apps/mcp/test/server.test.mjs#L22-L49), run from `apps/mcp` after building docs. The read-only enum included time-picker and all three deep comparisons passed against the source, including the built file at the canonical URL path.
 
