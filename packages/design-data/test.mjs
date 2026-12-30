@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { validate } from './scripts/validate.mjs'
-import component from './accordion-with-contract.mjs'
+import component, { bindAccordion } from './accordion-with-contract.mjs'
+import binding from './bindings/html/accordion.json' with { type: 'json' }
 import accordion from './components/accordion.json' with { type: 'json' }
 import pkg from './package.json' with { type: 'json' }
 import { checkReferences } from './contract.mjs'
@@ -9,6 +10,30 @@ import { tokens, relationships } from './dataset.mjs'
 import { resolveTokens, resolveSettings } from './resolve.mjs'
 
 const extension = component.$extensions['com.uswds-mcp']
+test('the plain Accordion stays portable and its HTML binding supplies v1 selectors', () => {
+  assert.equal(accordion.$extensions, undefined)
+  const changed = structuredClone(binding)
+  changed.parts.trigger.selector = '.custom-trigger'
+  assert.equal(bindAccordion(changed).parts.trigger.selector, '.custom-trigger')
+  for (const [key, part] of Object.entries(extension.core.parts))
+    assert.equal(extension.mappings.uswds.parts[key], part.selector)
+})
+
+test('reject HTML constraints that cannot be resolved or enforced', () => {
+  for (const [edit, error] of [
+    [b => { b.parts.extra = { selector: '.extra' } }, /anatomy/],
+    [b => { b.structure.heading.children[0].max = 2 }, /structure/],
+    [b => { b.parts.trigger.attributes['aria-controls'].references = 'heading.id' }, /item reference/],
+    [b => { delete b.parts.content.attributes.id }, /item reference/],
+    [b => { b.options.isBordered.part = 'missing' }, /Unknown HTML option or part/],
+    [b => { delete b.options.iconPosition.classes.end }, /class mapping/],
+  ]) {
+    const changed = structuredClone(binding)
+    edit(changed)
+    assert.throws(() => bindAccordion(changed), error)
+  }
+})
+
 test('extension shape and references', () => {
   validate(component)
   assert.equal(extension.version, pkg.devDependencies['@uswds/uswds'])
