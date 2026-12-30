@@ -24,6 +24,14 @@ test('a specific limit grounds the midnight exception without resolving both cou
   assert.deepEqual(gradeGrounding(picker, step + '\n' + limit, [call]).overlooked, ['zero'])
 })
 
+test('claims, citations and limits receive the same grade across line endings', () => {
+  const expected = gradeGrounding(picker, answer, [call])
+  for (const separator of ['\r\n', '\r', '\u2028', '\u2029']) {
+    const response = answer.replaceAll('\n', separator)
+    assert.deepEqual(gradeGrounding(picker, response, [call]), expected)
+  }
+})
+
 test('successful retrieval cannot rescue a contradiction or an unrelated citation', () => {
   const wrong = gradeGrounding(picker, answer + '\nThe default is 5 minutes [options.step.default]', [call])
   assert.equal(wrong.retrieved, true)

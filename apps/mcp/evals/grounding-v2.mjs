@@ -40,7 +40,7 @@ function checkClaim(task, line, supported) {
 
 export function gradeGrounding(task, answer, calls) {
   const callIndex = calls.findIndex(call => gradeDecision(task, '', [call]).retrieved)
-  const lines = answer.split('\n').map(line => line.trim()).filter(Boolean)
+  const lines = answer.split(/[\r\n\u2028\u2029]+/).map(line => line.trim()).filter(Boolean)
   const limits = lines.filter(line => line.startsWith('Limit:'))
   const claims = lines.filter(line => !line.startsWith('Limit:'))
   const { supported, unsupported, retrieved } = gradeDecision(task, '', calls)
