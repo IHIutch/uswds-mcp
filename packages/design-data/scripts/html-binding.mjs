@@ -1,6 +1,5 @@
 import { z } from 'zod'
 
-// The v2 binding vocabulary currently uses single class selectors, not arbitrary CSS.
 const className = z.string().regex(/^[a-z][a-z0-9_-]*$/)
 const selector = z.string().regex(/^\.[a-z][a-z0-9_-]*$/)
 const name = z.string().regex(/^[a-z][a-z0-9-]*$/)
@@ -9,9 +8,8 @@ const attribute = z.union([
   z.strictObject({ required }),
   z.strictObject({ required, value: z.string() }),
   z.strictObject({ required, values: z.array(z.string()).min(1) }),
-  z.strictObject({ required, references: z.string().regex(/^[a-z][a-z0-9-]*\.id$/), scope: z.literal('item') }),
+  z.strictObject({ required, references: z.string().endsWith('.id'), scope: z.literal('item') }),
 ])
-
 const partBinding = z.strictObject({
   selector,
   composedBy: selector.optional(),
@@ -29,55 +27,56 @@ function optionBinding(option, part) {
   return z.strictObject({ part, classes: z.record(values, className) })
 }
 
-// Build the allowed names from the Adobe-validated declaration. An enum-keyed
-// record requires every declared part or option value and rejects extra keys.
-export function accordionExtensions(component) {
-  const anatomy = new Map(component.anatomy.map(entry => [entry.name, entry.contains ?? []]))
-  const part = z.enum([...anatomy.keys()])
-  const packages = component.implementations.filter(row => row.platform === 'web').map(row => row.package)
-  const options = Object.fromEntries(Object.entries(component.options)
-    .map(([key, option]) => [key, optionBinding(option, part)]))
+function structureRule(contains, names) {
+  const part = z.enum(contains.filter(key => names.includes(key)))
+  const min = z.int().nonnegative()
+  const child = z.strictObject({ part, min, max: z.int().positive().optional() })
+    .refine(rule => rule.max === undefined || rule.min <= rule.max, 'Invalid cardinality')
+  return z.union([
+    z.strictObject({ repeat: z.array(part).min(1), min }),
+    z.strictObject({ children: z.array(child).min(1) }),
+  ]).refine(rule => {
+    const keys = rule.repeat ?? rule.children.map(entry => entry.part)
+    return new Set(keys).size === keys.length
+  }, 'Duplicate child binding')
+}
 
+// An item includes the repeated siblings and their direct or nested children.
+function checkReferences({ parts, structure }, ctx) {
+  const items = new Map()
+  for (const [parent, rule] of Object.entries(structure)) {
+    if (!rule.repeat) continue
+    const pending = [...rule.repeat]
+    while (pending.length) {
+      const member = pending.pop()
+      if (items.get(member) === parent) continue
+      items.set(member, parent)
+      for (const child of structure[member]?.children ?? []) pending.push(child.part)
+    }
+  }
+  for (const [owner, binding] of Object.entries(parts)) {
+    for (const [key, rule] of Object.entries(binding.attributes ?? {})) {
+      if (!rule.references) continue
+      const target = rule.references.slice(0, -3)
+      const path = ['parts', owner, 'attributes', key]
+      if (!items.has(owner) || items.get(owner) !== items.get(target))
+        ctx.addIssue({ code: 'custom', path, message: 'Reference must stay within a repeating group' })
+      else if (!parts[target].attributes?.id?.required)
+        ctx.addIssue({ code: 'custom', path: ['parts', target, 'attributes', 'id'], message: 'Reference target must require an ID' })
+    }
+  }
+}
+
+export function htmlExtensions({ anatomy = [], implementations = [], options = {} }) {
+  const names = anatomy.map(entry => entry.name)
+  const part = z.enum(names)
+  const parents = anatomy.filter(entry => entry.contains?.length)
   const html = z.strictObject({
-    implementation: z.enum(packages),
+    implementation: z.enum(implementations.filter(row => row.platform === 'web').map(row => row.package)),
     parts: z.record(part, partBinding),
-    structure: z.strictObject({
-      container: z.strictObject({ repeat: z.tuple([z.literal('heading'), z.literal('content')]), min: z.literal(1) }),
-      heading: z.strictObject({
-        children: z.tuple([z.strictObject({ part: z.literal('trigger'), min: z.literal(1), max: z.literal(1) })]),
-      }),
-    }),
-    options: z.strictObject(options),
-  }).superRefine(({ parts, structure }, ctx) => {
-    const [, panel] = structure.container.repeat
-    const [child] = structure.heading.children
-    for (const [owner, rule] of Object.entries(structure)) {
-      const children = rule.repeat ?? rule.children.map(entry => entry.part)
-      for (const name of children) {
-        if (!anatomy.has(name) || !anatomy.get(owner)?.includes(name))
-          ctx.addIssue({ code: 'custom', path: ['structure', owner], message: owner + ' must contain ' + name + ' in the declared anatomy' })
-      }
-    }
-    for (const [owner, binding] of Object.entries(parts)) {
-      for (const [key, rule] of Object.entries(binding.attributes ?? {})) {
-        if (rule.references && (owner !== child.part || key !== 'aria-controls'))
-          ctx.addIssue({ code: 'custom', path: ['parts', owner, 'attributes', key], message: 'Unexpected item reference' })
-      }
-    }
-    const controls = parts[child.part]?.attributes?.['aria-controls']
-    if (!controls?.required || controls.references !== panel + '.id') {
-      ctx.addIssue({
-        code: 'custom', path: ['parts', child.part, 'attributes', 'aria-controls'],
-        message: 'Each trigger must reference its own panel ID',
-      })
-    }
-    if (!parts[panel]?.attributes?.id?.required) {
-      ctx.addIssue({
-        code: 'custom', path: ['parts', panel, 'attributes', 'id'],
-        message: 'The referenced panel must require an ID',
-      })
-    }
-  })
+    structure: z.strictObject(Object.fromEntries(parents.map(({ name, contains }) => [name, structureRule(contains, names)]))),
+    options: z.strictObject(Object.fromEntries(Object.entries(options).map(([key, option]) => [key, optionBinding(option, part)]))),
+  }).superRefine(checkReferences)
 
   return z.strictObject({ 'com.uswds-mcp.html': html })
 }

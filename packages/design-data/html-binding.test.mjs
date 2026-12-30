@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { components } from './components.mjs'
-import { accordionExtensions } from './scripts/html-binding.mjs'
+import { htmlExtensions } from './scripts/html-binding.mjs'
 
 const accordion = components.accordion
-const schema = accordionExtensions(accordion)
+const schema = htmlExtensions(accordion)
 const namespace = 'com.uswds-mcp.html'
 
 test('the published Accordion binding validates without changing its data', () => {
@@ -18,10 +18,11 @@ for (const [description, edit, path] of [
   ['a misspelled constraint', b => { b.parts.trigger.element = 'button' }, 'parts.trigger'],
   ['an invalid attribute value list', b => { b.parts.trigger.attributes['aria-expanded'].values = [] }, 'parts.trigger.attributes.aria-expanded'],
   ['a missing reference scope', b => delete b.parts.trigger.attributes['aria-controls'].scope, 'parts.trigger.attributes.aria-controls'],
-  ['a reference to the wrong part', b => { b.parts.trigger.attributes['aria-controls'].references = 'heading.id' }, 'parts.trigger.attributes.aria-controls'],
+  ['a reference outside the item', b => { b.parts.trigger.attributes['aria-controls'].references = 'container.id' }, 'parts.trigger.attributes.aria-controls'],
   ['an optional panel ID', b => { b.parts.content.attributes.id.required = false }, 'parts.content.attributes.id'],
-  ['reversed siblings', b => b.structure.container.repeat.reverse(), 'structure.container.repeat'],
-  ['two triggers per heading', b => { b.structure.heading.children[0].max = 2 }, 'structure.heading.children'],
+  ['a duplicate sibling', b => b.structure.container.repeat.push('heading'), 'structure.container'],
+  ['an undeclared sibling', b => b.structure.container.repeat.push('absent'), 'structure.container'],
+  ['an impossible range', b => { b.structure.heading.children[0].min = 2 }, 'structure.heading'],
   ['an unknown option owner', b => { b.options.isBordered.part = 'unknown' }, 'options.isBordered'],
   ['a missing option value', b => delete b.options.iconPosition.classes.end, 'options.iconPosition.classes.end'],
   ['a different implementation', b => { b.implementation = 'other' }, 'implementation'],
@@ -48,6 +49,22 @@ test('the binding must agree with the component declaration', () => {
   ]) {
     const changed = structuredClone(accordion)
     edit(changed)
-    assert.equal(accordionExtensions(changed).safeParse(changed.$extensions).success, false)
+    assert.equal(htmlExtensions(changed).safeParse(changed.$extensions).success, false)
   }
+})
+
+test('the declaration chooses part names, sibling order and cardinality', () => {
+  const extensions = htmlExtensions({
+    implementations: [{ platform: 'web', package: 'example' }],
+    anatomy: [{ name: 'list', contains: ['term', 'definition'] }, { name: 'term' }, { name: 'definition' }],
+  })
+  const binding = {
+    implementation: 'example',
+    parts: { list: { selector: '.list' }, term: { selector: '.term' }, definition: { selector: '.definition' } },
+    structure: { list: { repeat: ['definition', 'term'], min: 2 } },
+    options: {},
+  }
+  assert.deepEqual(extensions.parse({ [namespace]: binding })[namespace], binding)
+  binding.structure.list = { children: [{ part: 'term', min: 1, max: 3 }, { part: 'definition', min: 0 }] }
+  assert.deepEqual(extensions.parse({ [namespace]: binding })[namespace], binding)
 })
