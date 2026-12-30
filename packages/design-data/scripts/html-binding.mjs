@@ -3,19 +3,24 @@ import { z } from 'zod'
 const className = z.string().regex(/^[a-z][a-z0-9_-]*$/)
 const selector = z.string().regex(/^\.[a-z][a-z0-9_-]*$/)
 const name = z.string().regex(/^[a-z][a-z0-9-]*$/)
-const required = z.boolean()
+const attributeRule = z.strictObject({
+  required: z.boolean(),
+  on: z.array(name).min(1).optional(),
+})
 const attribute = z.union([
-  z.strictObject({ required }),
-  z.strictObject({ required, value: z.string() }),
-  z.strictObject({ required, values: z.array(z.string()).min(1) }),
-  z.strictObject({ required, references: z.string().endsWith('.id'), scope: z.literal('item') }),
+  attributeRule,
+  attributeRule.extend({ value: z.string() }),
+  attributeRule.extend({ values: z.array(z.string()).min(1) }),
+  attributeRule.extend({ references: z.string().endsWith('.id'), scope: z.literal('item') }),
 ])
-const partBinding = z.strictObject({
+const elementBinding = z.strictObject({
+  text: z.undefined().optional(),
   selector,
   composedBy: selector.optional(),
   elements: z.array(name).min(1).optional(),
   attributes: z.record(name, attribute).optional(),
 })
+const partBinding = z.discriminatedUnion('text', [elementBinding, z.strictObject({ text: z.literal(true) })])
 
 function optionBinding(option, part) {
   if (option.type === 'boolean') return z.union([
@@ -41,10 +46,17 @@ function structureRule(contains, names) {
   }, 'Duplicate child binding')
 }
 
-// An item includes the repeated siblings and their direct or nested children.
-function checkReferences({ parts, structure }, ctx) {
+function checkReferences({ parts, structure, options }, ctx) {
+  for (const [key, option] of Object.entries(options)) {
+    if (parts[option.part].text)
+      ctx.addIssue({ code: 'custom', path: ['options', key, 'part'], message: 'Options must bind to an element' })
+  }
+
+  // An item includes the repeated siblings and their direct or nested children.
   const items = new Map()
   for (const [parent, rule] of Object.entries(structure)) {
+    if (parts[parent].text)
+      ctx.addIssue({ code: 'custom', path: ['parts', parent], message: 'Text cannot contain children' })
     if (!rule.repeat) continue
     const pending = [...rule.repeat]
     while (pending.length) {
@@ -56,9 +68,13 @@ function checkReferences({ parts, structure }, ctx) {
   }
   for (const [owner, binding] of Object.entries(parts)) {
     for (const [key, rule] of Object.entries(binding.attributes ?? {})) {
+      const path = ['parts', owner, 'attributes', key]
+      rule.on?.forEach((element, index) => {
+        if (!binding.elements?.includes(element))
+          ctx.addIssue({ code: 'custom', path: [...path, 'on', index], message: 'Element must be declared on this part' })
+      })
       if (!rule.references) continue
       const target = rule.references.slice(0, -3)
-      const path = ['parts', owner, 'attributes', key]
       if (!items.has(owner) || items.get(owner) !== items.get(target))
         ctx.addIssue({ code: 'custom', path, message: 'Reference must stay within a repeating group' })
       else if (!parts[target].attributes?.id?.required)
