@@ -28,12 +28,12 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@types/node": "25.0.1",
+    "@types/node": "catalog:",
     "@uswds/uswds": "catalog:",
     "@vitest/browser-playwright": "5.0.3",
     "playwright": "1.63.0",
     "playwright-core": "catalog:",
-    "typescript": "5.9.3",
+    "typescript": "catalog:",
     "vitest": "5.0.3"
   }
 }

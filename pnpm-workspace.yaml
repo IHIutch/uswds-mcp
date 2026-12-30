@@ -4,8 +4,10 @@ packages:
 
 catalog:
   '@cfworker/json-schema': 4.1.8
+  '@types/node': ^22.20.8
   '@uswds/uswds': 3.14.0
   'playwright-core': 1.66.0
+  'typescript': ^6.0.3
   'zod': ^4.6.7
 
 allowBuilds:
