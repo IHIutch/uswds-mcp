@@ -56,7 +56,7 @@ The boundary within which a **Part reference** may point. An Accordion panel ID 
 ### Options
 
 **Option binding**:
-The way a component option is expressed on a particular **Anatomy part** in HTML.
+The way a component option is expressed on an **Anatomy part** or a separately declared HTML root. Look up named parts in `parts`. When an option specifies `"part": "root"`, use `root.selector`. For example, Card’s flag class belongs on the outer `.usa-card` element that encloses `.usa-card__container`.
 
 **Class binding**:
 An **Option binding** in which a class represents an enabled option or a particular option value. An Accordion uses one modifier for a border and separate modifiers for the start and end icon positions.
