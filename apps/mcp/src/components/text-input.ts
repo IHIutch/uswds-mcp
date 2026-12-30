@@ -11,7 +11,11 @@ export const textInput = defineComponent({
       required: true,
       elements: ['input'],
       attributes: {
-        id: { required: true, unique: true, labelledBy: 'label' },
+        id: {
+          required: true, unique: true, labelledBy: 'label',
+          // USWDS usa-search.twig labels the search field with a visually hidden label.
+          alternativeLabel: { inputType: 'search', class: 'usa-sr-only' },
+        },
         'aria-describedby': {
           type: 'idrefs',
           requiredTarget: { whenClass: 'usa-input--error', part: 'error' },
@@ -21,7 +25,7 @@ export const textInput = defineComponent({
         'aria-disabled': { values: ['true', 'false'] },
       },
     },
-    label: { selector: '.usa-label', external: true, elements: ['label'], description: 'Set for on the label to the input ID.' },
+    label: { selector: '.usa-label', external: true, elements: ['label'], description: 'Set the label’s for attribute to the input ID. Search fields also accept a label with .usa-sr-only.' },
     hint: { selector: '.usa-hint', external: true, description: 'Reference its ID from aria-describedby.' },
     error: { selector: '.usa-error-message', external: true, description: 'Describe how to correct the error.' },
   },

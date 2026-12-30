@@ -358,8 +358,15 @@ export function validateComponent(spec: ComponentSpec, html: string, scope: Scop
         finding('unique', 'Duplicate ID.', 'Give each instance a distinct ID and update the matching reference.', 'error', other)
       }
       const label = requirement.labelledBy
-      if (label && !labels.get(value)?.some(el => matches(el, label))) {
-        finding('labelledBy', 'No matching label.', `Add a label with ${spec.parts[label].selector} and match its for to this ID.`, incomplete)
+      if (label) {
+        const alternative = requirement.alternativeLabel
+        const extraClass = alternative && attr(node, 'type')?.toLowerCase() === alternative.inputType
+          ? alternative.class : undefined
+        const linked = labels.get(value)?.some(el => matches(el, label) || (extraClass && classes(el).includes(extraClass)))
+        if (!linked) {
+          const selector = spec.parts[label].selector + (extraClass ? ' or .' + extraClass : '')
+          finding('labelledBy', 'No matching label.', `Add a label with ${selector} and match its for to this ID.`, incomplete)
+        }
       }
       if (!requirement.references) continue
       const targetPart = requirement.references.split('.')[0]
