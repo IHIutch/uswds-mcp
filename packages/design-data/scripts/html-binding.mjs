@@ -12,19 +12,22 @@ const attribute = z.union([
 ])
 const partBinding = z.strictObject({
   selector,
+  pseudoElement: z.enum(['::before', '::after']).optional(),
   composedBy: selector.optional(),
   elements: z.array(name).min(1).optional(),
   attributes: z.record(name, attribute).optional(),
-})
+}).refine(part => !part.pseudoElement || !(part.elements || part.attributes || part.composedBy),
+  'A pseudo-element cannot have authored element constraints')
 
 function optionBinding(option, part) {
   if (option.type === 'boolean') return z.union([
-    z.strictObject({ part, class: className }),
+    z.strictObject({ part, class: className, when: z.boolean().optional() }),
     z.strictObject({ part, attribute: name, type: z.literal('presence') }),
   ])
   if (option.type !== 'string' || !option.values?.length) return z.never()
-  const values = z.enum(option.values.map(entry => entry.value))
-  return z.strictObject({ part, classes: z.record(values, className) })
+  const classes = Object.fromEntries(option.values.map(({ value }) =>
+    [value, value === option.default ? className.nullable() : className]))
+  return z.strictObject({ part, classes: z.strictObject(classes) })
 }
 
 function structureRule(contains, names) {
@@ -34,11 +37,24 @@ function structureRule(contains, names) {
     .refine(rule => rule.max === undefined || rule.min <= rule.max, 'Invalid cardinality')
   return z.union([
     z.strictObject({ repeat: z.array(part).min(1), min }),
-    z.strictObject({ children: z.array(child).min(1) }),
+    z.strictObject({ wrapper: selector.optional(), children: z.array(child).min(1) }),
   ]).refine(rule => {
     const keys = rule.repeat ?? rule.children.map(entry => entry.part)
     return new Set(keys).size === keys.length
   }, 'Duplicate child binding')
+}
+
+function checkAuthoredParts({ parts, structure, options }, ctx) {
+  function requireElement(part, path) {
+    if (parts[part].pseudoElement)
+      ctx.addIssue({ code: 'custom', path, message: 'Expected an authored element, got a pseudo-element' })
+  }
+  for (const [parent, rule] of Object.entries(structure)) {
+    requireElement(parent, ['structure', parent])
+    rule.repeat?.forEach((part, i) => requireElement(part, ['structure', parent, 'repeat', i]))
+    rule.children?.forEach(({ part }, i) => requireElement(part, ['structure', parent, 'children', i, 'part']))
+  }
+  for (const [key, option] of Object.entries(options)) requireElement(option.part, ['options', key, 'part'])
 }
 
 // An item includes the repeated siblings and their direct or nested children.
@@ -76,7 +92,7 @@ export function htmlExtensions({ anatomy = [], implementations = [], options = {
     parts: z.record(part, partBinding),
     structure: z.strictObject(Object.fromEntries(parents.map(({ name, contains }) => [name, structureRule(contains, names)]))),
     options: z.strictObject(Object.fromEntries(Object.entries(options).map(([key, option]) => [key, optionBinding(option, part)]))),
-  }).superRefine(checkReferences)
+  }).superRefine(checkAuthoredParts).superRefine(checkReferences)
 
   return z.strictObject({ 'com.uswds-mcp.html': html })
 }

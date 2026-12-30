@@ -117,5 +117,83 @@
       "part": "text",
       "description": "The message and any relevant link."
     }
-  ]
+  ],
+  "$extensions": {
+    "com.uswds-mcp.html": {
+      "implementation": "@uswds/uswds",
+      "parts": {
+        "container": {
+          "selector": ".usa-alert",
+          "elements": [
+            "div"
+          ],
+          "attributes": {
+            "role": {
+              "required": false
+            }
+          }
+        },
+        "icon": {
+          "selector": ".usa-alert__body",
+          "pseudoElement": "::before"
+        },
+        "heading": {
+          "selector": ".usa-alert__heading",
+          "elements": [
+            "h1",
+            "h2",
+            "h3",
+            "h4",
+            "h5",
+            "h6"
+          ]
+        },
+        "text": {
+          "selector": ".usa-alert__text",
+          "elements": [
+            "p"
+          ]
+        }
+      },
+      "structure": {
+        "container": {
+          "wrapper": ".usa-alert__body",
+          "children": [
+            {
+              "part": "heading",
+              "min": 0,
+              "max": 1
+            },
+            {
+              "part": "text",
+              "min": 1,
+              "max": 1
+            }
+          ]
+        }
+      },
+      "options": {
+        "type": {
+          "part": "container",
+          "classes": {
+            "plain": null,
+            "info": "usa-alert--info",
+            "success": "usa-alert--success",
+            "warning": "usa-alert--warning",
+            "error": "usa-alert--error",
+            "emergency": "usa-alert--emergency"
+          }
+        },
+        "isSlim": {
+          "part": "container",
+          "class": "usa-alert--slim"
+        },
+        "hasIcon": {
+          "part": "container",
+          "class": "usa-alert--no-icon",
+          "when": false
+        }
+      }
+    }
+  }
 }
