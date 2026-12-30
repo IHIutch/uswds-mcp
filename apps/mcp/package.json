@@ -14,6 +14,7 @@
     "deploy": "pnpm typecheck && cf deploy",
     "eval": "pnpm generate && node --test evals/live.mjs",
     "eval:v2": "pnpm generate && node evals/v2.mjs",
+    "eval:v2:grounding": "pnpm generate && node evals/grounding-v2.mjs",
     "eval:v2:pairs": "pnpm generate && node evals/trials-v2.mjs",
     "eval:v2:review": "node --env-file-if-exists=../../.env.langfuse --env-file-if-exists=.env.langfuse evals/review-cli-v2.mjs",
     "eval:sync": "node --env-file-if-exists=../../.env.langfuse --env-file-if-exists=.env.langfuse evals/sync.mjs",

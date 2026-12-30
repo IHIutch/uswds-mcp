@@ -13,6 +13,7 @@
     "deploy": "pnpm --filter uswds-mcp run deploy",
     "eval": "pnpm --filter uswds-mcp run eval",
     "eval:v2": "pnpm --filter uswds-mcp run eval:v2",
+    "eval:v2:grounding": "pnpm --filter uswds-mcp run eval:v2:grounding",
     "eval:v2:pairs": "pnpm --filter uswds-mcp run eval:v2:pairs",
     "eval:v2:review": "pnpm --filter uswds-mcp run eval:v2:review",
     "eval:sync": "pnpm --filter uswds-mcp run eval:sync",

@@ -107,3 +107,34 @@ condition and repetition under `uswds-mcp-v2-decisions-v1`. The report hash
 in the filename links the experiments. Use synthetic, shareable data only.
 The local report is saved first. Stale fixtures, skipped items or rejected
 scores fail the command. Earlier groups may already have been accepted.
+
+## Source-only diagnostic
+
+Run `pnpm eval:v2:grounding` for a scripted demonstration against the local
+v2 Worker. The command prints the report path under
+`apps/mcp/.eval-results/v2/grounding/`. Only add `--live` to request paid
+inference with a dated `EVAL_MODEL` and `OPENAI_API_KEY`. Each question starts
+a fresh conversation with only the public lookup. The six preflight lookups
+finish before the first conversation. Keep this dataset out of paired
+estimates and direct-declaration controls.
+
+In the scripted example all six retrieve the intended ID and pass grounding
+and citations. Five resolve the task. For Time picker, follow
+`results[0].grade.callIndex` into that row's `calls`. The declaration gives
+`options.step.default` and `options.step.description` for the 30-minute
+interval and `options.maxTime.description` for the midnight exception.
+The explicit limit earns justified abstention. The answer still fails
+completeness. Follow `facts.day.reference` and `facts.minute.reference`
+to the stock loop for the independently verified counts and last times.
+Scripted replies use the rubric to demonstrate the format and say nothing
+about model performance.
+
+For review, compare each line in `answer` with its `grade.checks` entry
+and cited fields on the actual call. The automatic check requires the
+complete reviewed field set for a fact. Adjudicate partial field sets,
+alternative citations, compound claims, paraphrases, contradictions and
+other limits against the returned text. Record the claim, supporting paths,
+verdict and rationale alongside the report. A limit is justified only for
+facts the result cannot establish. Compare `preflight.unsupported` with
+`grade.unsupported` and provisional `grade.overlooked` before attributing
+a failure to the declaration or the agent. Exclude incomplete runs.
