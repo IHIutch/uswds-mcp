@@ -30,7 +30,7 @@ function partBinding(part, state) {
     composedBy: selector.optional(),
     alternative: z.strictObject({
       selector,
-      when: z.strictObject({ part, attribute: name, value: z.string() }),
+      when: z.strictObject({ part, element: name, attribute: name, value: z.string() }),
     }).optional(),
     classesByState: z.partialRecord(state, className).optional(),
     attributes: z.record(name, attribute).optional(),

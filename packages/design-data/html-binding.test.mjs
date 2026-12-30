@@ -87,26 +87,30 @@ test('Text Input selects the Core control and links its label, including Search'
   assert.equal(parts.label.selector, '.usa-label')
   assert.deepEqual(parts.label.elements, ['label'])
   assert.deepEqual(parts.label.alternative, {
-    selector: '.usa-sr-only', when: { part: 'field', attribute: 'type', value: 'search' },
+    selector: '.usa-sr-only', when: { part: 'field', element: 'input', attribute: 'type', value: 'search' },
   })
   assert.deepEqual(parts.label.attributes.for, { required: true, references: 'field.id', scope: 'component' })
 })
 
 test('Text Input describes either control with an optional hint and the required error alert on error', () => {
   const { parts, structure } = textInput.$extensions[namespace]
-  const hint = textInput.anatomy.find(part => part.name === 'help-text')
+  const anatomy = name => textInput.anatomy.find(part => part.name === name)
+  const hint = anatomy('help-text')
   assert.equal(hint.required, false)
   assert.equal(hint.presentWhen, undefined)
   assert.equal(parts['help-text'].selector, '.usa-hint')
   assert.deepEqual(parts.field.attributes['aria-describedby'], {
     references: ['help-text.id', 'error.id'], separator: 'space', scope: 'component', required: 'when-present',
   })
-  assert.deepEqual(textInput.anatomy.find(part => part.name === 'error').presentWhen.states, ['error'])
+  assert.deepEqual(anatomy('error').presentWhen.states, ['error'])
+  assert.deepEqual(parts.error.elements, ['span'])
   assert.equal(parts.error.selector, '.usa-error-message')
   assert.deepEqual(parts.error.attributes.role, { required: true, value: 'alert' })
   assert.equal(parts.field.classesByState.error, 'usa-input--error')
   assert.equal(parts.label.classesByState.error, 'usa-label--error')
-  assert.deepEqual(textInput.anatomy.find(part => part.name === 'container').presentWhen.states, ['error'])
+  assert.deepEqual(anatomy('container').presentWhen.states, ['error'])
+  assert.deepEqual(parts.container.elements, ['div'])
+  assert.equal(parts.container.selector, '.usa-form-group')
   assert.equal(parts.container.classesByState.error, 'usa-form-group--error')
   assert.deepEqual(structure.container.children.map(({ part, min }) => [part, min]),
     [['label', 1], ['help-text', 0], ['error', 1], ['field', 1]])

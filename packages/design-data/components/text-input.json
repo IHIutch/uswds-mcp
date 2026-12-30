@@ -20,7 +20,7 @@
     },
     {
       "type": "accessibility",
-      "content": "Associate a visible label with the field. Connect error text with aria-describedby and describe the correction in words."
+      "content": "Match the label’s for attribute to the field ID. Use a visible label unless the field is a search input, where a visually hidden label is also allowed. Connect error text with aria-describedby and describe the correction in words."
     }
   ],
   "implementations": [
@@ -148,6 +148,7 @@
             "selector": ".usa-sr-only",
             "when": {
               "part": "field",
+              "element": "input",
               "attribute": "type",
               "value": "search"
             }
