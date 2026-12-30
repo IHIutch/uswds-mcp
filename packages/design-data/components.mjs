@@ -11,7 +11,11 @@ export const components = Object.fromEntries(
     assert.equal(file, `${component.name}.json`)
     assert.equal(component.$id, 'https://uswds-mcp.com/design-data/components/' + file)
     assert.equal(component.$schema, schemas.get('component').$id)
-    assert.ok(!('$extensions' in component), file)
+    if (component.name === 'accordion') {
+      assert.deepEqual(Object.keys(component.$extensions ?? {}), ['com.uswds-mcp.html'], file)
+    } else {
+      assert.ok(!('$extensions' in component), file)
+    }
     return [component.name, component]
   }),
 )
