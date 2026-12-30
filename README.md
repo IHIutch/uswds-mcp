@@ -116,6 +116,8 @@ report. A new run with the same seed and cases reproduces the order.
 
 ### Blind v2 decision review
 
+See the [six-case pilot plan](apps/mcp/evals/pilot-v2.md) for the frozen run and review status.
+
 Run `pnpm eval:v2:pairs --decisions --seed demo` to rehearse all six reviewed
 questions offline. This uses scripted reference replies, so ties are expected.
 Follow the [blind grading and replay instructions](apps/mcp/evals/decisions-v2.md)
