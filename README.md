@@ -114,6 +114,13 @@ errors halt the run. Interrupted attempts and infrastructure failures stay in
 the history when their IDs are retried with a fresh budget. Run one writer per
 report. A new run with the same seed and cases reproduces the order.
 
+### Blind v2 decision review
+
+Run `pnpm eval:v2:pairs --decisions --seed demo` to rehearse all six reviewed
+questions offline. This uses scripted reference replies, so ties are expected.
+Follow the [blind grading and replay instructions](apps/mcp/evals/decisions-v2.md)
+to prepare a packet, compare saved answers and optionally upload to Langfuse.
+
 ### Langfuse experiments
 
 The evaluation scripts read `.env.langfuse` from the workspace root or `apps/mcp` and write reports under `apps/mcp/.eval-results/`. Use `pnpm eval:cloud` to run synthetic agent prompts and compare traces and scores across runs in Langfuse. See the [eval baseline](apps/mcp/evals/baseline.md) for example results.

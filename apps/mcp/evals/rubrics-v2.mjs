@@ -88,7 +88,7 @@ export const decisions = [
     limit: 'Checkboxes allow multiple selections',
   },
   {
-    component: 'data-visualizations',
+    component: 'data-visualizations', premise: 'guidance',
     prompt: 'Which built-in USWDS chart should I instantiate for a bar chart? How do I make its takeaway and data available?',
     facts: {
       guidance: fact('USWDS provides guidance only', 'There is no packaged chart component', stock('') + ' (no chart package)' + ' and ' + charts, {
