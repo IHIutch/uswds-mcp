@@ -627,7 +627,18 @@ async function checkInteractive(client, page, component) {
   for (const exampleId of api.examples) {
     const { html, setup } = await call('get_example', { exampleId })
     assert.match(setup.join(' '), /uswds.min.js/)
-    await render(page, html)
+    await render(page, html, async () => {
+      if (component !== 'modal') return
+      const { root, parts, structure, options } = declarations.modal.$extensions['com.uswds-mcp.html']
+      const dialog = page.locator(parts[root].selector)
+      const content = parts[root].selector + ' > ' + structure[root].wrapper
+      const main = content + ' > ' + structure[root].children[0].wrapper
+      const forced = exampleId === 'forced-action'
+      assert.equal(await dialog.getAttribute(options.isForcedAction.attribute) !== null, forced)
+      assert.equal(await dialog.and(page.locator('.' + options.isLarge.class)).count(), exampleId === 'large' ? 1 : 0)
+      assert.equal(await page.locator(content + ' > ' + parts.close.selector).count(), forced ? 0 : 1)
+      assert.equal(await page.locator(main + ' > ' + parts.footer.selector + ' [data-close-modal]').count(), 2)
+    })
     const trigger = page.locator(api.parts.trigger.selector)
     const target = page.locator('#' + await trigger.getAttribute('aria-controls'))
     assert.equal(await target.count(), 1)

@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { components } from './components.mjs'
 import { htmlExtensions } from './scripts/html-binding.mjs'
@@ -53,9 +52,9 @@ test('Modal groups the heading, Prose and footer inside main with Close as its s
   assert.deepEqual(parts.close.attributes['aria-label'], { required: true })
 })
 
-test('standard, large and forced-action Modal examples keep footer actions independent of Close', () => {
+test('large and forced-action Modal modifiers leave the footer actions independent of Close', () => {
   const { root, parts, structure, options } = modal.$extensions[namespace]
-  assert.equal(options.isLarge.part, root)
+  assert.deepEqual(options.isLarge, { part: root, class: 'usa-modal--lg' })
   assert.deepEqual(options.isForcedAction, { part: root, attribute: 'data-force-action', type: 'presence' })
   assert.deepEqual(parts[root].attributes['data-force-action'], { required: false })
   assert.deepEqual(structure.footer.children, [{ part: 'button-group', min: 1, max: 1 }])
@@ -64,15 +63,6 @@ test('standard, large and forced-action Modal examples keep footer actions indep
   assert.equal(item.wrapper, '.usa-button-group__item')
   assert.equal(item.min, 1)
   assert.equal(item.max, undefined)
-  const close = modal.anatomy.find(part => part.name === 'close')
-  for (const variant of ['', '~large', '~forced-action']) {
-    const file = 'node_modules/@uswds/uswds/packages/usa-modal/src/content/usa-modal' + variant + '.json'
-    const example = JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'))
-    assert.equal(example.modifier === options.isLarge.class, variant === '~large')
-    assert.equal(example.describedby, example.description.id)
-    assert.equal(Boolean(example.close_button), (example.forced ?? false) === close.presentWhen.options.isForcedAction)
-    assert.ok(example.footer.length >= item.min)
-  }
   assert.deepEqual(item.children, [{
     selector: '[data-close-modal]', elements: ['button'], min: 1, max: 1,
     attributes: { type: { required: true, value: 'button' } },
@@ -154,6 +144,14 @@ function rejectBinding(component, edit, path) {
   assert.equal(result.success, false)
   assert.ok(result.error.issues.some(issue => issue.path.join('.').startsWith(namespace + '.' + path)), result.error.message)
 }
+
+test('the root reference must cover every allowed opener element', () => {
+  const input = structuredClone(modal.$extensions)
+  const { trigger } = input[namespace].external
+  trigger.attributes['aria-controls'].on = ['a', 'button']
+  assert.deepEqual(htmlExtensions(modal).parse(input), input)
+  rejectBinding(modal, b => { b.external.trigger.attributes['aria-controls'].on = ['a'] }, 'external.trigger.attributes')
+})
 
 test('reject dangling or misdirected Modal openers and invalid attribute selectors', () => {
   const path = 'external.trigger.attributes.aria-controls'

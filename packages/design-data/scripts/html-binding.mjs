@@ -96,9 +96,8 @@ function checkAuthoredParts({ root, parts, structure, options }, anatomy, ctx) {
   }
 }
 
-function requiresId(binding) {
-  const id = binding?.attributes?.id
-  return id?.required && (!id.on || binding.elements?.every(element => id.on.includes(element)))
+function requiredOnAllElements(binding, rule) {
+  return rule?.required && (!rule.on || binding.elements?.every(element => rule.on.includes(element)))
 }
 
 // An item includes the repeated siblings and their direct or nested children.
@@ -130,7 +129,7 @@ function checkReferences({ root, parts, structure, external = {} }, ctx) {
         ctx.addIssue({ code: 'custom', path, message: 'External controls must reference the HTML root' })
       else if (rule.scope !== scope || items.get(owner) !== items.get(target))
         ctx.addIssue({ code: 'custom', path, message: 'Reference outside its ' + rule.scope + ' scope' })
-      else if (!requiresId(parts[target]))
+      else if (!requiredOnAllElements(parts[target], parts[target]?.attributes?.id))
         ctx.addIssue({ code: 'custom', path: ['parts', target, 'attributes', 'id'], message: 'Reference target must require an ID' })
     }
   }
@@ -142,7 +141,7 @@ function checkReferences({ root, parts, structure, external = {} }, ctx) {
   }
   for (const [key, binding] of Object.entries(external)) {
     checkAttributes(binding, undefined, ['external', key])
-    if (!Object.values(binding.attributes ?? {}).some(rule => rule.references && rule.required && !rule.on))
+    if (!Object.values(binding.attributes ?? {}).some(rule => rule.references && requiredOnAllElements(binding, rule)))
       ctx.addIssue({ code: 'custom', path: ['external', key, 'attributes'], message: 'Require a root reference on every external control' })
   }
 }
