@@ -76,3 +76,7 @@ These counts measure calls. A coverage or styling view can be routine, and an un
 With `OPENAI_API_KEY` set, run `pnpm eval` to run synthetic agent prompts and save a JSON report in `apps/mcp/.eval-results/`. Set `EVAL_CASE=wait` to run one case. See the [eval baseline](apps/mcp/evals/baseline.md) for example results.
 
 Run `pnpm eval:rescore .eval-results/<report.json>` from the workspace root to apply current grading rules to a saved report without calling the model. The report path is relative to `apps/mcp`, or you can pass an absolute path.
+
+Run `pnpm eval:v2` to check all component declarations and invalid requests over MCP with Promptfoo. It starts a local Worker by default. Set `EVAL_MCP_URL` to point it at another deployment with a read-only `get_component` tool.
+
+Run `pnpm eval:validation --live` with `OPENAI_API_KEY` to compare static Accordion markup reviews with and without MCP lookup. Reports are written to `apps/mcp/.eval-results/`. Use `pnpm eval:validation --replay FILE` to score a report offline. Paths are relative to `apps/mcp`, or you can pass an absolute path.

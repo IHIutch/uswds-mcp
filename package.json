@@ -23,6 +23,8 @@
     "check:adobe": "pnpm --filter uswds-design-data run check:adobe",
     "check:upstream": "pnpm --filter uswds-design-data run check:upstream",
     "check:cli": "pnpm --filter uswds-design-data run check:cli",
-    "check:mcp": "pnpm --filter uswds-mcp run check"
+    "check:mcp": "pnpm --filter uswds-mcp run check",
+    "eval:v2": "pnpm --filter uswds-mcp run eval:v2",
+    "eval:validation": "pnpm --filter uswds-mcp run eval:validation"
   }
 }
