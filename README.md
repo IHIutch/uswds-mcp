@@ -6,7 +6,7 @@ An agent can look up examples rendered from USWDS templates, find Sass settings,
 
 ## Try it
 
-Add `https://uswds-mcp.com/mcp` to your MCP client as a Streamable HTTP server. You can connect without an account or API key. Follow the [setup examples for Codex, Claude Code, and VS Code](https://uswds-mcp.com/guide#connect-your-client), then try this prompt.
+Add `https://uswds-mcp.com/mcp` to a Streamable HTTP client that supports MCP `2026-07-28`. You can connect without an account or API key. Follow the [setup examples for Codex, Claude Code, and VS Code](https://uswds-mcp.com/guide#connect-your-client), then try this prompt.
 
 > Show me a bordered USWDS accordion and explain how to let people open more than one section at a time.
 
@@ -53,7 +53,7 @@ After a data change, run `pnpm generate`, review the generated reference and run
 
 ### PostHog MCP Analytics
 
-Set `POSTHOG_PROJECT_TOKEN` to send tool calls and feedback to PostHog. The PostHog SDK instruments individual MCP requests. Legacy batches still run and are excluded from automatic tracking. Tool arguments and results are excluded from events. See [what gets recorded](apps/mcp/src/analytics.ts) and [how I use it](apps/mcp/docs/about.md).
+Set `POSTHOG_PROJECT_TOKEN` to send tool calls and feedback to PostHog. The PostHog SDK instruments individual MCP requests. Tool arguments and results are excluded from events. See [what gets recorded](apps/mcp/src/analytics.ts) and [how I use it](apps/mcp/docs/about.md).
 
 Each `$mcp_tool_call` that returns a feedback hint includes a `feedbackOpportunity` property. Use this PostHog SQL query to count those responses alongside submitted reports over the last seven days.
 

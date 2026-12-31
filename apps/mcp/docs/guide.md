@@ -6,7 +6,7 @@ description: Configure a Streamable HTTP client for the hosted USWDS MCP server,
 
 # Getting started
 
-Any MCP client that supports Streamable HTTP can connect to the hosted server without a separate package or account.
+The hosted server requires a Streamable HTTP client that supports MCP `2026-07-28`. You can connect without a separate package or account.
 
 Use `https://uswds-mcp.com/mcp` for the examples and validation tools below. To read component declarations, add `https://uswds-mcp.com/mcp/v2` as a separate server and [try the Button lookup](/design-data#look-up-a-button).
 

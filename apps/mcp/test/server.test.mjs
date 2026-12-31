@@ -3,8 +3,7 @@ import test from 'node:test'
 import { checkValidation } from '../scripts/check-validation.mjs'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { Client } from '@modelcontextprotocol/sdk/client/index.js'
-import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
+import { connectMcp } from '../scripts/mcp-client.mjs'
 import { chromium } from 'playwright-core'
 import Twig from 'twig'
 import { components as declarations } from 'uswds-design-data/components'
@@ -28,8 +27,7 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
     await server.listen()
     endpoint = new URL('/mcp', server.resolvedUrls.local[0])
     await t.test('v2 discovers and reads the plain declarations with one read-only tool', async t => {
-      const client = new Client({ name: 'design-data', version: '1' })
-      await client.connect(new StreamableHTTPClientTransport(new URL('/mcp/v2', endpoint)))
+      const client = await connectMcp(new URL('/mcp/v2', endpoint), 'design-data')
       t.after(() => client.close())
       const { tools } = await client.listTools()
       assert.deepEqual(tools.map(tool => tool.name), ['get_component'])
@@ -48,9 +46,7 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
       }
     })
   }
-  const client = new Client({ name: 'smoke', version: '1' })
-  const transport = new StreamableHTTPClientTransport(new URL(endpoint))
-  await client.connect(transport)
+  const client = await connectMcp(endpoint, 'smoke')
   t.after(() => client.close())
   const choices = await checkTools(client)
   // A hosted smoke run must never put a test report into production analytics.
