@@ -9,7 +9,7 @@ The tools on this page use `/mcp`. For component declarations, use [`get_compone
 
 The first five tools retrieve reference material. Only `validate_component` accepts HTML. The optional `send_feedback` tool records a structured report in one call.
 
-All tools accept an optional `llm_model` ID. Read-only tools also accept a short `context` for analytics, such as `Review accordion accessibility`. [See what gets recorded and how to opt out](/about).
+When PostHog analytics is enabled, the SDK advertises optional `llm_model` and `context` fields, such as `Review accordion accessibility`. [See what gets recorded and how to opt out](/about).
 
 ## list_components
 

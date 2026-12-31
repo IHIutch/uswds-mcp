@@ -53,7 +53,7 @@ After a data change, run `pnpm generate`, review the generated reference and run
 
 ### PostHog MCP Analytics
 
-Set `POSTHOG_PROJECT_TOKEN` to send tool calls and feedback to PostHog. Tracking starts in the tool handler, so calls that H3 rejects during input validation are missing from analytics. See [what gets recorded](apps/mcp/src/analytics.ts) and [how I use it](apps/mcp/docs/about.md).
+Set `POSTHOG_PROJECT_TOKEN` to send tool calls and feedback to PostHog. The PostHog SDK instruments individual MCP requests. Legacy batches still run and are excluded from automatic tracking. Tool arguments and results are excluded from events. See [what gets recorded](apps/mcp/src/analytics.ts) and [how I use it](apps/mcp/docs/about.md).
 
 Each `$mcp_tool_call` that returns a feedback hint includes a `feedbackOpportunity` property. Use this PostHog SQL query to count those responses alongside submitted reports over the last seven days.
 

@@ -3,7 +3,6 @@ import test from 'node:test'
 import { checkValidation } from '../scripts/check-validation.mjs'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { decodeSessionId } from '@posthog/mcp'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { chromium } from 'playwright-core'
@@ -53,18 +52,12 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
   const transport = new StreamableHTTPClientTransport(new URL(endpoint))
   await client.connect(transport)
   t.after(() => client.close())
-  if (!process.env.MCP_URL) {
-    const identity = decodeSessionId(transport.sessionId)
-    assert.equal(identity?.clientName, 'smoke')
-    assert.equal(identity?.clientVersion, '1')
-  }
   const choices = await checkTools(client)
   // A hosted smoke run must never put a test report into production analytics.
   if (!process.env.MCP_URL) {
     const report = { kind: 'missing', topic: 'component', component: 'date-picker', impact: 'blocked' }
     await t.test('one structured call records feedback without extra client capabilities', async () => {
       const send = args => client.callTool({ name: 'send_feedback', arguments: args })
-      assert.ok((await send({ ...report, llm_model: 'gpt-5.4' })).structuredContent.accepted)
       const response = await send(report)
       assert.equal(response.isError, false)
       assert.equal(response.structuredContent.accepted, true)
@@ -374,20 +367,6 @@ async function checkTools(client) {
     assert.equal(tool.annotations.title, tool.title)
     assert.equal(tool.annotations.destructiveHint, false)
     assert.equal(tool.annotations.openWorldHint, tool.name === 'send_feedback')
-  }
-  if (!process.env.MCP_URL) {
-    for (const tool of tools) {
-      assert.equal(tool.inputSchema.properties.llm_model.type, 'string')
-      if (tool.name !== 'send_feedback') assert.equal(tool.inputSchema.properties.context.type, 'string')
-      assert.ok(!tool.inputSchema.required?.some(key => key === 'context' || key === 'llm_model'))
-    }
-    for (const [name, args] of [['list_components', {}], ['get_component_api', { component }],
-      ['validate_component', { component, html: '<div></div>' }]]) {
-      const plain = await call(name, args)
-      const annotated = await client.callTool({ name, arguments: { ...args, context: 'PRIVATE', llm_model: 'test-model' },
-        _meta: { 'x-codex-turn-metadata': { model: 'gpt-5.4' } } })
-      assert.deepEqual(annotated, plain)
-    }
   }
   const feedback = tools.find(tool => tool.name === 'send_feedback')
   assert.deepEqual(feedback.inputSchema.required.sort(), ['kind', 'topic'])

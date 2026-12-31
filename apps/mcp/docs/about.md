@@ -9,15 +9,13 @@ USWDS MCP is a free, open-source personal project. You can [review the analytics
 
 ## What I collect
 
-I use PostHog to see which tools people use and where they get stuck. It keeps tool inputs, results, errors and feedback for one year. Calls can include a task summary, client and model details, and a session ID that groups related calls. If the agent omits the task summary or leaves it blank, the server infers one from the tool name and any recognized component ID. I may keep de-identified examples as regression tests.
-
-**PostHog can receive the HTML you submit**, including text and form values. Please leave out secrets, personal information and private code.
+I use PostHog to see which tools people use and where they get stuck. It keeps tool names, outcomes, finding rule IDs and feedback for one year. Calls can include a recognized component ID, a task summary, client and model details, and a session ID that groups related calls. PostHog does not receive tool arguments or results, including submitted HTML. Keep private details out of task summaries.
 
 Cloudflare keeps server logs and traces for up to seven days.
 
 ## How to opt out
 
-Connect to `https://uswds-mcp.com/mcp?analytics=off` to skip automatic PostHog tracking. You can still submit feedback with `send_feedback`.
+Connect to `https://uswds-mcp.com/mcp?analytics=off` to skip automatic PostHog tracking. Use `https://uswds-mcp.com/mcp/v2?analytics=off` for the design data endpoint. You can still submit feedback with `send_feedback` on `/mcp`.
 
 For private HTML, [run the server locally](/guide#run-locally) or [review your template locally](/workflows#review-a-private-template).
 
