@@ -1,3 +1,4 @@
+import { parseFragment, serialize } from 'parse5'
 import { lookup } from '../../src/components/index.ts'
 import { validateComponent } from '../../src/validate.ts'
 
@@ -75,6 +76,10 @@ export function score(task, { answer, failure }) {
   }
   const lines = cases[task].split('\n')
   lines[1] = review.replacement
-  return validateComponent(lookup('accordion').spec, lines.join('\n'), 'document').valid
-    ? [] : ['Repair did not pass static validation']
+  if (!validateComponent(lookup('accordion').spec, lines.join('\n'), 'document').valid) {
+    return ['Repair did not pass static validation']
+  }
+  const repairedLine = serialize(parseFragment(review.replacement))
+  const expectedLine = serialize(parseFragment(valid.split('\n')[1]))
+  return repairedLine === expectedLine ? [] : ['Repair changed unrelated markup or content']
 }

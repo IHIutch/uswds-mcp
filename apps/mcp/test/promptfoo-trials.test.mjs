@@ -23,3 +23,11 @@ test('a malformed tool call fails one model trial and the next trial still runs'
   })
   assert.deepEqual(score('missing', next), [])
 })
+
+test('a repair must preserve unrelated markup and text', () => {
+  const correctLine = cases.valid.split('\n')[1]
+  const review = replacement => ({ answer: JSON.stringify({ valid: false, replacement }) })
+  assert.deepEqual(score('mismatch', review(correctLine)), [])
+  assert.deepEqual(score('mismatch', review(correctLine.replace('Help', 'Delete account'))),
+    ['Repair changed unrelated markup or content'])
+})
