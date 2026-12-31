@@ -132,3 +132,46 @@ for (const [description, edit, path] of [
   }, 'parts.field.attributes.id'],
   ['an optional error ID', b => { b.parts.error.attributes.id.required = false }, 'parts.error.attributes.id'],
 ]) rejectsBinding(textInput, description, edit, path)
+
+const radio = components.radio
+
+test('each standard Radio option pairs its input and label inside one shared group', () => {
+  const { root, group, parts } = radio.$extensions[namespace]
+  assert.equal(root.selector, '.usa-radio')
+  assert.deepEqual(root.elements, ['div'])
+  assert.deepEqual(root.children, [
+    { part: 'control', min: 1, max: 1 },
+    { part: 'label', min: 1, max: 1 },
+  ])
+  assert.equal(parts.control.selector, '.usa-radio__input')
+  assert.deepEqual(parts.control.elements, ['input'])
+  assert.deepEqual(parts.control.attributes.type, { required: true, value: 'radio' })
+  for (const key of ['id', 'name', 'value']) assert.deepEqual(parts.control.attributes[key], { required: true })
+  assert.deepEqual(parts.control.attributes.checked, { required: false })
+  assert.equal(parts.label.selector, '.usa-radio__label')
+  assert.deepEqual(parts.label.elements, ['label'])
+  assert.deepEqual(parts.label.attributes.for, { required: true, references: 'control.id', scope: 'component' })
+  assert.equal(group.selector, '.usa-fieldset')
+  assert.deepEqual(group.elements, ['fieldset'])
+  assert.deepEqual(group.legend, { selector: '.usa-legend', elements: ['legend'] })
+  assert.deepEqual(group.sharedAttribute, { part: 'control', attribute: 'name' })
+})
+
+test('Radio tiles modify the input and optionally describe the choice inside its label', () => {
+  const { options, parts, structure } = radio.$extensions[namespace]
+  assert.equal(radio.options.isTile.default, false)
+  assert.deepEqual(options.isTile, { part: 'control', class: 'usa-radio__input--tile' })
+  assert.deepEqual(structure.label.children, [{ part: 'description', min: 0, max: 1 }])
+  // USWDS 3.14.0 usa-radio--tile.twig uses the checkbox class on the second choice.
+  assert.deepEqual(parts.description, { selector: '.usa-checkbox__label-description', elements: ['span'] })
+})
+
+for (const [description, edit, path] of [
+  ['a dangling Radio label', b => { b.parts.label.attributes.for.references = 'missing.id' }, 'parts.label.attributes.for'],
+  ['group scope on a Radio label', b => { b.parts.label.attributes.for.scope = 'group' }, 'parts.label.attributes.for'],
+  ['item scope on a Radio label', b => { b.parts.label.attributes.for.scope = 'item' }, 'parts.label.attributes.for'],
+  ['an unknown tile owner', b => { b.options.isTile.part = 'unknown' }, 'options.isTile'],
+  ['a nested description at the root', b => { b.root.children[1].part = 'description' }, 'root.children.1.part'],
+  ['a missing shared attribute', b => delete b.parts.control.attributes.name, 'group.sharedAttribute.attribute'],
+  ['an optional shared attribute', b => { b.parts.control.attributes.name.required = false }, 'group.sharedAttribute.attribute'],
+]) rejectsBinding(radio, description, edit, path)

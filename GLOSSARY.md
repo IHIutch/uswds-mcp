@@ -13,6 +13,8 @@ _Avoid_: Schema (the rules for writing a declaration)
 **Component instance**:
 One occurrence of a component in a document. An Accordion with three sections is one instance with three **Items**.
 
+In the [USWDS Radio example](https://github.com/uswds/uswds/blob/v3.14.0/packages/usa-radio/src/usa-radio.twig), each `.usa-radio` is the `root` of one instance. Its label points to that instance’s input. The enclosing `group` describes the fieldset and its legend once for the question. The input attribute named by `group.sharedAttribute` has the same value across those instances.
+
 **Anatomy part**:
 A named piece of a component, such as the heading, trigger, or content of an Accordion. A part can be visually absent while its HTML element remains in the document.
 _Avoid_: DOM node, selector
