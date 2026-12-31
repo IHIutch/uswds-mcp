@@ -10,7 +10,7 @@ Any MCP client that supports Streamable HTTP can connect to the hosted server wi
 
 Use `https://uswds-mcp.com/mcp` for the examples and validation tools below. To read component declarations, add `https://uswds-mcp.com/mcp/v2` as a separate server and [try the Button lookup](/design-data#look-up-a-button).
 
-The hosted `/mcp` endpoint records [tool calls, including submitted HTML](/about), in PostHog. To opt out, use `https://uswds-mcp.com/mcp?analytics=off` in the examples below.
+The hosted `/mcp` endpoint records [tool usage and outcomes](/about) in PostHog. To opt out, use `https://uswds-mcp.com/mcp?analytics=off` in the examples below.
 
 ## Connect your client
 
