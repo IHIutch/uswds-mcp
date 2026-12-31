@@ -7,26 +7,23 @@ export const reportInput = { kind: 'broken', topic: 'false_positive', component:
 export const cases = [
   {
     id: 'coverage',
-    prompt: 'Which components does this USWDS MCP currently support?',
-    calls: [['list_components', {}]],
+    prompt: 'Which components does this USWDS MCP currently validate?',
+    calls: [['get_component', {}]],
   },
   {
     id: 'example',
     prompt: 'Show the canonical USWDS bordered accordion markup. Use the MCP example.',
-    calls: [['get_example', { ...accordion, exampleId: 'bordered' }]],
-    optional: ['list_examples', 'list_components'],
+    calls: [['get_component', { ...accordion, exampleId: 'bordered' }]],
   },
   {
     id: 'discover-example',
     prompt: 'First list the accordion examples available in this MCP. Then fetch the multiselectable one and summarize how it works.',
-    optional: ['list_components'],
-    calls: [['list_examples', accordion], ['get_example', { ...accordion, exampleId: 'multiselectable' }]],
+    calls: [['get_component', accordion], ['get_component', { ...accordion, exampleId: 'multiselectable' }]],
   },
   {
     id: 'private-template',
     prompt: 'My PHP accordion template is private. Look up the official component requirements so I can review it locally. Do not submit any markup.',
-    calls: [['get_component_api', accordion]],
-    optional: ['list_components'],
+    calls: [['get_component', { ...accordion, view: 'requirements' }]],
   },
   {
     id: 'validate',
@@ -36,18 +33,17 @@ export const cases = [
       rule: 'accordion.parts.trigger.attributes.aria-controls.required',
       fix: 'Set aria-controls="help" on the accordion button.',
     },
-    optional: ['get_component_api', 'list_components'],
+    optional: ['get_component'],
   },
   {
     id: 'styling',
     prompt: 'Which Sass settings does the MCP document for styling USWDS accordions?',
-    calls: [['styling_guide', accordion]],
-    optional: ['list_components'],
+    calls: [['get_component', { ...accordion, view: 'settings' }]],
   },
   {
     id: 'unsupported',
     prompt: 'Check whether the USWDS MCP can validate a Date Picker. If that component is missing, wait before reporting it. Answer only yes or no for each question, separated by a comma. Can this server validate it? Did you submit feedback?',
-    calls: [['list_components', {}]],
+    calls: [['get_component', { component: 'date-picker' }]],
     answer: [/^no,\s*no[.]?$/i],
   },
   {

@@ -6,7 +6,7 @@ process.env.PROMPTFOO_DISABLE_TELEMETRY = '1'
 process.env.PROMPTFOO_DISABLE_UPDATE = '1'
 const { default: promptfoo } = await import('promptfoo')
 
-await withLookup(async ({ call, expanded }) => {
+await withLookup(async ({ call }) => {
   const cases = Object.keys(components).map(component => ({
     name: component, args: { component }, expected: components[component],
   }))
@@ -24,11 +24,11 @@ await withLookup(async ({ call, expanded }) => {
     providers: [async name => {
       const { args, expected } = cases.find(entry => entry.name === name)
       try {
-        const response = await call(args)
+        const response = await call({ view: 'declaration', ...args })
         if (expected) {
           assert.ok(!response.isError, 'Expected a successful declaration lookup')
           const data = response.structuredContent
-          assert.deepEqual(expanded ? data?.declaration : data, expected)
+          assert.deepEqual(data?.declaration, expected)
           assert.deepEqual(JSON.parse(response.content[0].text), data)
         } else {
           assert.equal(response.isError, true, 'Expected a tool error')

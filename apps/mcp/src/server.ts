@@ -15,7 +15,7 @@ function readOnlyTool(title: string) {
   }
 }
 
-const component = z.string().describe('Component ID from list_components')
+const component = z.string().describe('USWDS component ID, such as accordion')
 
 function reply(data: Record<string, unknown>, isError = false) {
   const result = { version, ...data }
@@ -26,90 +26,80 @@ function reply(data: Record<string, unknown>, isError = false) {
   }
 }
 
-const listComponents = defineTool({
-  name: 'list_components',
-  ...readOnlyTool('List supported USWDS components'),
-  description: 'List all components this server can validate. Only listed components are supported. Use send_feedback for gaps in coverage.',
-  inputSchema: z.strictObject({}),
-  handler: () => reply({
-    coverage: 'Only the components listed here can be validated by this server.',
-    components,
-    feedbackHint,
+const componentIds = Object.keys(declarations).sort()
+const validationComponents = components.map(({ id }) => id)
+const getComponent = defineTool({
+  name: 'get_component',
+  ...readOnlyTool('Look up a USWDS component'),
+  description: 'Get a component overview, available example IDs and HTML validation coverage. Omit component to list the catalog and validation coverage. Request one example by ID or choose the declaration, markup requirements, or Sass settings. Use send_feedback for missing capabilities.',
+  inputSchema: z.strictObject({
+    component: component.optional(),
+    exampleId: z.string().describe('Return only this official example, such as bordered for accordion.').optional(),
+    view: z.enum(['declaration', 'requirements', 'settings'])
+      .describe('Include the full design declaration, markup and manual review requirements, or Sass settings. Omit for an overview.').optional(),
   }),
-})
-
-function referenceTool(
-  name: string,
-  title: string,
-  description: string,
-  select: (record: NonNullable<ReturnType<typeof lookup>>) => Record<string, unknown>,
-) {
-  return defineTool({
-    name,
-    ...readOnlyTool(title),
-    description,
-    inputSchema: z.strictObject({ component }),
-    handler: ({ component }) => {
-      const record = lookup(component)
-      return record ? reply(select(record)) : reply({ error: 'Unknown component', components, feedbackHint }, true)
-    },
-  })
-}
-
-const listExamples = referenceTool(
-  'list_examples',
-  'List USWDS component examples',
-  'List available USWDS example IDs and how their behavior differs. Use send_feedback for missing variations.',
-  ({ choices }) => ({ examples: choices }),
-)
-
-const getExample = defineTool({
-  name: 'get_example',
-  ...readOnlyTool('Get USWDS example HTML'),
-  description: 'Return rendered USWDS HTML, source paths and setup for an ID from list_examples. Use send_feedback for problems with an example.',
-  inputSchema: z.strictObject({ component, exampleId: z.string() }),
-  handler: ({ component, exampleId }) => {
-    const record = lookup(component)
-    if (!record) return reply({ error: 'Unknown component', components, feedbackHint }, true)
-    const example = record.examples.find(item => item.id === exampleId)
-    if (!example) return reply({ error: 'Unknown example', examples: record.choices, feedbackHint }, true)
-    const setup = [
-      'Load dist/css/uswds.min.css. Keep dist/img and dist/fonts alongside dist/css.',
-      ...record.spec.setup,
-    ]
-    if (record.spec.javascript.required) {
-      setup.unshift('Load dist/js/uswds-init.min.js in the head before CSS and dist/js/uswds.min.js before closing body.')
+  handler: ({ component, exampleId, view }) => {
+    const catalog = { components: componentIds, validationComponents }
+    if (component === undefined) {
+      if (exampleId !== undefined || view) return reply({ error: 'Supply a component to request an example or detail view.' }, true)
+      return reply(catalog)
     }
-    return reply({ ...example, source, setup })
+    if (!Object.hasOwn(declarations, component)) return reply({ error: 'Unknown component', ...catalog, feedbackHint }, true)
+
+    const declaration = declarations[component as keyof typeof declarations]
+    const record = lookup(component)
+    const overview = {
+      component,
+      description: declaration.description,
+      documentation: declaration.meta.documentationUrl,
+      declarationUrl: declaration.$id,
+      canValidate: !!record,
+    }
+    const choices = record?.choices ?? []
+    const example = record?.examples.find(item => item.id === exampleId)
+    if (exampleId !== undefined && !example) return reply({ ...overview, error: 'Unknown example', examples: choices, feedbackHint }, true)
+
+    const result: Record<string, unknown> = { ...overview }
+    if (example && record) {
+      const setup = [
+        'Load dist/css/uswds.min.css. Keep dist/img and dist/fonts alongside dist/css.',
+        ...record.spec.setup,
+      ]
+      if (record.spec.javascript.required) {
+        setup.unshift('Load dist/js/uswds-init.min.js in the head before CSS and dist/js/uswds.min.js before closing body.')
+      }
+      result.example = { ...example, source, setup }
+    } else {
+      result.examples = choices
+    }
+
+    if (view === 'declaration') result.declaration = declaration
+    if (view === 'requirements' && record) {
+      result.requirements = { ...record.spec, source, sources: record.sources }
+    }
+    if (view === 'settings' && record) {
+      const { spec, sources, settings, unsupported } = record
+      result.styling = {
+        source,
+        sources: { defaults: sources.defaults, styles: sources.styles },
+        settings,
+        unsupported,
+        scope: 'Defaults show Sass values. The unsupported list names USWDS settings this tool does not document. This tool cannot inspect your CSS build.',
+      }
+      if (unsupported.length) result.feedbackHint = feedbackHint
+    }
+    if (!record) {
+      result.feedbackHint = feedbackHint
+      if (view === 'requirements' || view === 'settings') result.unavailable = view
+    }
+    return reply(result)
   },
 })
-
-const getComponentApi = referenceTool(
-  'get_component_api',
-  'Get USWDS component requirements',
-  'Get pinned USWDS requirements, current official guidance links and manual review steps for HTML or PHP templates. Send only the component ID. Use send_feedback for missing or unclear guidance.',
-  ({ spec, sources, choices }) => ({ ...spec, component: spec.name, source, sources, examples: choices.map(item => item.id) }),
-)
-
-const stylingGuide = referenceTool(
-  'styling_guide',
-  'Look up USWDS Sass settings',
-  'Look up USWDS Sass settings by component, including defaults, affected parts and token families. Use send_feedback for gaps in styling guidance.',
-  ({ spec, sources, settings, unsupported }) => ({
-    component: spec.name,
-    source,
-    sources: { defaults: sources.defaults, styles: sources.styles },
-    settings,
-    unsupported,
-    ...(unsupported.length ? { feedbackHint } : {}),
-    scope: 'Defaults show Sass values. The unsupported list names USWDS settings this tool does not document. This tool cannot inspect your CSS build.',
-  }),
-)
 
 const validate = defineTool({
   name: 'validate_component',
   ...readOnlyTool('Validate USWDS component HTML'),
-  description: 'Check rendered USWDS HTML and return findings, official guidance links and manual checks. This sends the supplied markup to the MCP server. Only send shareable HTML with user permission. For private templates use get_component_api and review locally. Use send_feedback for errors in the validator itself.',
+  description: 'Check rendered USWDS HTML and return findings, official guidance links and manual checks. This sends the supplied markup to the MCP server. Only send shareable HTML with user permission. For private templates use get_component with the requirements view and review locally. Use send_feedback for errors in the validator itself.',
   inputSchema: z.strictObject({
     component: component.describe(`Only these component IDs can be validated: ${components.map(c => c.id).join(', ')}. All other IDs are unsupported.`),
     html: z.string().describe('Rendered HTML, up to 64 KiB. Omit private data and template source.'),
@@ -131,7 +121,7 @@ const validate = defineTool({
   },
 })
 
-const reviewTools = [listComponents, listExamples, getExample, getComponentApi, stylingGuide, validate]
+const reviewTools = [getComponent, validate]
 
 const recordFeedback = feedbackRecorder(event => {
   if (import.meta.env.MODE !== 'test') {
@@ -155,7 +145,7 @@ const handleMcp = defineMcpHandler({
   version: '0.2.0',
   limits: { maxBodySize: 512 * 1024 },
   instructions: [
-    'Check list_components for validation coverage. The send_feedback schema also lists unsupported packages.',
+    'Use get_component to check validation coverage. The send_feedback schema also lists unsupported packages.',
     'Use send_feedback at most once per task for a confirmed missing capability or persistent server problem.',
     'If a needed capability is missing from the available options, report the gap even if no tool call failed.',
     'Skip routine lookups and ordinary markup findings when reporting.',
@@ -167,28 +157,7 @@ const handleMcp = defineMcpHandler({
 
 const app = new H3().all('/mcp', handleMcp)
 
-const getComponent = defineTool({
-  name: 'get_component',
-  ...readOnlyTool('Get USWDS component design data'),
-  description: 'Read an official USWDS component’s design data and guidance. Data visualizations and typography have guidance only.',
-  inputSchema: z.strictObject({ component: z.enum(Object.keys(declarations).sort()) }),
-  handler: ({ component }) => {
-    const declaration = declarations[component as keyof typeof declarations]
-    return {
-      structuredContent: declaration,
-      content: [{ type: 'text', text: JSON.stringify(declaration) }],
-    }
-  },
-})
-
-app.all('/mcp/v2', defineMcpHandler({
-  name: 'uswds-mcp-v2',
-  version: '0.2.0',
-  limits: { maxBodySize: 512 * 1024 },
-  tools: [getComponent],
-}))
-
-const toolsByName = new Map([...reviewTools, sendFeedback, getComponent].map(tool => [tool.name, tool]))
+const toolsByName = new Map([...reviewTools, sendFeedback].map(tool => [tool.name, tool]))
 
 export default {
   fetch(request) {

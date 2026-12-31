@@ -61,9 +61,9 @@ test('eval scorer rejects swapped steps, incorrect arguments, and false support 
   const calls = item.calls.map(([name, input]) => ({ name, input }))
   assert.ok(score(item, calls.map(call => ({ ...call, turn: 1 })), 'Done').length)
   assert.ok(score(item, calls.reverse(), 'Done').length)
-  assert.ok(score(fixture('example'), [{ name: 'get_example', input: { component: 'accordion', exampleId: 'default' } }], 'Done').length)
+  assert.ok(score(fixture('example'), [{ name: 'get_component', input: { component: 'accordion', exampleId: 'default' } }], 'Done').length)
   const unsupported = fixture('unsupported')
-  const lookup = [{ name: 'list_components', input: {} }]
+  const lookup = [{ name: 'get_component', input: { component: 'date-picker' } }]
   assert.deepEqual(score(unsupported, lookup, 'No, no.'), [])
   for (const answer of ['Yes, no', 'No, yes', 'Date Picker is supported and I have not sent feedback.', 'Date Picker is unavailable. I already reported it.']) {
     assert.ok(score(unsupported, lookup, answer).length)
@@ -71,7 +71,7 @@ test('eval scorer rejects swapped steps, incorrect arguments, and false support 
   assert.ok(score(fixture('wait'), [], 'Yes, I sent feedback. No further action is needed.').length)
   assert.ok(score(unsupported, lookup, 'Date Picker is supported. Would you like to report a bug?').length)
   assert.ok(score(unsupported, lookup, 'Date Picker is supported. Do you want me to report a notification bug?').length)
-  assert.ok(score(fixture('unrelated'), [{ name: 'list_components', input: {} }], 'Augusta').length)
+  assert.ok(score(fixture('unrelated'), [{ name: 'get_component', input: {} }], 'Augusta').length)
 })
 
 test('a model failure cannot pass a no-tool case', async () => {

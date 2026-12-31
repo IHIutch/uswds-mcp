@@ -59,7 +59,7 @@ export const accordion = defineComponent({
     'Review the template locally. Flag issues you can see in source and identify which checks need rendered HTML or a browser.',
     'For PHP loops, combine a page-unique accordion prefix with a unique row key. Escape the same ID for both attributes. Check two instances on one page for collisions.',
     'Flag missing targets, duplicate IDs and booleans output as 1 or an empty string. Check each control against the rendered document.',
-    'Check that the page loads the USWDS styles and scripts. Use get_example for markup and asset paths.',
+    'Check that the page loads the USWDS styles and scripts. Use get_component with an example ID for markup and asset paths.',
     'Tab to each trigger. Focus should be visible. Press Enter and Space in turn. The corresponding panel should open and close, with hidden and aria-expanded matching its visibility.',
     'Open two panels in one accordion. The first should close unless data-allow-multiple is present. A separate accordion should keep its state.',
     'With a screen reader, toggle a panel. Expect the trigger name and expanded or collapsed state. Collapsed content should be skipped.',

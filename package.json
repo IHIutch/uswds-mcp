@@ -24,7 +24,7 @@
     "check:upstream": "pnpm --filter uswds-design-data run check:upstream",
     "check:cli": "pnpm --filter uswds-design-data run check:cli",
     "check:mcp": "pnpm --filter uswds-mcp run check",
-    "eval:v2": "pnpm --filter uswds-mcp run eval:v2",
+    "eval:declarations": "pnpm --filter uswds-mcp run eval:declarations",
     "eval:validation": "pnpm --filter uswds-mcp run eval:validation"
   }
 }

@@ -5,49 +5,22 @@ description: Find the arguments and responses for USWDS MCP tools that retrieve 
 
 # MCP tools
 
-The tools on this page use `/mcp`. For component declarations, use [`get_component` on `/mcp/v2`](/design-data#look-up-a-button).
+All three tools use `/mcp`. [See what gets recorded and how to opt out](/about).
 
-The first five tools retrieve reference material. Only `validate_component` accepts HTML. The optional `send_feedback` tool records a structured report in one call.
-
-## list_components
+## get_component
 
 ```json
-{}
+{ "component": "accordion", "exampleId": "bordered", "view": "settings" }
 ```
 
-Returns the version, available component IDs with descriptions, and a `feedbackHint`. If a component you need is missing, you can [report the gap once](/workflows#report-a-missing-capability). Use the exact ID, such as `text-input` or `radio`.
+Call with `{}` to list the catalog and the IDs supported by `validate_component`. Pass a component ID by itself for a short overview, example IDs and HTML validation coverage. Use the exact ID, such as `text-input` or `radio`.
 
-## list_examples
+- **`exampleId`** returns that example's official HTML, setup steps and source paths.
+- **`view: "declaration"`** adds the [full design declaration](/design-data#look-up-a-button).
+- **`view: "requirements"`** adds markup requirements, variants, and manual review checks. Use it to review private templates locally.
+- **`view: "settings"`** adds Sass defaults, affected parts, and token families. The `unsupported` list names settings missing from the lookup.
 
-```json
-{ "component": "modal" }
-```
-
-Returns example IDs and a short description of each variation. Choose an ID before retrieving markup.
-
-## get_example
-
-```json
-{ "component": "modal", "exampleId": "forced-action" }
-```
-
-Returns rendered HTML, setup instructions and source paths. This modal example requires an explicit choice to dismiss.
-
-## get_component_api
-
-```json
-{ "component": "accordion" }
-```
-
-Returns the component's markup requirements and variants. The `review` field lists the manual checks. Use this tool to review a template without sending its contents.
-
-## styling_guide
-
-```json
-{ "component": "button" }
-```
-
-Returns selected Sass settings with defaults, targets, and token families. Check `unsupported` for settings that the server does not document. This tool cannot inspect a custom CSS build.
+You can combine one example and one detail view in the same call. Components with only design guidance still return an overview and declaration. Check `canValidate` before submitting HTML.
 
 ## validate_component
 
@@ -87,14 +60,14 @@ For a false positive, use `kind: "broken"` and `topic: "false_positive"`. Submit
 | `kind` | `missing`, `broken`, `confusing`, `idea`, `praise` |
 | `topic` | `component`, `example`, `setup`, `guidance`, `styling`, `validation`, `false_positive`, `false_negative`, `tool_input`, `tool_output`, `other` |
 | `component` | Optional. Use an ID in the tool schema, including USWDS packages outside current coverage. |
-| `toolName` | Optional. One of the six other tools. Omit if no tool applies. |
+| `toolName` | Optional. Use `get_component` or `validate_component`. Omit if no tool applies. |
 | `impact` | Optional. `blocked`, `worked_around` or `friction`. |
 
 `accepted: true` means the server accepted the report for background delivery or local logging. It does not guarantee retention or create an issue. Do not retry automatically. See [data handling](/about).
 
 ## Reading the evidence
 
-Both `get_component_api` and `validate_component` return two kinds of evidence.
+`get_component` with the requirements view and `validate_component` return two kinds of evidence.
 
 - `version`, `source` and `sources` point to the pinned USWDS release. Append a path such as `sources.template` to `source` to inspect the exact example template.
 - `guidance.usage`, `guidance.accessibility` and `guidance.tests` link to current official pages. They can change independently of the pinned release.

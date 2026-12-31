@@ -11,11 +11,11 @@ These prompts assume you have [connected the server](/guide) as `uswds`.
 
 > Use the uswds server to find the bordered accordion example. Show me the HTML and setup steps. If I render it twice on one page, which IDs and references need to change?
 
-Your agent can use `list_examples` to find the variant, then `get_example` to retrieve the markup and pinned source paths.
+Your agent can call `get_component` with `component: "accordion"` and `exampleId: "bordered"` to retrieve the markup and source paths in one call.
 
 ## Review a private template
 
-> Call get_component_api for accordion with only the component ID. Compare the returned requirements to my PHP template locally. Keep the source and rendered HTML out of MCP calls. Flag likely ID collisions in loops, cite the relevant lines and explain what needs rendered output to verify.
+> Call get_component for accordion with the requirements view. Compare the returned requirements to my PHP template locally. Keep the source and rendered HTML out of MCP calls. Flag likely ID collisions in loops, cite the relevant lines and explain what needs rendered output to verify.
 
 This lets your agent review the template without sending it to the USWDS server. Check your coding client's own privacy settings before sharing private files with it.
 
@@ -41,7 +41,7 @@ Expect a missing `type` finding. Adding `type="button"` should clear it. Verify 
 
 ## Review a modal
 
-> Use get_component_api for modal. Give me a keyboard test for a dialog with two openers. What should happen to focus after dismissal? How does data-force-action change the Escape test?
+> Use get_component for modal with the requirements view. Give me a keyboard test for a dialog with two openers. What should happen to focus after dismissal? How does data-force-action change the Escape test?
 
 Suppose a `data-open-modal` button has `aria-controls="confirm"` and the dialog has `id="review"`.
 

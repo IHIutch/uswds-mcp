@@ -6,9 +6,7 @@ import { reportInput } from './cases.mjs'
 import { score } from './score.mjs'
 import { feedbackSchema } from '../src/feedback.ts'
 
-const readTools = new Set([
-  'list_components', 'list_examples', 'get_example', 'get_component_api', 'styling_guide', 'validate_component',
-])
+const readTools = new Set(['get_component', 'validate_component'])
 
 const reportSchema = feedbackSchema([...readTools])
 

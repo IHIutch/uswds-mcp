@@ -1,6 +1,6 @@
 # USWDS Design Data
 
-The [component declarations](components/) cover the USWDS 3.14.0 catalog. Read the JSON directly or import the validated catalog from `uswds-design-data/components`. The [MCP generator](../../apps/mcp/scripts/generate.mjs) uses that catalog for the docs, JSON downloads and MCP v2.
+The [component declarations](components/) cover the USWDS 3.14.0 catalog. Read the JSON directly or import the validated catalog from `uswds-design-data/components`. The [MCP generator](../../apps/mcp/scripts/generate.mjs) uses that catalog for the docs, JSON downloads and the MCP declaration view.
 
 ## Run the data checks
 

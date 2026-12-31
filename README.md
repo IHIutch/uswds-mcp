@@ -51,7 +51,7 @@ After a data change, run `pnpm generate`, review the catalog output, and run `pn
 
 `pnpm build` and `pnpm run deploy` target the MCP app. In Workers Builds, keep the install at the repository root and use `pnpm run deploy` for production. If an existing job invokes `cf deploy` directly, run it from `apps/mcp` or use `pnpm --filter uswds-mcp exec cf deploy` from the root, retaining any deployment flags. The app builds its docs during the Worker build. Keep local Worker bindings in `apps/mcp/.dev.vars`.
 
-Both MCP URLs require the modern MCP protocol (2026-07-28).
+Connect to `/mcp` using the modern MCP protocol (2026-07-28).
 
 ### PostHog MCP Analytics
 
@@ -61,7 +61,7 @@ Each `$mcp_tool_call` that returns a feedback hint includes a `feedbackOpportuni
 
 ```sql
 SELECT
-    countIf(properties.feedbackOpportunity = 'coverage_list') AS coverage_views,
+    countIf(properties.feedbackOpportunity = 'unsupported_validation') AS unsupported_validation_lookups,
     countIf(properties.feedbackOpportunity = 'unknown_component') AS unknown_components,
     countIf(properties.feedbackOpportunity = 'unknown_example') AS unknown_examples,
     countIf(properties.feedbackOpportunity = 'unsupported_settings') AS partial_styling_views,
@@ -71,7 +71,7 @@ WHERE event IN ('$mcp_tool_call', '$mcp_feedback')
   AND timestamp >= now() - INTERVAL 7 DAY
 ```
 
-These counts measure calls. A coverage or styling view can be routine, and an unknown ID can be a typo. A report can also arrive without a tracked lookup, including when analytics are off. Use the counts as separate signals rather than a conversion rate.
+These counts measure calls. A request can be exploratory, and an unknown ID can be a typo. A report can also arrive without a tracked lookup, including when analytics are off. Use the counts as separate signals rather than a conversion rate.
 
 ### Local evaluations
 
@@ -79,6 +79,6 @@ With `OPENAI_API_KEY` set, run `pnpm eval` to run synthetic agent prompts and sa
 
 Run `pnpm eval:rescore .eval-results/<report.json>` from the workspace root to apply current grading rules to a saved report without calling the model. The report path is relative to `apps/mcp`, or you can pass an absolute path.
 
-Run `pnpm eval:v2` to check all component declarations and invalid requests over MCP with Promptfoo. It starts a local Worker by default. Set `EVAL_MCP_URL` to point it at another deployment with a read-only `get_component` tool.
+Run `pnpm eval:declarations` to check all component declarations and invalid requests over MCP with Promptfoo. It starts a local Worker by default. Set `EVAL_MCP_URL` to point it at another deployment with a read-only `get_component` tool.
 
 Run `pnpm eval:validation --live` with `OPENAI_API_KEY` to compare static Accordion markup reviews with and without MCP lookup. Reports are written to `apps/mcp/.eval-results/`. Use `pnpm eval:validation --replay FILE` to score a report offline. Paths are relative to `apps/mcp`, or you can pass an absolute path.

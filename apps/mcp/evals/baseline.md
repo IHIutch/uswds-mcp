@@ -1,5 +1,7 @@
 # Tool selection baseline
 
+These historical runs used the previous lookup tools. The current suite uses the consolidated `get_component` tool.
+
 On December 15, 2026 (UTC), `gpt-5.4-mini` passed 8 of 9 [synthetic cases](cases.mjs) against the local USWDS MCP 0.2.0 Worker with USWDS 3.14.0. The final run used 26,091 tokens and ran each prompt once.
 
 | Case | Observed calls in order | Result |

@@ -17,14 +17,14 @@ test('discover tools, fetch an example and validate markup over Streamable HTTP'
   t.after(() => client.close())
 
   const { tools } = await client.listTools()
-  for (const name of ['get_example', 'validate_component', 'send_feedback']) {
+  for (const name of ['get_component', 'validate_component', 'send_feedback']) {
     assert.ok(tools.some(tool => tool.name === name), name)
   }
 
   const component = 'accordion'
-  const example = await client.callTool({ name: 'get_example', arguments: { component, exampleId: 'bordered' } })
+  const example = await client.callTool({ name: 'get_component', arguments: { component, exampleId: 'bordered' } })
   assert.ok(!example.isError)
-  const { html } = example.structuredContent
+  const { html } = example.structuredContent.example
   assert.match(html, /usa-accordion--bordered/)
 
   const validate = html => client.callTool({

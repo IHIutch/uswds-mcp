@@ -17,11 +17,10 @@ for (const [, id, count] of rows) assert.equal(lookup(id).choices.length, Number
 
 const tools = read('tools')
 const examples = [...tools.matchAll(/^## (\w+)\n\n```json\n([\s\S]*?)\n```/gm)]
-assert.equal(examples.length, 7)
+assert.equal(examples.length, 3)
 const feedback = feedbackSchema(examples.map(([, name]) => name).filter(name => name !== 'send_feedback'))
 for (const [, name, json] of examples) {
   const { component, exampleId, html, scope } = JSON.parse(json)
-  if (name === 'list_components') continue
   if (name === 'send_feedback') {
     feedback.parse(JSON.parse(json))
     continue
@@ -57,17 +56,19 @@ const attr = (node, key) => node.attrs?.find(a => a.name === key)?.value
 
 let designData
 try {
-  designData = await connectMcp(new URL('/mcp/v2?analytics=off', base), 'docs-check')
+  designData = await connectMcp(new URL('/mcp?analytics=off', base), 'docs-check')
   const downloads = new Set()
   for (const expected of Object.values(declarations)) {
-    const result = await designData.callTool({ name: 'get_component', arguments: { component: expected.name } })
-    assert.deepEqual(result.structuredContent, expected)
+    const result = await designData.callTool({ name: 'get_component', arguments: { component: expected.name, view: 'declaration' } })
+    assert.deepEqual(result.structuredContent.declaration, expected)
     assert.deepEqual(JSON.parse(await get(new URL(expected.$id).pathname)), expected)
     downloads.add(expected.$id)
   }
-  console.log(`Verified ${Object.keys(declarations).length} canonical downloads and MCP v2 responses.`)
+  console.log(`Verified ${Object.keys(declarations).length} canonical downloads and MCP declarations.`)
   await get('/accordion', 404)
   await get('/design-data/accordion.json', 404)
+  const retired = await fetch(new URL('/mcp/v2', base), { method: 'POST', body: '{}' })
+  assert.ok([404, 405].includes(retired.status), 'Retired MCP path should be unavailable')
   const sitemap = await get('/sitemap.xml')
   const urls = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), match => match[1])
   assert.deepEqual(urls.sort(), paths.map(path => origin + path).sort())
@@ -112,7 +113,7 @@ try {
       const main = one('main')
       assert.ok(content(one('h1')).includes(entry.displayName), path)
       assert.equal(attr(one('a', 'download', ''), 'href'), new URL(entry.$id).pathname)
-      assert.deepEqual(JSON.parse(content(one('pre'))), { component: entry.name })
+      assert.deepEqual(JSON.parse(content(one('pre'))), { component: entry.name, view: 'declaration' })
       const text = content(main)
       for (const block of entry.documentBlocks) assert.ok(text.includes(block.content), path)
       const items = elements(main).filter(n => n.tagName === 'li')
@@ -196,7 +197,7 @@ try {
       assert.ok(guide.includes('only the first sortable header') && guide.includes('initialization root'))
       const [args, curl, button] = nodes.filter(n => n.tagName === 'pre')
         .map(content)
-      assert.deepEqual(JSON.parse(args), { component: 'button' })
+      assert.deepEqual(JSON.parse(args), { component: 'button', view: 'declaration' })
       assert.ok(curl.includes(declarations.button.$id))
       assert.deepEqual(JSON.parse(button), declarations.button)
     }

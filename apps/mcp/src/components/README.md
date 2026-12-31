@@ -56,6 +56,6 @@ For Button, `button.parts.root.attributes.href.required` applies to anchors. Its
 
 ## Design data checks
 
-Edit the visual declarations in [USWDS Design Data](../../../../packages/design-data/components/). They follow Adobe’s [draft component schema](https://opensource.adobe.com/spectrum-design-data/spec/component-format/) and are served by MCP v2.
+Edit the visual declarations in [USWDS Design Data](../../../../packages/design-data/components/). They follow Adobe’s [draft component schema](https://opensource.adobe.com/spectrum-design-data/spec/component-format/) and are served by the MCP declaration view.
 
 Run `pnpm generate` to render pinned USWDS examples, extract Sass defaults, and rebuild the component catalog and downloads. Run `pnpm check` to verify the declarations, MCP responses, and static validation. Test rendered interactions manually against the pinned USWDS release.

@@ -13,7 +13,7 @@
     "build": "pnpm typecheck && cf build",
     "deploy": "pnpm typecheck && cf deploy",
     "eval": "pnpm generate && node evals/live.mjs",
-    "eval:v2": "pnpm generate && node evals/promptfoo/run.mjs",
+    "eval:declarations": "pnpm generate && node evals/promptfoo/run.mjs",
     "eval:validation": "pnpm generate && node evals/promptfoo/run-trials.mjs",
     "eval:rescore": "node evals/rescore.mjs",
     "check": "pnpm typecheck && pnpm test",

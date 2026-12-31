@@ -15,7 +15,7 @@ Cloudflare keeps server logs and traces for up to seven days.
 
 ## How to opt out
 
-Connect to `https://uswds-mcp.com/mcp?analytics=off` to skip automatic PostHog tracking. Use `https://uswds-mcp.com/mcp/v2?analytics=off` for the design data endpoint. You can still submit feedback with `send_feedback` on `/mcp`.
+Connect to `https://uswds-mcp.com/mcp?analytics=off` to skip automatic PostHog tracking. You can still submit feedback with `send_feedback` on `/mcp`.
 
 For private HTML, [run the server locally](/guide#run-locally) or [review your template locally](/workflows#review-a-private-template).
 
