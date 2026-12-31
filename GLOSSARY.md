@@ -48,6 +48,8 @@ Checkbox lists its direct children in `structure.container.children`. In the [ti
 
 When a structure rule specifies a `wrapper`, one element matching that selector sits between the parent and the listed children. The [USWDS 3.14.0 Alert template](https://github.com/uswds/uswds/blob/v3.14.0/packages/usa-alert/src/usa-alert.twig) places the optional heading and required message inside `.usa-alert__body`.
 
+In the [Modal template](https://github.com/uswds/uswds/blob/v3.14.0/packages/usa-modal/src/usa-modal.twig#L9-L73), only some children of `.usa-modal__content` belong inside `.usa-modal__main`. A `wrapper` entry in `children` groups those children and leaves Close alongside it. Its `min` and `max` count wrappers. Each repeating footer list item contains one `[data-close-modal]` button. An inline selector describes this control inside the button group without adding an anatomy part.
+
 **Repeating group**:
 An ordered sequence of sibling parts that can occur more than once under the same parent. In an Accordion, each heading is immediately followed by its content panel.
 
@@ -66,6 +68,10 @@ The boundary within which a **Part reference** may point. An Accordion panel ID 
 
 With `"scope": "component"`, the target belongs to the same **Component instance**. Each `.usa-checkbox` is one instance. Its label’s `for` must match the unique ID of that option’s input.
 
+Prefer a native `<button type="button">` to open a modal. USWDS also supports an anchor. The [Modal fixture](https://github.com/uswds/uswds/blob/v3.14.0/packages/usa-modal/src/test/template.html#L7-L21) shows both controls outside the same dialog. Each uses `aria-controls` to name the dialog by ID. `external` counts controls per root using that reference. An attribute’s `on` limits it to the listed elements. Only the button needs `type="button"`, and only the anchor needs `href` with the `#` prefix.
+
+With `"type": "idrefs"` and `"scope": "document"`, a space-separated list names existing elements by ID. Modal’s `aria-describedby` can point to the Prose element in the fixture or to [a paragraph inside it](https://github.com/uswds/uswds/blob/v3.14.0/packages/usa-modal/src/usa-modal.twig#L17-L20), even though neither target is required to be a separate anatomy part.
+
 ### Options
 
 **Option binding**:
@@ -76,3 +82,5 @@ An **Option binding** in which a class represents a particular option value. A b
 
 **Presence binding**:
 An **Option binding** in which an attribute’s presence enables the option. On an Accordion, data-allow-multiple enables multiple open panels even when its value is “false”.
+
+Without an `attribute`, presence counts the optional child named by `part`. The part’s `presentWhen` must include that option set to true. In [Modal](https://github.com/uswds/uswds/blob/v3.14.0/packages/usa-modal/src/usa-modal.twig#L17-L61), supplying content or footer actions adds the corresponding element.
