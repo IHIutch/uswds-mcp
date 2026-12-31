@@ -130,11 +130,9 @@ The declarations follow Adobe’s [component format](https://opensource.adobe.co
 
 Fields vary by component. For example, [Data visualizations](/components/data-visualizations) provides guidance only. Its declaration omits `implementations` and `anatomy`. Treat missing fields as unspecified.
 
-## Accordion’s extended file {#accordion-s-extended-file}
+## Accordion in HTML
 
-The [plain Accordion JSON](/design-data/components/accordion.json) follows the same format as Button. The separate [Accordion contract](/accordion) adds markup rules, test scenarios and Sass settings under `$extensions`. The catalog and `/mcp/v2` serve the plain file.
-
-The contract keeps the v1 names `root`, `allowMultiple` and `bordered`. Their plain equivalents are `container`, `isMultiselectable` and `isBordered`. The contract requires a panel in the markup even when collapsed. The visual declaration shows the panel only when expanded.
+The [Accordion declaration](/components/accordion) describes which parts are visible in each state. An authored accordion still needs a panel after each heading. The trigger’s `aria-controls` must match that panel’s ID. Use [the markup and validation tools](/tools) to review the HTML.
 
 ## Maintain the catalog
 

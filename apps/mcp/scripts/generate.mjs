@@ -1,7 +1,6 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { components as declarations } from 'uswds-design-data/components'
 import Twig from 'twig'
-import { accordionData, accordionSettings, writeAccordion } from './write-accordion.mjs'
 import { writeComponentCatalog } from './write-component-catalog.mjs'
 
 const read = path => readFileSync(`node_modules/@uswds/uswds/${path}`, 'utf8')
@@ -22,7 +21,13 @@ const examples = {
     large: 'Wide dialog.',
     'forced-action': 'Require an explicit choice to dismiss the dialog.',
   },
-  accordion: accordionData.exampleDescriptions,
+  accordion: {
+    default: 'Opening a panel closes its siblings.',
+    bordered: 'Add a border around each panel.',
+    multiselectable: 'Allow multiple panels to stay open.',
+    'icon-start': 'Place icons at the start of the button.',
+    'icon-end': 'Place icons at the end of the button.',
+  },
   alert: {
     default: 'Plain message without a heading.',
     info: 'Informational message.',
@@ -76,11 +81,6 @@ const spacing = { type: 'spacing-unit', tokenFamilies: ['USWDS spacing units'] }
 const color = { type: 'color-token', tokenFamilies: ['theme color (primary)', 'system color (blue-60v)'] }
 const radius = { type: 'radius', tokenFamilies: ['USWDS radius tokens'] }
 const width = { type: 'spacing-unit', tokenFamilies: ['USWDS named widths'] }
-const accordionTypes = {
-  spacing, color,
-  family: { type: 'font-family', tokenFamilies: ['USWDS font family tokens'] },
-  position: { type: 'string', tokenFamilies: [] },
-}
 const definitions = {
   '$theme-banner-background-color': { ...color, target: 'banner background' },
   '$theme-modal-border-radius': { ...radius, target: 'dialog corners' },
@@ -97,8 +97,12 @@ const definitions = {
   '$theme-card-border-color': { ...color, target: 'container border' },
   '$theme-card-border-radius': { ...radius, target: 'container corners' },
   '$theme-card-gap': { ...spacing, target: 'space between cards' },
-  ...Object.fromEntries(Object.entries(accordionData.settingBindings).map(([name, { kind, ...binding }]) =>
-    [name, { ...accordionTypes[kind], ...binding }])),
+  '$theme-accordion-background-color': { ...color, target: 'panel background' },
+  '$theme-accordion-border-color': { ...color, target: 'bordered panel border' },
+  '$theme-accordion-border-width': { ...spacing, target: 'bordered panel border' },
+  '$theme-accordion-button-background-color': { ...color, target: 'button background' },
+  '$theme-accordion-font-family': { type: 'font-family', tokenFamilies: ['USWDS font family tokens'], target: 'accordion and heading font family' },
+  '$theme-accordion-icon-position': { type: 'string', tokenFamilies: [], target: 'default icon position' },
   '$theme-alert-padding-x': { ...spacing, target: 'horizontal body padding' },
   '$theme-checkbox-border-radius': { ...radius, target: 'checkbox corners' },
 }
@@ -162,7 +166,6 @@ function generate(name, variants) {
 }
 
 const components = Object.fromEntries(Object.entries(examples).map(([name, variants]) => [name, generate(name, variants)]))
-components.accordion.settings = accordionSettings(components.accordion.settings)
 const count = Object.values(components).reduce((sum, record) => sum + record.settings.length, 0)
 if (count !== Object.keys(definitions).length) throw new Error('Unexpected USWDS settings')
 // Reports must be able to name packages we don't support yet.
@@ -172,5 +175,4 @@ const feedbackComponents = readdirSync('node_modules/@uswds/uswds/packages')
   .sort()
 writeFileSync('src/catalog.json', JSON.stringify({ version, components, feedbackComponents }, null, 2) + '\n')
 writeFileSync('src/declarations.generated.json', JSON.stringify(declarations) + '\n')
-writeAccordion(version, components.accordion)
 writeComponentCatalog(version, declarations)

@@ -1,4 +1,4 @@
-import { defineComponent } from './define-component.ts'
+import { defineComponent } from '#markup/define-component'
 
 export const radio = defineComponent({
   name: 'radio',
