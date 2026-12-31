@@ -72,17 +72,21 @@ try {
   const icon = settingBindings['$theme-accordion-icon-position']
   for (const dir of ['ltr', 'rtl']) {
     await page.evaluate(dir => { document.documentElement.dir = dir }, dir)
-    for (const variant of [null, core.variants.iconStart, core.variants.iconEnd]) {
-      if (variant) await part('root').evaluate((el, name) => el.classList.add(name), variant.class)
-      const start = (variant?.value ?? icon.default) === 'start'
+    for (const [position, modifier] of [
+      [icon.default],
+      ['start', core.variants.iconStart.class],
+      ['end', core.variants.iconEnd.class],
+    ]) {
+      if (modifier) await part('root').evaluate((el, name) => el.classList.add(name), modifier)
+      const start = position === 'start'
       const right = start === (dir === 'rtl')
       for (const [expanded, glyph] of [['true', 'remove'], ['false', 'add']]) {
         await part('trigger').evaluate((el, state) => el.setAttribute('aria-expanded', state), expanded)
         assert.ok((await style('trigger', 'backgroundImage')).includes('/' + glyph + '.svg'))
         const x = (await style('trigger', 'backgroundPositionX')).split(',')[0]
-        assert.match(x, right ? /^calc\(100% - \d+px\)$/ : /^\d+px$/, dir + ' ' + variant?.value)
+        assert.match(x, right ? /^calc\(100% - \d+px\)$/ : /^\d+px$/, dir + ' ' + position)
       }
-      if (variant) await part('root').evaluate((el, name) => el.classList.remove(name), variant.class)
+      if (modifier) await part('root').evaluate((el, name) => el.classList.remove(name), modifier)
     }
   }
   console.log(`USWDS ${version} matches all ${keys.length} settings, both variants and both reading directions`)

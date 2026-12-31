@@ -41,7 +41,7 @@ Returns rendered HTML, setup instructions and source paths. This modal example r
 { "component": "accordion" }
 ```
 
-Returns the component's markup requirements and variants. The `review` field lists the manual checks. For the [accordion](/accordion), `options` describes the choices, `variants` maps them to HTML, and `activation` lists expected changes in open panels. Use this tool to review a template without sending its contents.
+Returns the component's markup requirements and variants. The `review` field lists the manual checks. Use this tool to review a template without sending its contents.
 
 ## styling_guide
 
@@ -49,7 +49,7 @@ Returns the component's markup requirements and variants. The `review` field lis
 { "component": "button" }
 ```
 
-Returns selected Sass settings with defaults, targets, and token families. For the [Accordion settings](/accordion#sass-settings), `tokenPath` traces each token-backed default to its source and `resolvedValue` gives the stock color, width or font family. Icon position uses a logical option. Check `unsupported` for settings that the server does not document. This tool cannot inspect a custom CSS build.
+Returns selected Sass settings with defaults, targets, and token families. Check `unsupported` for settings that the server does not document. This tool cannot inspect a custom CSS build.
 
 ## validate_component
 

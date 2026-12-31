@@ -42,14 +42,13 @@ export type ComponentSpec<Part extends string = string> = {
   package: string
   description: string
   parts: Record<Part, PartSpec<NoInfer<Part>>> & { root: PartSpec<NoInfer<Part>> }
-  variants: Record<string, { part: NoInfer<Part>, description?: string, sharedWith?: string, evidence?: Evidence, option?: string, value?: string | boolean } & (
+  variants: Record<string, { part: NoInfer<Part>, description?: string, sharedWith?: string, evidence?: Evidence } & (
     | { class: string, attribute?: never }
     | { attribute: string, class?: never }
   )>
   javascript: { required: boolean }
   behavior?: Record<string, string>
   setup: readonly string[]
-  styling?: { icon: string }
   review: readonly string[]
   guidance: {
     usage: string

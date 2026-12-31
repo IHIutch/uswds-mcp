@@ -9,9 +9,9 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 import { chromium } from 'playwright-core'
 import Twig from 'twig'
 import { components as declarations } from 'uswds-design-data/components'
-import declaration from '../docs/public/design-data/accordion.json' with { type: 'json' }
+import { lookup } from '../src/components/index.ts'
 
-const { core, activation } = declaration.$extensions['com.uswds-mcp']
+const accordion = lookup('accordion')
 
 function isPresent({ presentWhen }, states, options = {}) {
   return (presentWhen.states ?? []).every(state => states.includes(state))
@@ -244,11 +244,11 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
     }
   })
   await t.test('accordion content remains visible with CSS and no JavaScript', async () => {
-    for (const { html } of core.examples) {
+    for (const { html } of accordion.examples) {
       await page.goto('about:blank')
       await page.setContent(html)
       await page.addStyleTag({ path: 'node_modules/@uswds/uswds/dist/css/uswds.min.css' })
-      const panels = page.locator(core.parts.content.selector)
+      const panels = page.locator(accordion.spec.parts.content.selector)
       assert.ok(await panels.count() > 1)
       for (const panel of await panels.all()) assert.ok(await panel.isVisible())
     }
@@ -260,7 +260,7 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
     assert.match(fixture, /\.json$/)
     assert.match(template, /\.twig$/)
     assert.match(setup.join(' '), /uswds.min.js/)
-    assert.equal(html, core.examples.find(example => example.id === id).html)
+    assert.equal(html, accordion.examples.find(example => example.id === id).html)
     await render(page, html)
     const buttons = page.locator('.usa-accordion__button')
     assert.ok(await buttons.count() > 1)
@@ -308,45 +308,9 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
       assert.ok(await page.locator(broken ? '#after' : '[data-open-modal]').evaluate(el => el === document.activeElement))
     }
   })
-  for (const input of core.activationInputs) {
-    await t.test('accordion activation with ' + input, () => checkActivation(page, input))
-  }
   await t.test('review a repeated PHP accordion against the component API', () => checkTemplate(client, page))
   await t.test('check styling guidance against pinned Sass', () => checkStyling(client))
 })
-
-async function checkActivation(page, input) {
-  const { parts, variants, stateBindings } = core
-  const html = core.examples.find(example => example.id === 'bordered').html
-  const buttons = page.locator(parts.trigger.selector)
-  const panels = page.locator(parts.content.selector)
-
-  async function check(open) {
-    for (const [i, button] of (await buttons.all()).entries()) {
-      const expanded = open.includes(i + 1)
-      const state = expanded ? stateBindings.expanded : stateBindings.collapsed
-      assert.equal(await button.getAttribute('aria-expanded'), state['aria-expanded'])
-      assert.equal(await panels.nth(i).getAttribute('hidden'), state.hidden ? '' : null)
-      assert.equal(await panels.nth(i).isVisible(), expanded)
-    }
-  }
-
-  for (const { before, activate, after, allowMultiple } of activation) {
-    await render(page, html, async () => {
-      await page.locator(parts.root.selector).evaluate((root, { attribute, enabled }) => {
-        root.toggleAttribute(attribute, enabled)
-      }, { attribute: variants.multiselectable.attribute, enabled: allowMultiple })
-      await buttons.evaluateAll((items, open) => {
-        items.forEach((item, i) => item.setAttribute('aria-expanded', String(open.includes(i + 1))))
-      }, before)
-    })
-    await check(before)
-    const button = buttons.nth(activate - 1)
-    if (input === 'click') await button.click()
-    else await button.press(input)
-    await check(after)
-  }
-}
 
 async function render(page, html, prepare) {
   const dist = 'node_modules/@uswds/uswds/dist'
@@ -437,13 +401,7 @@ async function reference(client, name) {
 async function checkTemplate(client, page) {
   const api = await reference(client, 'get_component_api')
   const { parts, behavior } = api
-  for (const key of ['anatomy', 'slots', 'states', 'accessibility', 'options', 'documentBlocks']) {
-    assert.deepEqual(api[key], declaration[key])
-  }
-  assert.deepEqual(api.activation, activation)
-  assert.deepEqual(api.checks, declaration.$extensions['com.uswds-mcp'].checks)
-  assert.deepEqual(api.variants, core.variants)
-  assert.deepEqual(parts, core.parts)
+  for (const [key, value] of Object.entries(accordion.spec)) assert.deepEqual(api[key], value, key)
   assert.deepEqual(Object.keys(parts).sort(), ['content', 'heading', 'root', 'trigger'])
   assert.equal(parts.trigger.attributes['aria-controls'].references, 'content.id')
   assert.equal(parts.content.attributes.id.unique, true)
@@ -486,35 +444,10 @@ async function checkStyling(client) {
   for (const { name, default: value } of settings) {
     assert.ok(sass.includes(`${name}: ${JSON.stringify(value)} !default;`))
   }
-  const button = settings.find(s => s.name === '$theme-accordion-button-background-color')
-  assert.equal(button.default, 'base-lightest')
-  assert.equal(button.type, 'color-token')
-  const border = settings.find(s => s.name === '$theme-accordion-border-color')
-  assert.deepEqual(border.when, { bordered: true })
-  for (const setting of [button, border]) {
-    assert.deepEqual(setting.tokenPath, ['base-lightest', 'gray-5'])
-    assert.equal(setting.resolvedValue, '#f0f0f0')
-  }
-  assert.equal(settings.filter(s => s.resolvedValue).length, 5)
-  const panel = settings.find(s => s.name === '$theme-accordion-background-color')
-  assert.equal(panel.default, 'default')
-  assert.equal(panel.resolvedValue, '#ffffff')
-  assert.deepEqual(panel.tokenPath, ['body-background', 'white'])
-  const width = settings.find(s => s.name === '$theme-accordion-border-width')
-  assert.equal(width.default, 0.5)
-  assert.equal(width.resolvedValue, '0.25rem')
-  const font = settings.find(s => s.type === 'font-family')
-  assert.deepEqual(font.tokenPath, ['body', 'sans', 'source-sans-pro'])
-  assert.equal(font.resolvedValue, 'Source Sans Pro Web')
-  assert.deepEqual(button.tokenFamilies, ['theme color (primary)', 'system color (blue-60v)'])
-  assert.deepEqual(settings, core.settings)
+  assert.deepEqual(settings, accordion.settings)
   assert.deepEqual(unsupported, [])
-  const icon = settings.find(s => s.option === 'iconPosition')
-  assert.equal(icon.default, 'start')
-  assert.equal(icon.tokenPath, undefined)
-  assert.deepEqual(icon.values, ['start', 'end'])
-  assert.equal(icon.part, 'trigger')
-  assert.equal(settings.find(s => s.type === 'font-family').default, 'body')
+  assert.equal(settings.length, 6)
+  assert.equal(settings.find(s => s.name === '$theme-accordion-icon-position').default, 'start')
 }
 
 async function checkStatic(client, page, component) {

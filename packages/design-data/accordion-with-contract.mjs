@@ -3,8 +3,8 @@ import contract from './accordion-contract.json' with { type: 'json' }
 import pkg from './package.json' with { type: 'json' }
 import { accordion } from './markup/accordion.ts'
 
-const { parts, variants, javascript, behavior, setup, styling } = accordion
-const core = { parts, variants, ...contract.core, javascript, behavior, setup, styling }
+const { parts, variants, javascript, behavior, setup } = accordion
+const core = { parts, variants, ...contract.core, javascript, behavior, setup }
 
 // Keep v1 rule paths and markup options stable while the plain declaration describes visual parts.
 export const contractPart = name => name === 'container' ? 'root' : name

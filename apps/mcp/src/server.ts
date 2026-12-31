@@ -97,8 +97,7 @@ const getComponentApi = referenceTool(
   'get_component_api',
   'Get USWDS component requirements',
   'Get pinned USWDS requirements, current official guidance links and manual review steps for HTML or PHP templates. Send only the component ID. Use send_feedback for missing or unclear guidance.',
-  ({ spec, requirements, sources, choices }) =>
-    ({ ...spec, ...requirements, component: spec.name, source, sources, examples: choices.map(item => item.id) }),
+  ({ spec, sources, choices }) => ({ ...spec, component: spec.name, source, sources, examples: choices.map(item => item.id) }),
 )
 
 const stylingGuide = referenceTool(
@@ -112,8 +111,7 @@ const stylingGuide = referenceTool(
     settings,
     unsupported,
     ...(unsupported.length ? { feedbackHint } : {}),
-    ...spec.styling,
-    scope: 'Defaults show Sass values. The unsupported list names USWDS settings this tool does not document. When present, tokenPath and resolvedValue describe the stock USWDS theme. This tool cannot inspect your CSS build.',
+    scope: 'Defaults show Sass values. The unsupported list names USWDS settings this tool does not document. This tool cannot inspect your CSS build.',
   }),
 )
 

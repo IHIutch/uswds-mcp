@@ -54,12 +54,8 @@ The validator checks direct parent relationships in the parsed DOM. Declare `mul
 
 For Button, `button.parts.root.attributes.href.required` applies to anchors. Its `links` evidence key identifies the standalone link template, while native button type checks use the default template. Treat existence in a template as evidence of a supported pattern. It does not establish that every alternative is inaccessible. When changing the pinned version, verify each selected source contains the relevant markup or behavior. If evidence is missing, remove the automated requirement or keep it as a manual review item until verified.
 
-## Accordion design data
+## Design data and behavior checks
 
-Edit the declaration and shared checks in [USWDS Design Data](../../../../packages/design-data/). The [Accordion adapter](../../../../packages/design-data/markup/accordion.ts) defines the validator rules through the same TypeScript API as every other component. The extended contract reads those rules for its build-time validation, browser checks, and reference output. The plain `uswds-design-data/accordion.json` declaration served by MCP v2 omits the implementation contract. Run `pnpm generate` from the repository root to refresh both the conformance reference and the MCP output.
+Edit the visual declarations in [USWDS Design Data](../../../../packages/design-data/components/). They follow Adobe’s [draft component schema](https://opensource.adobe.com/spectrum-design-data/spec/component-format/) and are served by MCP v2.
 
-The declaration targets Adobe’s [draft component schema](https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json). The independent `com.uswds-mcp` extension holds implementation rules, interaction cases, and evidence. Treat `documentBlocks` as summaries of the current guidance links. Check markup and behavior against the pinned release.
-
-From `apps/mcp`, run `pnpm generate` to render the Twig examples, extract Sass defaults, resolve the [token relationships](../../../../packages/design-data/relationships/accordion.json) through the workspace package, and write the standalone declaration to `docs/public/design-data/accordion.json`. The [reference page](../../docs/accordion.md) includes generated tables from the same data. Regenerate after editing the declaration. Keep the generated MCP files out of Git.
-
-Run `pnpm check` offline to verify references and exercise the activation cases in Chrome. Run `pnpm check:accordion-schema` to validate the generated Accordion declaration against the installed Adobe component schema. Adobe’s schema permits vendor extensions without validating their contents.
+Run `pnpm generate` to render pinned USWDS examples, extract Sass defaults, and rebuild the component catalog and downloads. Run `pnpm check` to exercise the static and Chromium checks, including the [Accordion conformance scenarios](../../../../packages/design-data/conformance/accordion/). The conformance data verifies behavior and Sass defaults against stock USWDS.

@@ -318,19 +318,7 @@
         "aria-expanded": "false",
         "hidden": true
       }
-    },
-    "activationInputs": [
-      "Enter",
-      "Space",
-      "click"
-    ]
-  },
-  "exampleDescriptions": {
-    "default": "Opening a panel closes its siblings.",
-    "bordered": "Add a border around each panel.",
-    "multiselectable": "Allow multiple panels to stay open.",
-    "icon-start": "Place icons at the start of the button.",
-    "icon-end": "Place icons at the end of the button."
+    }
   },
   "settingBindings": {
     "$theme-accordion-background-color": {

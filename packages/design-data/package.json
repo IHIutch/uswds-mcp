@@ -11,8 +11,7 @@
     "check:upstream": "node scripts/check-adobe.mjs --upstream",
     "typecheck": "tsc --noEmit",
     "test:browser": "vitest run --reporter=verbose",
-    "generate": "node scripts/reference.mjs",
-    "check:accordion-data": "pnpm test && pnpm typecheck && node scripts/reference.mjs --check && pnpm test:browser"
+    "check:accordion-data": "pnpm test && pnpm typecheck && pnpm test:browser"
   },
   "imports": {
     "#markup/*": "./markup/*.ts"

@@ -38,10 +38,10 @@ export const accordion = defineComponent({
     },
   },
   variants: {
-    bordered: { option: 'bordered', value: true, part: 'root', class: 'usa-accordion--bordered' },
-    multiselectable: { option: 'allowMultiple', value: true, part: 'root', attribute: 'data-allow-multiple' },
-    iconStart: { option: 'iconPosition', value: 'start', part: 'root', class: 'usa-accordion--icon-start' },
-    iconEnd: { option: 'iconPosition', value: 'end', part: 'root', class: 'usa-accordion--icon-end' },
+    bordered: { part: 'root', class: 'usa-accordion--bordered' },
+    multiselectable: { part: 'root', attribute: 'data-allow-multiple' },
+    iconStart: { part: 'root', class: 'usa-accordion--icon-start' },
+    iconEnd: { part: 'root', class: 'usa-accordion--icon-end' },
   },
   javascript: { required: true },
   behavior: {
@@ -49,14 +49,12 @@ export const accordion = defineComponent({
     activation: 'Click, Enter or Space toggles a native button. Expanded means aria-expanded="true" and no hidden attribute on the panel.',
     single: 'By default opening a panel closes its open siblings in the same accordion. All panels can close.',
     multiple: 'Add data-allow-multiple to the root to keep panels open, including on bordered accordions. Presence enables it even with value "false". Omit it for single-open behavior. A modifier class alone does not enable it.',
+    icons: 'The plus and minus icons come from CSS. The theme places them at the start of the line, on the left in left-to-right text and the right in right-to-left text. Use usa-accordion--icon-start or usa-accordion--icon-end on the group to override the theme. No separate icon element is needed.',
   },
   setup: [
     'Match heading levels to the page. When repeating markup, change panel IDs and matching aria-controls together.',
     'To start with a section open, set aria-expanded="true" on its button. In single-open mode, mark at most one section open.',
   ],
-  styling: {
-    icon: 'The plus and minus icons come from CSS. The theme places them at the start of the line, on the left in left-to-right text and the right in right-to-left text. Use usa-accordion--icon-start or usa-accordion--icon-end on the group to override the theme. No separate icon element is needed.',
-  },
   review: [
     'Review the template locally. Flag issues you can see in source and identify which checks need rendered HTML or a browser.',
     'For PHP loops, combine a page-unique accordion prefix with a unique row key. Escape the same ID for both attributes. Check two instances on one page for collisions.',

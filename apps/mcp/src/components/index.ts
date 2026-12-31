@@ -10,7 +10,6 @@ export function lookup(name: string) {
   if (!Object.hasOwn(specs, name)) return
   const id = name as keyof typeof specs
   const record = catalog.components[id]
-  const requirements = 'requirements' in record ? record.requirements : undefined
   const choices = record.examples.map(({ id, description }) => ({ id, description }))
-  return { ...record, spec: specs[id], requirements, choices }
+  return { spec: specs[id], ...record, choices }
 }
