@@ -71,6 +71,8 @@ WHERE event IN ('$mcp_tool_call', '$mcp_feedback')
 
 These counts measure calls. A coverage or styling view can be routine, and an unknown ID can be a typo. A report can also arrive without a tracked lookup, including when analytics are off. Use the counts as separate signals rather than a conversion rate.
 
-### Langfuse experiments
+### Local evaluations
 
-The evaluation scripts read `.env.langfuse` from the workspace root or `apps/mcp` and write reports under `apps/mcp/.eval-results/`. Use `pnpm eval:cloud` to run synthetic agent prompts and compare traces and scores across runs in Langfuse. See the [eval baseline](apps/mcp/evals/baseline.md) for example results.
+With `OPENAI_API_KEY` set, run `pnpm eval` to run synthetic agent prompts and save a JSON report in `apps/mcp/.eval-results/`. Set `EVAL_CASE=wait` to run one case. See the [eval baseline](apps/mcp/evals/baseline.md) for example results.
+
+Run `pnpm eval:rescore .eval-results/<report.json>` from the workspace root to apply current grading rules to a saved report without calling the model. The report path is relative to `apps/mcp`, or you can pass an absolute path.
