@@ -24,4 +24,10 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter uswds-design-data exec playwright install --with-deps chromium
       - run: pnpm check
+      - name: Check MCP v2 responses with Promptfoo
+        run: |
+          pnpm eval:v2 --no-write -o .eval-results/v2.json || {
+            jq -r '.results.results[] | select(.success == false) | "\(.testCase.description)\n\(.error)"' apps/mcp/.eval-results/v2.json
+            exit 1
+          }
       - run: pnpm docs:test
