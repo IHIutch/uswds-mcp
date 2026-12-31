@@ -39,6 +39,15 @@
   },
   "anatomy": [
     {
+      "name": "container",
+      "required": true,
+      "contains": [
+        "control",
+        "label"
+      ],
+      "description": "Provides the background for one choice and groups its control and label."
+    },
+    {
       "name": "control",
       "required": true,
       "description": "Indicates whether the option is selected."
@@ -90,5 +99,116 @@
       "activate",
       "navigate-options"
     ]
+  },
+  "$extensions": {
+    "com.uswds-mcp.html": {
+      "implementation": "@uswds/uswds",
+      "root": "container",
+      "group": {
+        "selector": ".usa-fieldset",
+        "elements": [
+          "fieldset"
+        ],
+        "legend": {
+          "selector": ".usa-legend",
+          "elements": [
+            "legend"
+          ]
+        },
+        "sharedAttribute": {
+          "part": "control",
+          "attribute": "name"
+        }
+      },
+      "parts": {
+        "container": {
+          "selector": ".usa-radio",
+          "elements": [
+            "div"
+          ]
+        },
+        "control": {
+          "selector": ".usa-radio__input",
+          "elements": [
+            "input"
+          ],
+          "attributes": {
+            "type": {
+              "required": true,
+              "value": "radio"
+            },
+            "id": {
+              "required": true
+            },
+            "name": {
+              "required": true
+            },
+            "value": {
+              "required": true
+            },
+            "checked": {
+              "required": false
+            },
+            "disabled": {
+              "required": false
+            },
+            "aria-disabled": {
+              "required": false,
+              "value": "true"
+            }
+          }
+        },
+        "label": {
+          "selector": ".usa-radio__label",
+          "elements": [
+            "label"
+          ],
+          "attributes": {
+            "for": {
+              "required": true,
+              "references": "control.id",
+              "scope": "component"
+            }
+          }
+        },
+        "description": {
+          "selector": ".usa-checkbox__label-description",
+          "elements": [
+            "span"
+          ]
+        }
+      },
+      "structure": {
+        "container": {
+          "children": [
+            {
+              "part": "control",
+              "min": 1,
+              "max": 1
+            },
+            {
+              "part": "label",
+              "min": 1,
+              "max": 1
+            }
+          ]
+        },
+        "label": {
+          "children": [
+            {
+              "part": "description",
+              "min": 0,
+              "max": 1
+            }
+          ]
+        }
+      },
+      "options": {
+        "isTile": {
+          "part": "control",
+          "class": "usa-radio__input--tile"
+        }
+      }
+    }
   }
 }

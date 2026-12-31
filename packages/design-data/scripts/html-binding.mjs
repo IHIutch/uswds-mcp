@@ -3,6 +3,8 @@ import { z } from 'zod'
 const className = z.string().regex(/^[a-z][a-z0-9_-]*$/)
 const selector = z.string().regex(/^\.[a-z][a-z0-9_-]*$/)
 const name = z.string().regex(/^[a-z][a-z0-9-]*$/)
+const elements = z.array(name).min(1)
+const element = z.strictObject({ selector, elements })
 const required = z.boolean()
 const reference = z.string().endsWith('.id')
 const scope = z.enum(['item', 'component'])
@@ -22,11 +24,10 @@ const attribute = z.union([
 ])
 
 function partBinding(part, state) {
-  const elements = z.array(name).min(1)
   return z.strictObject({
     selector: selector.optional(),
     elements: elements.optional(),
-    implementations: z.record(name, z.strictObject({ selector, elements })).optional(),
+    implementations: z.record(name, element).optional(),
     composedBy: selector.optional(),
     alternative: z.strictObject({
       selector,
@@ -64,8 +65,14 @@ function structureRule(contains, names) {
   }, 'Duplicate child binding')
 }
 
-// An item includes the repeated siblings and their direct or nested children.
-function checkReferences({ parts, structure }, ctx) {
+function checkReferences({ parts, structure, group }, ctx) {
+  if (group) {
+    const { part, attribute } = group.sharedAttribute
+    if (parts[part].attributes?.[attribute]?.required !== true)
+      ctx.addIssue({ code: 'custom', path: ['group', 'sharedAttribute', 'attribute'], message: 'The part must require the shared attribute' })
+  }
+
+  // An item includes the repeated siblings and their direct or nested children.
   const items = new Map()
   for (const [parent, rule] of Object.entries(structure)) {
     if (!rule.repeat) continue
@@ -119,8 +126,15 @@ export function htmlExtensions({ anatomy = [], implementations = [], options = {
   const names = anatomy.map(entry => entry.name)
   const part = z.enum(names)
   const parents = anatomy.filter(entry => entry.contains?.length)
+  const nested = new Set(parents.flatMap(entry => entry.contains))
+  const topLevel = z.enum(names.filter(key => !nested.has(key)))
   const html = z.strictObject({
     implementation: z.enum(web.map(row => row.package)),
+    root: topLevel.optional(),
+    group: element.extend({
+      legend: element,
+      sharedAttribute: z.strictObject({ part, attribute: name }),
+    }).optional(),
     parts: z.record(part, partBinding(part, z.enum(states.map(state => state.name)))),
     structure: z.strictObject(Object.fromEntries(parents.map(({ name, contains }) => [name, structureRule(contains, names)]))),
     options: z.strictObject(Object.fromEntries(Object.entries(options).map(([key, option]) => [key, optionBinding(option, part)]))),
