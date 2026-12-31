@@ -171,5 +171,208 @@
     "keyboardIntents": [
       "dismiss"
     ]
+  },
+  "$extensions": {
+    "com.uswds-mcp.html": {
+      "implementation": "@uswds/uswds",
+      "root": "dialog",
+      "parts": {
+        "dialog": {
+          "selector": ".usa-modal",
+          "elements": [
+            "div"
+          ],
+          "attributes": {
+            "id": {
+              "required": true
+            },
+            "aria-labelledby": {
+              "required": true,
+              "references": "heading.id",
+              "scope": "component"
+            },
+            "aria-describedby": {
+              "required": true,
+              "type": "idrefs",
+              "scope": "document"
+            },
+            "data-force-action": {
+              "required": false
+            }
+          }
+        },
+        "heading": {
+          "selector": ".usa-modal__heading",
+          "elements": [
+            "h1",
+            "h2",
+            "h3",
+            "h4",
+            "h5",
+            "h6"
+          ],
+          "attributes": {
+            "id": {
+              "required": true
+            }
+          }
+        },
+        "content": {
+          "selector": ".usa-prose",
+          "elements": [
+            "div"
+          ]
+        },
+        "footer": {
+          "selector": ".usa-modal__footer",
+          "elements": [
+            "div"
+          ]
+        },
+        "button-group": {
+          "selector": ".usa-button-group",
+          "elements": [
+            "ul"
+          ]
+        },
+        "close": {
+          "selector": ".usa-modal__close",
+          "elements": [
+            "button"
+          ],
+          "attributes": {
+            "type": {
+              "required": true,
+              "value": "button"
+            },
+            "aria-label": {
+              "required": true
+            },
+            "data-close-modal": {
+              "required": true
+            }
+          }
+        }
+      },
+      "external": {
+        "trigger": {
+          "selector": "[data-open-modal]",
+          "elements": [
+            "a",
+            "button"
+          ],
+          "min": 1,
+          "attributes": {
+            "aria-controls": {
+              "required": true,
+              "references": "dialog.id",
+              "scope": "component"
+            },
+            "href": {
+              "on": [
+                "a"
+              ],
+              "required": true,
+              "references": "dialog.id",
+              "scope": "component",
+              "prefix": "#"
+            },
+            "type": {
+              "on": [
+                "button"
+              ],
+              "required": true,
+              "value": "button"
+            }
+          }
+        }
+      },
+      "structure": {
+        "dialog": {
+          "wrapper": ".usa-modal__content",
+          "children": [
+            {
+              "wrapper": ".usa-modal__main",
+              "min": 1,
+              "max": 1,
+              "children": [
+                {
+                  "part": "heading",
+                  "min": 1,
+                  "max": 1
+                },
+                {
+                  "part": "content",
+                  "min": 0,
+                  "max": 1
+                },
+                {
+                  "part": "footer",
+                  "min": 0,
+                  "max": 1
+                }
+              ]
+            },
+            {
+              "part": "close",
+              "min": 0,
+              "max": 1
+            }
+          ]
+        },
+        "footer": {
+          "children": [
+            {
+              "part": "button-group",
+              "min": 1,
+              "max": 1
+            }
+          ]
+        },
+        "button-group": {
+          "children": [
+            {
+              "wrapper": ".usa-button-group__item",
+              "min": 1,
+              "children": [
+                {
+                  "selector": "[data-close-modal]",
+                  "elements": [
+                    "button"
+                  ],
+                  "min": 1,
+                  "max": 1,
+                  "attributes": {
+                    "type": {
+                      "required": true,
+                      "value": "button"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "options": {
+        "isLarge": {
+          "part": "dialog",
+          "class": "usa-modal--lg"
+        },
+        "isForcedAction": {
+          "part": "dialog",
+          "attribute": "data-force-action",
+          "type": "presence"
+        },
+        "hasContent": {
+          "part": "content",
+          "type": "presence"
+        },
+        "hasFooter": {
+          "part": "footer",
+          "type": "presence"
+        }
+      }
+    }
   }
 }
