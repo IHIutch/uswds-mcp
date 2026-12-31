@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { fakeText } from '@tanstack/ai/testing'
 import { cases } from '../evals/cases.mjs'
-import { checkCatalog, connect, evaluate, score } from '../evals/runner.mjs'
+import { checkCatalog, connect, evaluate } from '../evals/runner.mjs'
+import { score } from '../evals/score.mjs'
 
 const fixture = id => cases.find(item => item.id === id)
 

@@ -49,7 +49,6 @@ export type ComponentSpec<Part extends string = string> = {
   javascript: { required: boolean }
   behavior?: Record<string, string>
   setup: readonly string[]
-  styling?: { icon: string }
   review: readonly string[]
   guidance: {
     usage: string

@@ -1,25 +1,52 @@
-import { spawn } from 'node:child_process'
-import { once } from 'node:events'
-import { createServer } from 'vite'
+import assert from 'node:assert/strict'
+import { components } from 'uswds-design-data/components'
+import { withLookup } from './lookup.mjs'
 
-let url = process.env.EVAL_MCP_V2_URL
-let server
-try {
-  if (!url) {
-    server = await createServer({ mode: 'test', server: { port: 0 }, logLevel: 'error' })
-    await server.listen()
-    url = new URL('/mcp/v2', server.resolvedUrls.local[0]).href
+process.env.PROMPTFOO_DISABLE_TELEMETRY = '1'
+process.env.PROMPTFOO_DISABLE_UPDATE = '1'
+const { default: promptfoo } = await import('promptfoo')
+
+await withLookup(async ({ call, expanded }) => {
+  const cases = Object.keys(components).map(component => ({
+    name: component, args: { component }, expected: components[component],
+  }))
+  cases.push(
+    { name: 'unknown component', args: { component: 'unknown' } },
+    { name: 'missing component', args: {} },
+    { name: 'wrong component type', args: { component: 42 } },
+    { name: 'extra argument', args: { component: 'button', variant: 'secondary' } },
+  )
+
+  const run = await promptfoo.evaluate({
+    description: 'USWDS design declarations over MCP',
+    prompts: ['{{name}}'],
+    tests: cases.map(({ name }) => ({ description: name, vars: { name } })),
+    providers: [async name => {
+      const { args, expected } = cases.find(entry => entry.name === name)
+      try {
+        const response = await call(args)
+        if (expected) {
+          assert.ok(!response.isError, 'Expected a successful declaration lookup')
+          const data = response.structuredContent
+          assert.deepEqual(expanded ? data?.declaration : data, expected)
+          assert.deepEqual(JSON.parse(response.content[0].text), data)
+        } else {
+          assert.equal(response.isError, true, 'Expected a tool error')
+          assert.equal(response.structuredContent?.declaration, undefined)
+          assert.ok(response.content.some(item => item.type === 'text' && item.text.trim()))
+        }
+        return { output: 'pass' }
+      } catch (error) {
+        return { error: error.message }
+      }
+    }],
+    defaultTest: { assert: [{ type: 'equals', value: 'pass' }] },
+    writeLatestResults: false,
+  }, { cache: false, showProgressBar: false })
+  const summary = await run.toEvaluateSummary()
+  for (const result of summary.results.filter(result => !result.success)) {
+    console.error(result.testCase.description, result.error)
   }
-
-  const cli = spawn('promptfoo', [
-    'eval', '-c', 'evals/promptfoo/promptfooconfig.mjs', '--no-cache', '--no-share', '--no-table',
-    ...process.argv.slice(2),
-  ], {
-    stdio: 'inherit',
-    env: { ...process.env, EVAL_MCP_V2_URL: url, PROMPTFOO_DISABLE_TELEMETRY: '1', PROMPTFOO_DISABLE_UPDATE: '1' },
-  })
-  const [code] = await once(cli, 'exit')
-  process.exitCode = code ?? 1
-} finally {
-  await server?.close()
-}
+  console.log(`Promptfoo declaration checks: ${summary.stats.successes}/${cases.length} passed`)
+  if (summary.stats.successes !== cases.length) process.exitCode = 1
+})

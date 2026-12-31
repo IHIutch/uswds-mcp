@@ -1,61 +1,64 @@
 import { appendFileSync, mkdirSync, readFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
-import { compare } from './trials.mjs'
-import { implementation } from './implementation/trials.mjs'
-import { validationSuite, summarize } from './validation/cases.mjs'
+import { withLookup } from './lookup.mjs'
+import { cases, promptFor, score, system, trial } from './trials.mjs'
 
 process.env.PROMPTFOO_DISABLE_TELEMETRY = '1'
 process.env.PROMPTFOO_DISABLE_UPDATE = '1'
-const apiKey = process.env.OPENAI_API_KEY
-delete process.env.OPENAI_API_KEY
-const { values: { live, replay, resume, validation: review, 'explicit-v2': explicitV2 } } = parseArgs({ options: {
-  validation: { type: 'boolean' },
-  'explicit-v2': { type: 'boolean' },
-  live: { type: 'boolean' }, replay: { type: 'string' }, resume: { type: 'string' },
+const { values: { live, replay } } = parseArgs({ options: {
+  live: { type: 'boolean' }, replay: { type: 'string' },
 } })
-if (!!live === !!replay || (live && !apiKey) || (resume && !live)) {
+const apiKey = process.env.OPENAI_API_KEY
+if (Boolean(live) === Boolean(replay) || (live && !apiKey)) {
   throw new Error('Choose --replay FILE or --live with OPENAI_API_KEY')
 }
-if (explicitV2 && (!review || replay || resume)) throw new Error('Use --explicit-v2 only for a new live validation run')
-
 const model = 'gpt-5.4-mini-2026-03-17'
-async function complete(body, signal) {
-  if (!live) throw new Error('Replay cannot generate new answers')
-  const response = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST', signal, redirect: 'error',
-    headers: { authorization: 'Bearer ' + apiKey, 'content-type': 'application/json' },
-    body: JSON.stringify(body),
+const schedule = Object.keys(cases).flatMap((task, index) => {
+  const arms = index % 2 === 0 ? ['none', 'lookup'] : ['lookup', 'none']
+  return arms.map(arm => ({ task, arm, prompt: promptFor(task), system, model }))
+})
+if (replay) {
+  const saved = readFileSync(replay, 'utf8').trim().split('\n').map(line => JSON.parse(line))
+  if (saved.length !== schedule.length || saved.some((row, index) =>
+    Object.entries(schedule[index]).some(([key, value]) => row[key] !== value))) {
+    throw new Error('Saved schedule, model or prompts differ')
+  }
+  for (const row of saved) console.log(row.task, row.arm, score(row.task, row))
+} else {
+  const { default: promptfoo } = await import('promptfoo')
+  mkdirSync('.eval-results', { recursive: true })
+  const path = `.eval-results/validation-${Date.now()}.jsonl`
+  await withLookup(async ({ tool, call }) => {
+    const run = await promptfoo.evaluate({
+      description: 'USWDS static Accordion review with and without MCP lookup',
+      prompts: ['{{prompt}}'],
+      tests: schedule.map(row => ({ description: row.task + ' / ' + row.arm, vars: row })),
+      providers: [async (prompt, { vars }) => {
+        const result = await trial({
+          prompt, tool: vars.arm === 'lookup' ? tool : undefined, call,
+          async complete(messages, tools, signal) {
+            const response = await fetch('https://api.openai.com/v1/chat/completions', {
+              method: 'POST', redirect: 'error', signal,
+              headers: { authorization: 'Bearer ' + apiKey, 'content-type': 'application/json' },
+              body: JSON.stringify({
+                model, messages, tools, store: false, reasoning_effort: 'none', max_completion_tokens: 1500,
+                ...(tools && { parallel_tool_calls: false }),
+              }),
+            })
+            if (!response.ok) throw new Error('OpenAI HTTP ' + response.status)
+            return response.json()
+          },
+        })
+        const failures = score(vars.task, result)
+        appendFileSync(path, JSON.stringify({ ...vars, ...result, failures }) + '\n', { mode: 0o600 })
+        return { output: failures.length ? failures.join(', ') : 'pass' }
+      }],
+      defaultTest: { assert: [{ type: 'equals', value: 'pass' }] },
+      writeLatestResults: false,
+    }, { cache: false, maxConcurrency: 1, showProgressBar: false })
+    const summary = await run.toEvaluateSummary()
+    console.log(`${summary.stats.successes}/${schedule.length} passed. Report: ${path}`)
+    const errors = summary.results.filter(result => result.error && !result.response?.output)
+    if (errors.length) throw new Error(errors.map(result => result.error).join('\n'))
   })
-  if (!response.ok) {
-    const { error } = await response.json()
-    throw new Error('OpenAI HTTP ' + response.status + ' ' + (error?.param ?? '') + ' ' +
-      (response.status === 400 ? error.message : error?.code))
-  }
-  return response.json()
 }
-
-mkdirSync('.eval-results', { recursive: true })
-const source = replay || resume
-const saved = source ? readFileSync(source, 'utf8').trim().split('\n').map(line => JSON.parse(line)) : []
-const suite = review ? validationSuite(saved, explicitV2) : implementation
-const path = `.eval-results/${suite.name}-${Date.now()}.jsonl`
-console.log(model, path)
-const rows = []
-await compare({ suite, model, complete, saved, replay: !!replay, record(row) {
-  appendFileSync(path, JSON.stringify(row) + '\n', { mode: 0o600 })
-  rows.push(row)
-  console.log(rows.length, row.task, row.arm, row.failures.length ? row.failures.join(', ') : 'pass', row.tokens, 'tokens')
-} })
-const passes = trials => trials.filter(row => !row.failures.length).length + '/' + trials.length
-if (review) console.table(summarize(rows))
-else console.table(['none', 'v1', 'v2'].map(arm => {
-  const trials = rows.filter(row => row.arm === arm)
-  return {
-    arm,
-    ...Object.fromEntries(Object.keys(suite.tasks).map(task => [task, passes(trials.filter(row => row.task === task))])),
-    total: passes(trials),
-    tokens: trials.reduce((n, r) => n + r.tokens, 0),
-    calls: trials.reduce((n, r) => n + r.calls.length, 0),
-    skipped: arm === 'none' ? null : trials.filter(r => !r.calls.length).length,
-  }
-}))

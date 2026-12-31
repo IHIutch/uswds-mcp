@@ -1,5 +1,5 @@
 import { parse, parseFragment, type DefaultTreeAdapterTypes } from 'parse5'
-import type { ComponentSpec, Evidence } from './components/define-component.ts'
+import type { ComponentSpec, Evidence } from 'uswds-design-data/markup'
 
 type Element = DefaultTreeAdapterTypes.Element
 type Scope = 'fragment' | 'document'
