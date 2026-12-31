@@ -9,7 +9,7 @@
     "check:adobe": "node scripts/check-adobe.mjs",
     "check:upstream": "node scripts/check-adobe.mjs --upstream",
     "typecheck": "tsc --noEmit",
-    "check": "pnpm test && pnpm typecheck"
+    "check": "pnpm test && pnpm check:adobe && pnpm typecheck"
   },
   "imports": {
     "#markup/*": "./markup/*.ts"
