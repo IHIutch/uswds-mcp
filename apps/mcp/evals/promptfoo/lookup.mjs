@@ -17,7 +17,7 @@ export async function withLookup(run) {
     if (!tool) throw new Error('The MCP endpoint must expose a read-only get_component tool')
     const call = (args, signal) => client.callTool({
       name: tool.name,
-      arguments: { view: 'declaration', ...args },
+      arguments: args,
     }, { signal })
     return await run({ tool, call })
   } finally {

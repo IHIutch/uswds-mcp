@@ -24,7 +24,7 @@ await withLookup(async ({ call }) => {
     providers: [async name => {
       const { args, expected } = cases.find(entry => entry.name === name)
       try {
-        const response = await call(args)
+        const response = await call({ view: 'declaration', ...args })
         if (expected) {
           assert.ok(!response.isError, 'Expected a successful declaration lookup')
           const data = response.structuredContent
