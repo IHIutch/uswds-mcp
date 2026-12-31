@@ -39,6 +39,15 @@
   },
   "anatomy": [
     {
+      "name": "container",
+      "required": true,
+      "contains": [
+        "control",
+        "label"
+      ],
+      "description": "Provides the background for one choice and groups its control and label."
+    },
+    {
       "name": "control",
       "required": true,
       "description": "Indicates whether the option is selected."
@@ -94,21 +103,7 @@
   "$extensions": {
     "com.uswds-mcp.html": {
       "implementation": "@uswds/uswds",
-      "root": {
-        "selector": ".usa-radio",
-        "children": [
-          {
-            "part": "control",
-            "min": 1,
-            "max": 1
-          },
-          {
-            "part": "label",
-            "min": 1,
-            "max": 1
-          }
-        ]
-      },
+      "root": "container",
       "group": {
         "selector": ".usa-fieldset",
         "elements": [
@@ -126,6 +121,12 @@
         }
       },
       "parts": {
+        "container": {
+          "selector": ".usa-radio",
+          "elements": [
+            "div"
+          ]
+        },
         "control": {
           "selector": ".usa-radio__input",
           "elements": [
@@ -178,6 +179,20 @@
         }
       },
       "structure": {
+        "container": {
+          "children": [
+            {
+              "part": "control",
+              "min": 1,
+              "max": 1
+            },
+            {
+              "part": "label",
+              "min": 1,
+              "max": 1
+            }
+          ]
+        },
         "label": {
           "children": [
             {

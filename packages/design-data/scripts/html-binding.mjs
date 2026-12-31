@@ -51,21 +51,18 @@ function optionBinding(option, part) {
   return z.strictObject({ part, classes: z.record(values, className) })
 }
 
-const min = z.int().nonnegative()
-const unique = keys => new Set(keys).size === keys.length
-
-function children(part) {
-  const child = z.strictObject({ part, min, max: z.int().positive().optional() })
-    .refine(rule => rule.max === undefined || rule.min <= rule.max, 'Invalid cardinality')
-  return z.array(child).min(1).refine(entries => unique(entries.map(entry => entry.part)), 'Duplicate child binding')
-}
-
 function structureRule(contains, names) {
   const part = z.enum(contains.filter(key => names.includes(key)))
+  const min = z.int().nonnegative()
+  const child = z.strictObject({ part, min, max: z.int().positive().optional() })
+    .refine(rule => rule.max === undefined || rule.min <= rule.max, 'Invalid cardinality')
   return z.union([
-    z.strictObject({ repeat: z.array(part).min(1).refine(unique, 'Duplicate child binding'), min }),
-    z.strictObject({ children: children(part) }),
-  ])
+    z.strictObject({ repeat: z.array(part).min(1), min }),
+    z.strictObject({ children: z.array(child).min(1) }),
+  ]).refine(rule => {
+    const keys = rule.repeat ?? rule.children.map(entry => entry.part)
+    return new Set(keys).size === keys.length
+  }, 'Duplicate child binding')
 }
 
 function checkReferences({ parts, structure, group }, ctx) {
@@ -133,7 +130,7 @@ export function htmlExtensions({ anatomy = [], implementations = [], options = {
   const topLevel = z.enum(names.filter(key => !nested.has(key)))
   const html = z.strictObject({
     implementation: z.enum(web.map(row => row.package)),
-    root: z.strictObject({ selector, children: children(topLevel) }).optional(),
+    root: topLevel.optional(),
     group: element.extend({
       legend: element,
       sharedAttribute: z.strictObject({ part, attribute: name }),

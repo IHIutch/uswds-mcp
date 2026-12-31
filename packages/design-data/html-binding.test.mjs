@@ -135,10 +135,18 @@ for (const [description, edit, path] of [
 
 const radio = components.radio
 
+test('Radio uses the visual container of one option as its HTML root', () => {
+  const { root, parts } = radio.$extensions[namespace]
+  assert.equal(root, 'container')
+  const container = radio.anatomy.find(part => part.name === root)
+  assert.equal(container.required, true)
+  assert.deepEqual(container.contains, ['control', 'label'])
+  assert.deepEqual(parts[root], { selector: '.usa-radio', elements: ['div'] })
+})
+
 test('each standard Radio option pairs its input and label inside one shared group', () => {
-  const { root, group, parts } = radio.$extensions[namespace]
-  assert.equal(root.selector, '.usa-radio')
-  assert.deepEqual(root.children, [
+  const { root, group, parts, structure } = radio.$extensions[namespace]
+  assert.deepEqual(structure[root].children, [
     { part: 'control', min: 1, max: 1 },
     { part: 'label', min: 1, max: 1 },
   ])
@@ -170,7 +178,11 @@ for (const [description, edit, path] of [
   ['group scope on a Radio label', b => { b.parts.label.attributes.for.scope = 'group' }, 'parts.label.attributes.for'],
   ['item scope on a Radio label', b => { b.parts.label.attributes.for.scope = 'item' }, 'parts.label.attributes.for'],
   ['an unknown tile owner', b => { b.options.isTile.part = 'unknown' }, 'options.isTile'],
-  ['a nested description at the root', b => { b.root.children[1].part = 'description' }, 'root.children.1.part'],
+  ['an object instead of a root part name', b => { b.root = { selector: '.usa-radio', children: b.structure.container.children } }, 'root'],
+  ['an undeclared root', b => { b.root = 'missing' }, 'root'],
+  ['a nested control as the root', b => { b.root = 'control' }, 'root'],
+  ['a root without an authored element', b => { b.parts.container = null }, 'parts.container'],
+  ['a description directly under the container', b => { b.structure.container.children[1].part = 'description' }, 'structure.container'],
   ['a missing shared attribute', b => delete b.parts.control.attributes.name, 'group.sharedAttribute.attribute'],
   ['an optional shared attribute', b => { b.parts.control.attributes.name.required = false }, 'group.sharedAttribute.attribute'],
 ]) rejectsBinding(radio, description, edit, path)
