@@ -59,7 +59,7 @@ Each `$mcp_tool_call` that returns a feedback hint includes a `feedbackOpportuni
 
 ```sql
 SELECT
-    countIf(properties.feedbackOpportunity = 'coverage_list') AS coverage_views,
+    countIf(properties.feedbackOpportunity = 'unsupported_validation') AS unsupported_validation_lookups,
     countIf(properties.feedbackOpportunity = 'unknown_component') AS unknown_components,
     countIf(properties.feedbackOpportunity = 'unknown_example') AS unknown_examples,
     countIf(properties.feedbackOpportunity = 'unsupported_settings') AS partial_styling_views,
@@ -69,7 +69,7 @@ WHERE event IN ('$mcp_tool_call', '$mcp_feedback')
   AND timestamp >= now() - INTERVAL 7 DAY
 ```
 
-These counts measure calls. A coverage or styling view can be routine, and an unknown ID can be a typo. A report can also arrive without a tracked lookup, including when analytics are off. Use the counts as separate signals rather than a conversion rate.
+These counts measure calls. A request can be exploratory, and an unknown ID can be a typo. A report can also arrive without a tracked lookup, including when analytics are off. Use the counts as separate signals rather than a conversion rate.
 
 ### Langfuse experiments
 

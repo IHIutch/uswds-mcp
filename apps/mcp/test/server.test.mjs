@@ -26,28 +26,24 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
     t.after(() => server.close())
     await server.listen()
     endpoint = new URL('/mcp', server.resolvedUrls.local[0])
-    await t.test('v2 discovers and reads the plain declarations with one read-only tool', async t => {
-      const client = await connectMcp(new URL('/mcp/v2', endpoint), 'design-data')
-      t.after(() => client.close())
-      const { tools } = await client.listTools()
-      assert.deepEqual(tools.map(tool => tool.name), ['get_component'])
-      const get = component => client.callTool({ name: 'get_component', arguments: { component } })
-      assert.equal(tools[0].annotations.readOnlyHint, true)
-      assert.deepEqual(tools[0].inputSchema.properties.component.enum, Object.keys(declarations).sort())
-      for (const [name, expected] of Object.entries(declarations)) {
-        const result = await get(name)
-        assert.deepEqual(result.structuredContent, expected, name)
-        assert.deepEqual(JSON.parse(result.content[0].text), expected, name)
-      }
-      for (const id of ['unknown', 'fieldset', 'constructor', '__proto__', '../accordion']) {
-        const result = await get(id)
-        assert.equal(result.isError, true, id)
-        assert.equal(result.structuredContent, undefined)
-      }
-    })
   }
   const client = await connectMcp(endpoint, 'smoke')
   t.after(() => client.close())
+  if (!process.env.MCP_URL) {
+    await t.test('all plain declarations are available on demand through the same tool', async () => {
+      for (const [component, expected] of Object.entries(declarations)) {
+        const result = await client.callTool({ name: 'get_component', arguments: { component, view: 'declaration' } })
+        assert.equal(result.isError, false, component)
+        assert.deepEqual(result.structuredContent.declaration, expected, component)
+        assert.deepEqual(JSON.parse(result.content[0].text).declaration, expected, component)
+      }
+      for (const component of ['unknown', 'fieldset', 'constructor', '__proto__', '../accordion']) {
+        const result = await client.callTool({ name: 'get_component', arguments: { component } })
+        assert.equal(result.isError, true, component)
+        assert.equal(result.structuredContent.declaration, undefined)
+      }
+    })
+  }
   const choices = await checkTools(client)
   // A hosted smoke run must never put a test report into production analytics.
   if (!process.env.MCP_URL) {
@@ -243,9 +239,9 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
     }
   })
   for (const { id } of choices) {
-    const result = await client.callTool({ name: 'get_example', arguments: { component: 'accordion', exampleId: id } })
-    const { html, version, fixture, template, setup } = result.structuredContent
-    assert.equal(version, '3.14.0')
+    const result = await client.callTool({ name: 'get_component', arguments: { component: 'accordion', exampleId: id } })
+    const { html, fixture, template, setup } = result.structuredContent.example
+    assert.equal(result.structuredContent.version, '3.14.0')
     assert.match(fixture, /\.json$/)
     assert.match(template, /\.twig$/)
     assert.match(setup.join(' '), /uswds.min.js/)
@@ -288,9 +284,9 @@ test('discover and use USWDS examples over Streamable HTTP', async t => {
       assert.equal((await first.isVisible()) !== before[0], broken)
       assert.equal((await second.isVisible()) !== before[1], !broken)
     }
-    const response = await client.callTool({ name: 'get_example', arguments: { component: 'modal', exampleId: 'default' } })
+    const response = await client.callTool({ name: 'get_component', arguments: { component: 'modal', exampleId: 'default' } })
     for (const broken of [true, false]) {
-      const original = response.structuredContent.html
+      const original = response.structuredContent.example.html
       const sample = broken ? original.replace(/href="[^"]*"/, '') : original
       await render(page, '<button id="before">Before</button>' + sample + '<button id="after">After</button>')
       await page.locator('#before').press('Tab')
@@ -348,10 +344,10 @@ async function render(page, html, prepare) {
 }
 
 async function checkTools(client) {
-  const call = (name, args) => client.callTool({ name, arguments: args })
+  const get = args => client.callTool({ name: 'get_component', arguments: args })
   const component = 'accordion'
   const { tools } = await client.listTools()
-  assert.deepEqual(tools.map(tool => tool.name).sort(), ['get_component_api', 'get_example', 'list_components', 'list_examples', 'send_feedback', 'styling_guide', 'validate_component'])
+  assert.deepEqual(tools.map(tool => tool.name).sort(), ['get_component', 'send_feedback', 'validate_component'])
   const instructions = client.getInstructions()
   assert.match(instructions, /send_feedback/)
   assert.match(instructions, /wait or not to send/)
@@ -371,46 +367,53 @@ async function checkTools(client) {
   assert.equal(feedback.annotations.idempotentHint, false)
   assert.ok(tools.filter(tool => tool !== feedback).every(tool => tool.annotations.readOnlyHint))
   assert.deepEqual(feedback.inputSchema.properties.toolName.enum.sort(), tools.map(t => t.name).filter(n => n !== feedback.name).sort())
-  const list = await call('list_components', {})
-  assert.match(list.structuredContent.feedbackHint, /send_feedback/)
-  assert.match(list.structuredContent.feedbackHint, /once/)
-  assert.match(list.structuredContent.feedbackHint, /wait or skip/)
-  assert.match(list.structuredContent.coverage, /Only the components listed/)
-  assert.deepEqual(list.structuredContent.components.map(c => c.id), ['accordion', 'alert', 'checkbox', 'button', 'breadcrumb', 'card', 'text-input', 'radio', 'banner', 'modal'])
-  const variants = await call('list_examples', { component })
-  const choices = variants.structuredContent.examples
-  assert.deepEqual(choices.map(item => item.id), ['default', 'bordered', 'multiselectable', 'icon-start', 'icon-end'])
+  const list = (await get({})).structuredContent
+  assert.deepEqual(list.components, Object.keys(declarations).sort())
+  assert.deepEqual(list.validationComponents, ['accordion', 'alert', 'checkbox', 'button', 'breadcrumb', 'card', 'text-input', 'radio', 'banner', 'modal'])
 
-  const bad = await call('get_example', { component, exampleId: 'invented' })
+  const overview = (await get({ component })).structuredContent
+  assert.equal(overview.canValidate, true)
+  assert.equal(overview.declarationUrl, declarations.accordion.$id)
+  const choices = overview.examples
+  assert.deepEqual(choices.map(item => item.id), ['default', 'bordered', 'multiselectable', 'icon-start', 'icon-end'])
+  for (const field of ['declaration', 'requirements', 'styling', 'example']) assert.ok(!(field in overview))
+
+  const bad = await get({ component, exampleId: 'invented' })
   assert.equal(bad.isError, true)
   assert.deepEqual(bad.structuredContent.examples, choices)
   assert.match(bad.structuredContent.feedbackHint, /send_feedback/)
-  assert.ok(!bad.structuredContent.html)
-  const unsupported = await call('list_examples', { component: 'invented' })
-  assert.equal(unsupported.isError, true)
-  assert.match(unsupported.content[0].text, /accordion/)
+  assert.equal(bad.structuredContent.example, undefined)
+  const unsupported = await get({ component: 'date-picker', view: 'settings' })
+  assert.equal(unsupported.isError, false)
+  assert.equal(unsupported.structuredContent.canValidate, false)
+  assert.equal(unsupported.structuredContent.unavailable, 'settings')
+  assert.equal(unsupported.structuredContent.styling, undefined)
   assert.match(unsupported.structuredContent.feedbackHint, /send_feedback/)
-  const example = await call('get_example', { component, exampleId: 'bordered' })
-  assert.match(example.structuredContent.html, /usa-accordion--bordered/)
+  assert.equal((await get({ view: 'declaration' })).isError, true)
+
+  const combined = (await get({ component, exampleId: 'bordered', view: 'settings' })).structuredContent
+  assert.match(combined.example.html, /usa-accordion--bordered/)
+  assert.ok(combined.styling.settings.length)
+  assert.equal(combined.examples, undefined)
+  assert.equal(combined.declaration, undefined)
   return choices
 }
 
-async function reference(client, name) {
-  const call = component => client.callTool({ name, arguments: { component } })
-  const unknown = await call('invented')
-  assert.equal(unknown.isError, true)
-  assert.equal(unknown.structuredContent.components[0].id, 'accordion')
-  const { structuredContent: data } = await call('accordion')
+async function reference(client, view) {
+  const { structuredContent: data } = await client.callTool({
+    name: 'get_component', arguments: { component: 'accordion', view },
+  })
   assert.equal(data.version, '3.14.0')
   assert.equal(data.component, 'accordion')
-  for (const path of Object.values(data.sources)) {
+  const detail = view === 'settings' ? data.styling : data.requirements
+  for (const path of Object.values(detail.sources)) {
     assert.ok(readFileSync(`node_modules/@uswds/uswds/${path}`, 'utf8').length)
   }
-  return data
+  return detail
 }
 
 async function checkTemplate(client, page) {
-  const api = await reference(client, 'get_component_api')
+  const api = await reference(client, 'requirements')
   const { parts, behavior } = api
   for (const key of ['anatomy', 'slots', 'states', 'accessibility', 'options', 'documentBlocks']) {
     assert.deepEqual(api[key], declaration[key])
@@ -456,7 +459,7 @@ async function checkTemplate(client, page) {
 }
 
 async function checkStyling(client) {
-  const { settings, sources, unsupported } = await reference(client, 'styling_guide')
+  const { settings, sources, unsupported } = await reference(client, 'settings')
   const sass = readFileSync(`node_modules/@uswds/uswds/${sources.defaults}`, 'utf8')
   for (const { name, default: value } of settings) {
     assert.ok(sass.includes(`${name}: ${JSON.stringify(value)} !default;`))
@@ -493,22 +496,22 @@ async function checkStyling(client) {
 }
 
 async function checkStatic(client, page, component) {
-  const call = async (name, args) => {
-    const result = await client.callTool({ name, arguments: { component, ...args } })
+  const get = async args => {
+    const result = await client.callTool({ name: 'get_component', arguments: { component, ...args } })
     assert.equal(result.isError, false)
     return result.structuredContent
   }
-  const { parts, variants, javascript, examples, sources, package: pkg } = await call('get_component_api')
+  const { requirements: { parts, variants, javascript, sources, package: pkg }, examples: choices } = await get({ view: 'requirements' })
+  const examples = choices.map(item => item.id)
   assert.equal(javascript.required, false)
-  assert.deepEqual(examples, (await call('list_examples')).examples.map(item => item.id))
   assert.equal(examples.length, { alert: 9, checkbox: 2, button: 10, breadcrumb: 2, card: 3, radio: 2, 'text-input': 5 }[component])
-  const guide = await call('styling_guide')
-  assert.equal(guide.component, component)
+  const { component: styled, styling: guide } = await get({ view: 'settings' })
+  assert.equal(styled, component)
   const prefix = ['radio', 'text-input'].includes(component) ? 'input' : component
   assert.ok(guide.settings.some(item => item.name.startsWith('$theme-' + prefix + '-')))
   const seen = new Set()
   for (const exampleId of examples) {
-    const { html, setup, template } = await call('get_example', { exampleId })
+    const { html, setup, template } = (await get({ exampleId })).example
     assert.doesNotMatch(setup.join(' '), /uswds.min.js/)
     assert.ok(readFileSync('node_modules/@uswds/uswds/' + template, 'utf8').length)
     await page.goto('about:blank')
@@ -588,19 +591,18 @@ async function checkStatic(client, page, component) {
 }
 
 async function checkInteractive(client, page, component) {
-  const call = async (name, args) => {
-    const result = await client.callTool({ name, arguments: { component, ...args } })
+  const get = async args => {
+    const result = await client.callTool({ name: 'get_component', arguments: { component, ...args } })
     assert.equal(result.isError, false)
     return result.structuredContent
   }
-  const api = await call('get_component_api')
+  const { requirements: api, examples } = await get({ view: 'requirements' })
   assert.equal(api.javascript.required, true)
   assert.ok(api.sources.behavior.endsWith('/index.js'))
-  assert.deepEqual((await call('list_examples')).examples.map(e => e.id), api.examples)
-  assert.equal(api.examples.length, component === 'banner' ? 4 : 3)
-  assert.ok((await call('styling_guide')).settings.length)
-  for (const exampleId of api.examples) {
-    const { html, setup } = await call('get_example', { exampleId })
+  assert.equal(examples.length, component === 'banner' ? 4 : 3)
+  assert.ok((await get({ view: 'settings' })).styling.settings.length)
+  for (const { id: exampleId } of examples) {
+    const { html, setup } = (await get({ exampleId })).example
     assert.match(setup.join(' '), /uswds.min.js/)
     await render(page, html)
     const trigger = page.locator(api.parts.trigger.selector)
@@ -644,7 +646,10 @@ async function checkInteractive(client, page, component) {
       const id = await trigger.getAttribute('aria-controls')
       const second = `<button type="button" data-open-modal aria-controls="${id}">Review again</button>`
       const pair = html + second
-      assert.equal((await call('validate_component', { html: pair, scope: 'document' })).valid, true)
+      const validation = await client.callTool({ name: 'validate_component', arguments: {
+        component, html: pair, scope: 'document',
+      } })
+      assert.equal(validation.structuredContent.valid, true)
       await render(page, pair)
       const opener = page.getByRole('button', { name: 'Review again' })
       await opener.press('Enter')

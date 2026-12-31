@@ -61,7 +61,9 @@ export async function checkValidation(t, client) {
   await t.test('all pinned examples pass static validation', async () => {
     const catalog = JSON.parse(readFileSync('src/catalog.json', 'utf8'))
     for (const [component, record] of Object.entries(catalog.components)) {
-      const { structuredContent: api } = await client.callTool({ name: 'get_component_api', arguments: { component } })
+      const { structuredContent: { requirements: api, version } } = await client.callTool({
+        name: 'get_component', arguments: { component, view: 'requirements' },
+      })
       const slug = component === 'radio' ? 'radio-buttons' : component
       const section = component === 'banner' ? 'default-banner' : slug
       const base = 'https://designsystem.digital.gov/components/' + slug + '/'
@@ -69,7 +71,7 @@ export async function checkValidation(t, client) {
       assert.equal(api.guidance.accessibility, base + '#accessibility-' + section)
       assert.equal(api.guidance.tests, base + 'accessibility-tests/')
       assert.match(api.guidance.scope, /cannot certify accessibility/)
-      assert.ok(api.source.endsWith('/v' + api.version + '/'))
+      assert.ok(api.source.endsWith('/v' + version + '/'))
       assert.match(api.review.join(' '), /screen reader/i)
       for (const { html, id } of record.examples) {
         const result = await validate(component, html, 'document')

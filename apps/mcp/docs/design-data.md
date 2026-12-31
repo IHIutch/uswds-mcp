@@ -1,6 +1,6 @@
 ---
 title: USWDS design data schema and Button example
-description: Read a USWDS component declaration, download Button JSON and retrieve the same data with get_component on MCP v2.
+description: Read a USWDS component declaration, download Button JSON and retrieve the same data with get_component on the MCP server.
 ---
 
 # Component design data
@@ -79,12 +79,12 @@ USWDS sorts by the heading’s position within its own row. If State spans both 
 
 Suppose you’re choosing a style for a secondary action. You can look up the available Button variants without sending any HTML.
 
-Connect a Streamable HTTP client to `https://uswds-mcp.com/mcp/v2` and call its only tool, `get_component`. To skip MCP, <a href="/design-data/components/button.json" download>download Button JSON</a> or use curl.
+Connect a Streamable HTTP client to `https://uswds-mcp.com/mcp` and call `get_component` with the declaration view. To skip MCP, <a href="/design-data/components/button.json" download>download Button JSON</a> or use curl.
 
 ::: code-group
 
 ```json [MCP arguments]
-{ "component": "button" }
+{ "component": "button", "view": "declaration" }
 ```
 
 ```sh [Download with curl]
@@ -93,7 +93,7 @@ curl -fsSO https://uswds-mcp.com/design-data/components/button.json
 
 :::
 
-The read-only tool returns the same JSON object as the download in `structuredContent` and a serialized copy in `content[0].text`.
+The read-only tool returns the same JSON object as the download under `structuredContent.declaration`.
 
 ::: details View the full Button declaration
 
@@ -103,9 +103,9 @@ The read-only tool returns the same JSON object as the download in `structuredCo
 
 Open [Button’s options](/components/button#options) or look at `options.variant.values` in the JSON. The entry with `"value": "secondary"` confirms that Button supports a secondary treatment. To label it **Save draft**, use the `label` slot. The slot’s `part` points to the matching entry in `anatomy`.
 
-To discover accepted IDs, inspect the `component` choices in the tool’s input schema. An unknown ID returns a tool error.
+To discover accepted IDs, call `get_component` without arguments. An unknown ID returns a tool error.
 
-For a working HTML example, use [`get_example` on `/mcp`](/tools#get-example). The [validation coverage](/coverage) page lists the components you can check with `validate_component`.
+For a working HTML example, pass an `exampleId` to [`get_component`](/tools#get-component). The [validation coverage](/coverage) page lists the components you can check with `validate_component`.
 
 ## Read the schema
 
@@ -132,9 +132,9 @@ Fields vary by component. For example, [Data visualizations](/components/data-vi
 
 ## Accordion’s extended file {#accordion-s-extended-file}
 
-The [plain Accordion JSON](/design-data/components/accordion.json) follows the same format as Button. The separate [Accordion contract](/accordion) adds markup rules, test scenarios and Sass settings under `$extensions`. The catalog and `/mcp/v2` serve the plain file.
+The [plain Accordion JSON](/design-data/components/accordion.json) follows the same format as Button. The separate [Accordion contract](/accordion) adds markup rules, test scenarios and Sass settings under `$extensions`. The catalog and the declaration view serve the plain file.
 
-The contract keeps the v1 names `root`, `allowMultiple` and `bordered`. Their plain equivalents are `container`, `isMultiselectable` and `isBordered`. The contract requires a panel in the markup even when collapsed. The visual declaration shows the panel only when expanded.
+The contract uses the names `root`, `allowMultiple` and `bordered`. Their plain equivalents are `container`, `isMultiselectable` and `isBordered`. The contract requires a panel in the markup even when collapsed. The visual declaration shows the panel only when expanded.
 
 ## Maintain the catalog
 

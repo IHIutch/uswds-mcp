@@ -8,7 +8,7 @@ description: Configure a Streamable HTTP client for the hosted USWDS MCP server,
 
 The hosted server requires a Streamable HTTP client that supports MCP `2026-07-28`. You can connect without a separate package or account.
 
-Use `https://uswds-mcp.com/mcp` for the examples and validation tools below. To read component declarations, add `https://uswds-mcp.com/mcp/v2` as a separate server and [try the Button lookup](/design-data#look-up-a-button).
+Use `https://uswds-mcp.com/mcp` for component lookups, validation and feedback. [Try the Button lookup](/design-data#look-up-a-button) to read a declaration.
 
 The hosted `/mcp` endpoint records [tool usage and outcomes](/about) in PostHog. To opt out, use `https://uswds-mcp.com/mcp?analytics=off` in the examples below.
 
@@ -74,7 +74,7 @@ If your client supports URL-only entries in an `mcpServers` JSON configuration, 
 
 Reconnect the client and ask your agent to list the components in a new conversation.
 
-> Call list_components on the uswds server. Which USWDS version and component IDs does it return?
+> Call get_component on the uswds server without arguments. Which USWDS version and validation component IDs does it return?
 
 The response should include `accordion` and `modal`. If the tools are missing, check that the server is enabled and the URL path is `/mcp`. Keep `?analytics=off` if you opted out. Opening the endpoint in a browser does not test an MCP connection.
 

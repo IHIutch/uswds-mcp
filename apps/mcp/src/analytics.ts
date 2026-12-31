@@ -32,16 +32,21 @@ function posthog(config: AnalyticsEnv) {
   })
 }
 
-const resultProperties: NonNullable<MCPAnalyticsOptions['resultProperties']> = ({ toolName, request, result }) => {
+const resultProperties: NonNullable<MCPAnalyticsOptions['resultProperties']> = ({ request, result }) => {
   const structuredContent = (result as {
-    structuredContent?: { error?: string, feedbackHint?: string, findings?: { rule: string }[], truncated?: boolean }
+    structuredContent?: {
+      error?: string
+      canValidate?: boolean
+      styling?: { unsupported?: string[] }
+      findings?: { rule: string }[]
+      truncated?: boolean
+    }
   } | undefined)?.structuredContent
   const component = request.params?.arguments?.component
   const failureReason = structuredContent?.error === 'Unknown component' ? 'unknown_component'
     : structuredContent?.error === 'Unknown example' ? 'unknown_example' : undefined
-  const feedbackOpportunity = !structuredContent?.feedbackHint ? undefined
-    : failureReason ?? (toolName === 'list_components' ? 'coverage_list'
-      : toolName === 'styling_guide' ? 'unsupported_settings' : undefined)
+  const feedbackOpportunity = failureReason ?? (structuredContent?.canValidate === false ? 'unsupported_validation'
+    : structuredContent?.styling?.unsupported?.length ? 'unsupported_settings' : undefined)
   return {
     uswdsVersion: catalog.version,
     ...(typeof component === 'string' && catalog.feedbackComponents.includes(component) && { component }),
