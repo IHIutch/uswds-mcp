@@ -11,11 +11,20 @@ test('the published Accordion binding validates without changing its data', () =
   assert.deepEqual(schema.parse(accordion.$extensions), accordion.$extensions)
 })
 
-test('each Checkbox pairs its input with the immediately following label', () => {
-  const { implementation, root, parts, structure } = checkbox.$extensions[namespace]
+test('Checkbox uses its visual container as the HTML root', () => {
+  const { implementation, root, parts } = checkbox.$extensions[namespace]
   assert.equal(implementation, '@uswds/uswds')
-  assert.equal(root.selector, '.usa-checkbox')
-  assert.deepEqual(root.children, [
+  assert.equal(root, 'container')
+  const container = checkbox.anatomy.find(part => part.name === root)
+  assert.equal(container.required, true)
+  assert.deepEqual(container.contains, ['control', 'label'])
+  assert.equal(parts[root].selector, '.usa-checkbox')
+  assert.deepEqual(parts[root].elements, ['div'])
+})
+
+test('each Checkbox pairs its input with the immediately following label', () => {
+  const { root, parts, structure } = checkbox.$extensions[namespace]
+  assert.deepEqual(structure[root].children, [
     { part: 'control', min: 1, max: 1 },
     { part: 'label', min: 1, max: 1 },
   ])
@@ -84,9 +93,15 @@ test('reject invalid Checkbox references and option owners with binding paths', 
   rejectBinding(checkbox, b => { b.options.isTile.part = 'unknown' }, 'options.isTile')
 })
 
-test('reject nested or unbound root children and missing structure for authored children', () => {
-  rejectBinding(checkbox, b => { b.root.children[1].part = 'description' }, 'root.children.1.part')
-  rejectBinding(checkbox, b => { b.parts.label = null }, 'root.children.1.part')
+test('the HTML root must name a top-level part with an authored element', () => {
+  rejectBinding(checkbox, b => { b.root = 'missing' }, 'root')
+  rejectBinding(checkbox, b => { b.root = 'control' }, 'root')
+  rejectBinding(checkbox, b => { b.parts.container = null }, 'root')
+})
+
+test('reject misplaced or unbound Checkbox children and missing structure for authored children', () => {
+  rejectBinding(checkbox, b => { b.structure.container.children[1].part = 'description' }, 'structure.container')
+  rejectBinding(checkbox, b => { b.parts.label = null }, 'structure.container.children.1.part')
   rejectBinding(checkbox, b => delete b.structure.label, 'structure.label')
 })
 

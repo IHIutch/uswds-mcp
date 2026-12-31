@@ -36,12 +36,15 @@ The optional `data-indeterminate` attribute in the [Checkbox template](https://g
 ### Structure and ownership
 
 **Anatomy containment**:
-The conceptual grouping of **Anatomy parts** within a component. This grouping alone does not establish a direct parent in HTML.
+The visual enclosure of **Anatomy parts** within a component. This grouping alone does not establish a direct parent in HTML.
+
+**HTML root**:
+The top-level **Anatomy part** that represents one **Component instance** in HTML. Like a [Spectrum visual recipe](https://github.com/adobe/spectrum-design-data/blob/c4256ad9409425ff81abe80eb2ab432b52a35ded/packages/design-data/visuals/checkbox.json#L1-L5), the binding can name this part with `root`. Checkbox uses `"root": "container"`. Its `parts.container.selector` identifies `.usa-checkbox`, which [provides the background](https://github.com/uswds/uswds/blob/v3.14.0/packages/uswds-core/src/styles/mixins/helpers/checkbox-and-radio-colors.scss#L76-L78) for the control and label.
 
 **Direct child**:
 An element immediately inside its parent with no intervening wrapper. The Accordion trigger is a direct child of its heading.
 
-An HTML `root` can group top-level parts without adding a visual anatomy part. Its `children` list gives their order. In the [Checkbox tile](https://github.com/uswds/uswds/blob/v3.14.0/packages/usa-checkbox/src/usa-checkbox--tile.twig), the label must immediately follow the input inside `.usa-checkbox`.
+Checkbox lists its direct children in `structure.container.children`. In the [tile template](https://github.com/uswds/uswds/blob/v3.14.0/packages/usa-checkbox/src/usa-checkbox--tile.twig), the label must immediately follow the input inside `.usa-checkbox`.
 
 When a structure rule specifies a `wrapper`, one element matching that selector sits between the parent and the listed children. The [USWDS 3.14.0 Alert template](https://github.com/uswds/uswds/blob/v3.14.0/packages/usa-alert/src/usa-alert.twig) places the optional heading and required message inside `.usa-alert__body`.
 

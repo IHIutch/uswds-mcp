@@ -28,21 +28,18 @@ function optionBinding(option, part) {
   return z.strictObject({ part, classes: z.strictObject(classes) })
 }
 
-const min = z.int().nonnegative()
-const unique = keys => new Set(keys).size === keys.length
-
-function children(part) {
-  const child = z.strictObject({ part, min, max: z.int().positive().optional() })
-    .refine(rule => rule.max === undefined || rule.min <= rule.max, 'Invalid cardinality')
-  return z.array(child).min(1).refine(entries => unique(entries.map(entry => entry.part)), 'Duplicate child binding')
-}
-
 function structureRule(contains, names) {
   const part = z.enum(contains.filter(key => names.includes(key)))
+  const min = z.int().nonnegative()
+  const child = z.strictObject({ part, min, max: z.int().positive().optional() })
+    .refine(rule => rule.max === undefined || rule.min <= rule.max, 'Invalid cardinality')
   return z.union([
-    z.strictObject({ repeat: z.array(part).min(1).refine(unique, 'Duplicate child binding'), min }),
-    z.strictObject({ wrapper: selector.optional(), children: children(part) }),
-  ])
+    z.strictObject({ repeat: z.array(part).min(1), min }),
+    z.strictObject({ wrapper: selector.optional(), children: z.array(child).min(1) }),
+  ]).refine(rule => {
+    const keys = rule.repeat ?? rule.children.map(entry => entry.part)
+    return new Set(keys).size === keys.length
+  }, 'Duplicate child binding')
 }
 
 function checkAuthoredParts({ root, parts, structure, options }, parents, ctx) {
@@ -50,7 +47,7 @@ function checkAuthoredParts({ root, parts, structure, options }, parents, ctx) {
     if (parts[part] === null)
       ctx.addIssue({ code: 'custom', path, message: 'This part has no authored HTML element' })
   }
-  root?.children.forEach(({ part }, i) => requireElement(part, ['root', 'children', i, 'part']))
+  if (root !== undefined) requireElement(root, ['root'])
   for (const { name: parent, contains } of parents) {
     const rule = structure[parent]
     if (!rule) {
@@ -102,7 +99,7 @@ export function htmlExtensions({ anatomy = [], implementations = [], options = {
   const topLevel = z.enum(names.filter(key => !nested.has(key)))
   const html = z.strictObject({
     implementation: z.enum(implementations.filter(row => row.platform === 'web').map(row => row.package)),
-    root: z.strictObject({ selector, children: children(topLevel) }).optional(),
+    root: topLevel.optional(),
     // Every anatomy part needs a key. Use null when there is no authored HTML
     // element, as in Alert's "icon": null. CSS draws it with ::before.
     // Optional elements still get a binding, even when absent from a given instance.
