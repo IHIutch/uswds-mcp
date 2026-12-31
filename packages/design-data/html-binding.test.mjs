@@ -12,14 +12,12 @@ test('the published Accordion binding validates without changing its data', () =
   assert.deepEqual(schema.parse(accordion.$extensions), accordion.$extensions)
 })
 
-function rejectBinding(component, description, edit, path) {
-  test('reject ' + description + ' with a binding path', () => {
-    const input = structuredClone(component.$extensions)
-    edit(input[namespace])
-    const result = htmlExtensions(component).safeParse(input)
-    assert.equal(result.success, false)
-    assert.ok(result.error.issues.some(issue => issue.path.join('.').startsWith(namespace + '.' + path)), result.error.message)
-  })
+function rejectBinding(component, edit, path) {
+  const input = structuredClone(component.$extensions)
+  edit(input[namespace])
+  const result = htmlExtensions(component).safeParse(input)
+  assert.equal(result.success, false)
+  assert.ok(result.error.issues.some(issue => issue.path.join('.').startsWith(namespace + '.' + path)), result.error.message)
 }
 
 for (const [description, edit, path] of [
@@ -37,7 +35,11 @@ for (const [description, edit, path] of [
   ['an unknown option owner', b => { b.options.isBordered.part = 'unknown' }, 'options.isBordered'],
   ['a missing option value', b => delete b.options.iconPosition.classes.end, 'options.iconPosition.classes.end'],
   ['a different implementation', b => { b.implementation = 'other' }, 'implementation'],
-]) rejectBinding(accordion, description, edit, path)
+]) {
+  test('reject ' + description + ' with a binding path', () => {
+    rejectBinding(accordion, edit, path)
+  })
+}
 
 test('only the HTML namespace is permitted on Accordion', () => {
   assert.equal(schema.safeParse({}).success, false)
@@ -76,11 +78,13 @@ test('Card binds optional sections under the inner container in source order', (
   const binding = htmlExtensions(card).parse(card.$extensions)[namespace]
   const { root, parts, structure } = binding
   assert.equal(binding.implementation, '@uswds/uswds')
-  assert.equal(root.selector, '.usa-card')
-  assert.deepEqual(root.children, [{ part: 'container', min: 1, max: 1 }])
-  for (const name of ['container', 'header', 'heading', 'media', 'body', 'footer'])
+  assert.equal(root, 'container')
+  assert.equal(parts[root].selector, '.usa-card')
+  assert.equal(structure[root].wrapper, '.usa-card__container')
+  assert.deepEqual(card.anatomy.find(part => part.name === root).contains, ['header', 'media', 'body', 'footer'])
+  for (const name of ['header', 'heading', 'media', 'body', 'footer'])
     assert.equal(parts[name].selector, '.usa-card__' + name)
-  assert.deepEqual(structure.container.children, [
+  assert.deepEqual(structure[root].children, [
     { part: 'header', min: 0, max: 1 },
     { part: 'media', min: 0, max: 1 },
     { part: 'body', min: 0 },
@@ -96,7 +100,7 @@ test('Card binds optional sections under the inner container in source order', (
 
 // USWDS 3.14.0 usa-card.twig puts the overrides on the li and media_classes on its nested media.
 test('the default, flag and media examples distinguish Card modifiers from media treatments', () => {
-  const { options } = card.$extensions[namespace]
+  const { root, options } = card.$extensions[namespace]
   function fixture(variant) {
     const file = 'node_modules/@uswds/uswds/packages/usa-card/src/content/usa-card' + variant + '.json'
     return JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'))
@@ -107,11 +111,11 @@ test('the default, flag and media examples distinguish Card modifiers from media
   assert.equal(card.options.isFlag.default, standard.modifier === options.isFlag.class)
   assert.equal(card.options.isHeaderFirst.default, standard.cards[0].header_first)
   assert.equal(card.options.isMediaRight.default, standard.cards[0].flag_direction === 'right')
-  assert.deepEqual(options.isFlag, { part: 'root', class: flag.modifier })
+  assert.deepEqual(options.isFlag, { part: root, class: flag.modifier })
   assert.ok(flag.cards.some(entry => entry.flag_direction === 'right'))
-  assert.deepEqual(options.isMediaRight, { part: 'root', class: 'usa-card--media-right' })
+  assert.deepEqual(options.isMediaRight, { part: root, class: 'usa-card--media-right' })
   assert.ok(media.cards.some(entry => entry.header_first))
-  assert.deepEqual(options.isHeaderFirst, { part: 'root', class: 'usa-card--header-first' })
+  assert.deepEqual(options.isHeaderFirst, { part: root, class: 'usa-card--header-first' })
   assert.equal(options.mediaStyle.part, 'media')
   for (const style of ['inset', 'exdent']) {
     const modifier = 'usa-card__media--' + style
@@ -120,10 +124,16 @@ test('the default, flag and media examples distinguish Card modifiers from media
   }
 })
 
-for (const [description, edit, path] of [
-  ['an unknown Card child', b => { b.structure.media.children[0].part = 'absent' }, 'structure.media'],
-  ['a duplicate Card child', b => b.structure.container.children.push({ part: 'media', min: 0 }), 'structure.container'],
-  ['an undeclared Card option owner', b => { b.options.isFlag.part = 'absent' }, 'options.isFlag'],
-  ['a missing Card root used by an option', b => delete b.root, 'options.isFlag.part'],
-  ['a nested section directly on the Card root', b => { b.root.children[0].part = 'header' }, 'root.children.0.part'],
-]) rejectBinding(card, description, edit, path)
+test('Card must name a top-level part as its root and use declared parts as option owners', () => {
+  rejectBinding(card, b => { b.root = 'header' }, 'root')
+  rejectBinding(card, b => { b.root = 'absent' }, 'root')
+  rejectBinding(card, b => { b.root = { selector: '.usa-card', children: [{ part: 'container', min: 1 }] } }, 'root')
+  rejectBinding(card, b => delete b.parts.container, 'parts.container')
+  rejectBinding(card, b => { b.options.isFlag.part = 'root' }, 'options.isFlag')
+})
+
+test('reject a malformed Card wrapper, unknown child or duplicate child with a binding path', () => {
+  rejectBinding(card, b => { b.structure.container.wrapper = 'div' }, 'structure.container')
+  rejectBinding(card, b => { b.structure.media.children[0].part = 'absent' }, 'structure.media')
+  rejectBinding(card, b => b.structure.container.children.push({ part: 'media', min: 0 }), 'structure.container')
+})

@@ -69,7 +69,7 @@
         "body",
         "footer"
       ],
-      "description": "Groups information about one item."
+      "description": "Frames the sections of one card with a shared background and border."
     },
     {
       "name": "header",
@@ -133,19 +133,10 @@
   "$extensions": {
     "com.uswds-mcp.html": {
       "implementation": "@uswds/uswds",
-      "root": {
-        "selector": ".usa-card",
-        "children": [
-          {
-            "part": "container",
-            "min": 1,
-            "max": 1
-          }
-        ]
-      },
+      "root": "container",
       "parts": {
         "container": {
-          "selector": ".usa-card__container"
+          "selector": ".usa-card"
         },
         "header": {
           "selector": ".usa-card__header"
@@ -176,6 +167,7 @@
       },
       "structure": {
         "container": {
+          "wrapper": ".usa-card__container",
           "children": [
             {
               "part": "header",
@@ -219,15 +211,15 @@
       },
       "options": {
         "isFlag": {
-          "part": "root",
+          "part": "container",
           "class": "usa-card--flag"
         },
         "isMediaRight": {
-          "part": "root",
+          "part": "container",
           "class": "usa-card--media-right"
         },
         "isHeaderFirst": {
-          "part": "root",
+          "part": "container",
           "class": "usa-card--header-first"
         },
         "mediaStyle": {

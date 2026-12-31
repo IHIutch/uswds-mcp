@@ -27,21 +27,18 @@ function optionBinding(option, part) {
   return z.strictObject({ part, classes: z.record(values, className) })
 }
 
-const min = z.int().nonnegative()
-const unique = keys => new Set(keys).size === keys.length
-
-function children(part) {
-  const child = z.strictObject({ part, min, max: z.int().positive().optional() })
-    .refine(rule => rule.max === undefined || rule.min <= rule.max, 'Invalid cardinality')
-  return z.array(child).min(1).refine(entries => unique(entries.map(entry => entry.part)), 'Duplicate child binding')
-}
-
 function structureRule(contains, names) {
   const part = z.enum(contains.filter(key => names.includes(key)))
+  const min = z.int().nonnegative()
+  const child = z.strictObject({ part, min, max: z.int().positive().optional() })
+    .refine(rule => rule.max === undefined || rule.min <= rule.max, 'Invalid cardinality')
   return z.union([
-    z.strictObject({ repeat: z.array(part).min(1).refine(unique, 'Duplicate child binding'), min }),
-    z.strictObject({ children: children(part) }),
-  ])
+    z.strictObject({ repeat: z.array(part).min(1), min }),
+    z.strictObject({ wrapper: selector.optional(), children: z.array(child).min(1) }),
+  ]).refine(rule => {
+    const keys = rule.repeat ?? rule.children.map(entry => entry.part)
+    return new Set(keys).size === keys.length
+  }, 'Duplicate child binding')
 }
 
 // An item includes the repeated siblings and their direct or nested children.
@@ -76,19 +73,12 @@ export function htmlExtensions({ anatomy = [], implementations = [], options = {
   const parents = anatomy.filter(entry => entry.contains?.length)
   const nested = new Set(parents.flatMap(entry => entry.contains))
   const topLevel = z.enum(names.filter(key => !nested.has(key)))
-  const owner = z.enum([...names, 'root'])
   const html = z.strictObject({
     implementation: z.enum(implementations.filter(row => row.platform === 'web').map(row => row.package)),
-    root: z.strictObject({ selector, children: children(topLevel) }).optional(),
+    root: topLevel.optional(),
     parts: z.record(part, partBinding),
     structure: z.strictObject(Object.fromEntries(parents.map(({ name, contains }) => [name, structureRule(contains, names)]))),
-    options: z.strictObject(Object.fromEntries(Object.entries(options).map(([key, option]) => [key, optionBinding(option, owner)]))),
-  }).superRefine(({ root, options }, ctx) => {
-    if (root) return
-    for (const [key, binding] of Object.entries(options)) {
-      if (binding.part === 'root')
-        ctx.addIssue({ code: 'custom', path: ['options', key, 'part'], message: 'Option requires a declared HTML root' })
-    }
+    options: z.strictObject(Object.fromEntries(Object.entries(options).map(([key, option]) => [key, optionBinding(option, part)]))),
   }).superRefine(checkReferences)
 
   return z.strictObject({ 'com.uswds-mcp.html': html })

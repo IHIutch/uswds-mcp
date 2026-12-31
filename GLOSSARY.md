@@ -56,7 +56,9 @@ The boundary within which a **Part reference** may point. An Accordion panel ID 
 ### Options
 
 **Option binding**:
-The way a component option is expressed on an **Anatomy part** or a separately declared HTML root. Look up named parts in `parts`. When an option specifies `"part": "root"`, use `root.selector`. For example, Card’s flag class belongs on the outer `.usa-card` element that encloses `.usa-card__container`.
+The way a component option is expressed on a particular **Anatomy part** in HTML.
+
+Card uses `"root": "container"`. Its flag modifier belongs to `container`, so `parts.container.selector` identifies the outer [`.usa-card` element](https://github.com/uswds/uswds/blob/v3.14.0/packages/usa-card/src/usa-card.twig#L7-L36). The same visual container spans two elements. Its [background and border](https://github.com/uswds/uswds/blob/v3.14.0/packages/usa-card/src/styles/_usa-card.scss#L57-L72) are drawn on the inner `.usa-card__container`. The `wrapper` in `structure.container` requires one such element directly inside the root, with the listed sections as its direct children.
 
 **Class binding**:
 An **Option binding** in which a class represents an enabled option or a particular option value. An Accordion uses one modifier for a border and separate modifiers for the start and end icon positions.
