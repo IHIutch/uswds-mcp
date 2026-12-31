@@ -26,6 +26,8 @@ The contract export uses a versioned `pkg:` identifier for the module inside thi
 
 ## Format
 
+For `com.uswds-mcp.html`, follow the [Spectrum conventions in HTML bindings](../../CODING_STANDARDS.md#spectrum-conventions-in-html-bindings).
+
 Follow Adobe’s [component declaration](https://opensource.adobe.com/spectrum-design-data/spec/component-format/) and [dataset layout](https://opensource.adobe.com/spectrum-design-data/spec/dataset-layout/) when a modeling decision is ambiguous. The [system color](tokens/color-system.tokens.json) supplies a literal RGB value and the [theme color](tokens/color-theme.tokens.json) refers to it by UUID. The structured names follow the [token format](https://opensource.adobe.com/spectrum-design-data/spec/token-format/). The neutral role describes the theme color and `legacyKey` preserves each USWDS Sass key.
 
 The `com.uswds-mcp` extension retains the original namespace. Its `formatVersion` is independent of the Adobe draft and the USWDS release (`version`). The [extension schema](accordion.schema.json) checks its shape and [reference checks](contract.mjs) validate links and scenario inputs. A logical item is a trigger and its content, with no mandatory item wrapper.
