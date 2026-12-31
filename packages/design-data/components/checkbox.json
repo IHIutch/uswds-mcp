@@ -124,5 +124,83 @@
       "activate"
     ],
     "focusable": true
+  },
+  "$extensions": {
+    "com.uswds-mcp.html": {
+      "implementation": "@uswds/uswds",
+      "root": {
+        "selector": ".usa-checkbox",
+        "children": [
+          {
+            "part": "control",
+            "min": 1,
+            "max": 1
+          },
+          {
+            "part": "label",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      },
+      "parts": {
+        "control": {
+          "selector": ".usa-checkbox__input",
+          "elements": [
+            "input"
+          ],
+          "attributes": {
+            "type": {
+              "required": true,
+              "value": "checkbox"
+            },
+            "id": {
+              "required": true
+            },
+            "data-indeterminate": {
+              "required": false
+            }
+          }
+        },
+        "checkmark": null,
+        "dash": null,
+        "label": {
+          "selector": ".usa-checkbox__label",
+          "elements": [
+            "label"
+          ],
+          "attributes": {
+            "for": {
+              "required": true,
+              "references": "control.id",
+              "scope": "component"
+            }
+          }
+        },
+        "description": {
+          "selector": ".usa-checkbox__label-description",
+          "elements": [
+            "span"
+          ]
+        }
+      },
+      "structure": {
+        "label": {
+          "children": [
+            {
+              "part": "description",
+              "min": 0,
+              "max": 1
+            }
+          ]
+        }
+      },
+      "options": {
+        "isTile": {
+          "part": "control",
+          "class": "usa-checkbox__input--tile"
+        }
+      }
+    }
   }
 }

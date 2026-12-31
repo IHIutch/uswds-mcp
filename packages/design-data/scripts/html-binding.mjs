@@ -8,7 +8,7 @@ const attribute = z.union([
   z.strictObject({ required }),
   z.strictObject({ required, value: z.string() }),
   z.strictObject({ required, values: z.array(z.string()).min(1) }),
-  z.strictObject({ required, references: z.string().endsWith('.id'), scope: z.literal('item') }),
+  z.strictObject({ required, references: z.string().endsWith('.id'), scope: z.enum(['item', 'component']) }),
 ])
 const partBinding = z.strictObject({
   selector,
@@ -28,26 +28,36 @@ function optionBinding(option, part) {
   return z.strictObject({ part, classes: z.strictObject(classes) })
 }
 
-function structureRule(contains, names) {
-  const part = z.enum(contains.filter(key => names.includes(key)))
-  const min = z.int().nonnegative()
+const min = z.int().nonnegative()
+const unique = keys => new Set(keys).size === keys.length
+
+function children(part) {
   const child = z.strictObject({ part, min, max: z.int().positive().optional() })
     .refine(rule => rule.max === undefined || rule.min <= rule.max, 'Invalid cardinality')
-  return z.union([
-    z.strictObject({ repeat: z.array(part).min(1), min }),
-    z.strictObject({ wrapper: selector.optional(), children: z.array(child).min(1) }),
-  ]).refine(rule => {
-    const keys = rule.repeat ?? rule.children.map(entry => entry.part)
-    return new Set(keys).size === keys.length
-  }, 'Duplicate child binding')
+  return z.array(child).min(1).refine(entries => unique(entries.map(entry => entry.part)), 'Duplicate child binding')
 }
 
-function checkAuthoredParts({ parts, structure, options }, ctx) {
+function structureRule(contains, names) {
+  const part = z.enum(contains.filter(key => names.includes(key)))
+  return z.union([
+    z.strictObject({ repeat: z.array(part).min(1).refine(unique, 'Duplicate child binding'), min }),
+    z.strictObject({ wrapper: selector.optional(), children: children(part) }),
+  ])
+}
+
+function checkAuthoredParts({ root, parts, structure, options }, parents, ctx) {
   function requireElement(part, path) {
     if (parts[part] === null)
       ctx.addIssue({ code: 'custom', path, message: 'This part has no authored HTML element' })
   }
-  for (const [parent, rule] of Object.entries(structure)) {
+  root?.children.forEach(({ part }, i) => requireElement(part, ['root', 'children', i, 'part']))
+  for (const { name: parent, contains } of parents) {
+    const rule = structure[parent]
+    if (!rule) {
+      if (contains.some(child => parts[child] !== null))
+        ctx.addIssue({ code: 'custom', path: ['structure', parent], message: 'Missing structure for authored children' })
+      continue
+    }
     requireElement(parent, ['structure', parent])
     rule.repeat?.forEach((part, i) => requireElement(part, ['structure', parent, 'repeat', i]))
     rule.children?.forEach(({ part }, i) => requireElement(part, ['structure', parent, 'children', i, 'part']))
@@ -69,12 +79,15 @@ function checkReferences({ parts, structure }, ctx) {
     }
   }
   for (const [owner, binding] of Object.entries(parts)) {
+    const scope = items.has(owner) ? 'item' : 'component'
     for (const [key, rule] of Object.entries(binding?.attributes ?? {})) {
       if (!rule.references) continue
       const target = rule.references.slice(0, -3)
       const path = ['parts', owner, 'attributes', key]
-      if (!items.has(owner) || items.get(owner) !== items.get(target))
-        ctx.addIssue({ code: 'custom', path, message: 'Reference must stay within a repeating group' })
+      if (!Object.hasOwn(parts, target))
+        ctx.addIssue({ code: 'custom', path, message: 'Unknown reference target: ' + rule.references })
+      else if (rule.scope !== scope || items.get(owner) !== items.get(target))
+        ctx.addIssue({ code: 'custom', path, message: 'Reference outside its ' + rule.scope + ' scope' })
       else if (!parts[target]?.attributes?.id?.required)
         ctx.addIssue({ code: 'custom', path: ['parts', target, 'attributes', 'id'], message: 'Reference target must require an ID' })
     }
@@ -85,15 +98,20 @@ export function htmlExtensions({ anatomy = [], implementations = [], options = {
   const names = anatomy.map(entry => entry.name)
   const part = z.enum(names)
   const parents = anatomy.filter(entry => entry.contains?.length)
+  const nested = new Set(parents.flatMap(entry => entry.contains))
+  const topLevel = z.enum(names.filter(key => !nested.has(key)))
   const html = z.strictObject({
     implementation: z.enum(implementations.filter(row => row.platform === 'web').map(row => row.package)),
+    root: z.strictObject({ selector, children: children(topLevel) }).optional(),
     // Every anatomy part needs a key. Use null when there is no authored HTML
     // element, as in Alert's "icon": null. CSS draws it with ::before.
     // Optional elements still get a binding, even when absent from a given instance.
     parts: z.record(part, partBinding.nullable()),
-    structure: z.strictObject(Object.fromEntries(parents.map(({ name, contains }) => [name, structureRule(contains, names)]))),
+    // Omit a parent's structure only when all its children have null bindings,
+    // as with the Checkbox control's checkmark and dash.
+    structure: z.strictObject(Object.fromEntries(parents.map(({ name, contains }) => [name, structureRule(contains, names).optional()]))),
     options: z.strictObject(Object.fromEntries(Object.entries(options).map(([key, option]) => [key, optionBinding(option, part)]))),
-  }).superRefine(checkAuthoredParts).superRefine(checkReferences)
+  }).superRefine((binding, ctx) => checkAuthoredParts(binding, parents, ctx)).superRefine(checkReferences)
 
   return z.strictObject({ 'com.uswds-mcp.html': html })
 }
