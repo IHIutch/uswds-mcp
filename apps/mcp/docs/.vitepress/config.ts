@@ -13,7 +13,6 @@ const tools = [
 const designData = [
   { text: 'Schema and example', link: '/design-data' },
   { text: 'Component catalog', link: '/components' },
-  { text: 'Accordion contract', link: '/accordion' },
 ]
 const about = [
   { text: 'Privacy and limitations', link: '/about' },

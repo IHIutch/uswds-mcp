@@ -55,10 +55,7 @@ const content = node => elements(node).map(n => n.value).join('')
 const attr = (node, key) => node.attrs?.find(a => a.name === key)?.value
 
 try {
-  const declaration = JSON.parse(await get('/design-data/accordion.json'))
-  assert.equal(declaration.$id, origin + '/design-data/accordion.json')
-  assert.equal(declaration.$extensions['com.uswds-mcp'].version, version)
-  const downloads = new Set([declaration.$id])
+  const downloads = new Set()
   for (const expected of Object.values(declarations)) {
     const v2 = await fetch(new URL('/mcp/v2', base), {
       method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
@@ -74,10 +71,8 @@ try {
     downloads.add(expected.$id)
   }
   console.log(`Verified ${Object.keys(declarations).length} canonical downloads and MCP v2 responses.`)
-  const accordion = await get('/accordion')
-  assert.ok(accordion.includes('Markup for USWDS ' + version))
-  assert.ok(accordion.includes('$theme-accordion-icon-position'))
-  for (const value of ['base-lightest', 'gray-5', '#f0f0f0', '0.25rem', 'Source Sans Pro Web', '200% zoom', 'body-background']) assert.ok(accordion.includes(value))
+  await get('/accordion', 404)
+  await get('/design-data/accordion.json', 404)
   const sitemap = await get('/sitemap.xml')
   const urls = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), match => match[1])
   assert.deepEqual(urls.sort(), paths.map(path => origin + path).sort())

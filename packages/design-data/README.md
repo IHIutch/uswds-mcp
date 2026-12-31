@@ -4,7 +4,7 @@ The [component declarations](components/) cover the USWDS 3.14.0 catalog. Read t
 
 ## Run the Accordion conformance checks
 
-Read the [generated reference](docs/accordion.md) for markup, configuration, styling hooks, expected interactions and manual review steps. The suite uses the public USWDS package pinned in [package.json](package.json). With Node 24.22+ and pnpm 12, run the following from the repository root.
+The suite uses the public USWDS package pinned in [package.json](package.json). With Node 24.22+ and pnpm 12, run the following from the repository root.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -12,7 +12,7 @@ pnpm --filter uswds-design-data exec playwright install chromium
 pnpm check:accordion-data
 ```
 
-The [CI workflow](../../.github/workflows/conformance.yml) runs the same checks. The command runs offline data tests, typechecks the browser tests, checks the generated reference for drift and executes the Chromium suite. To update the reference after editing the declaration or changing a package pin, run `pnpm generate` and review the diff.
+The [CI workflow](../../.github/workflows/conformance.yml) runs the same checks. The command runs offline data tests, typechecks the browser tests, and executes the Chromium suite.
 
 The [runner](conformance/accordion/contract.ts) exercises the scenarios against [stock USWDS](conformance/accordion/uswds.browser.ts). Each scenario mounts a fresh instance. The runner checks the complete open set, visibility, ARIA relationships and expected focus. It locates panels independently of the trigger IDs so swapped associations fail. Run the manual checks on a real page as well.
 
@@ -20,9 +20,11 @@ For a new browser expectation, update the declaration, [reference checks](contra
 
 ## Package exports
 
+The [markup specifications](markup/) define the v1 validator rules in TypeScript. The extended Accordion contract reuses its markup specification.
+
 Use `uswds-design-data/accordion.json` for the plain visual declaration, `uswds-design-data/accordion-with-contract` for the v1 markup contract and `uswds-design-data/accordion.schema.json` for the USWDS extension schema. In Node, pass the contract export to `validate` from `uswds-design-data/validate` to check the extension and references and return the resolved settings as a map.
 
-The contract export uses a versioned `pkg:` identifier for the module inside this package. The plain declaration and the extended download each have their own HTTPS identifier. The extended download adds MCP examples, settings and guidance to the contract.
+The contract export uses a versioned `pkg:` identifier for the module inside this package. The app publishes the plain declaration at its canonical HTTPS identifier alongside the other components.
 
 ## Format
 
@@ -63,7 +65,7 @@ Use Node 24 and pnpm. Run `pnpm check:css` after installation with local Chrome 
 
 Run `pnpm install --frozen-lockfile`, `pnpm test` and `pnpm check:adobe`. The Adobe check uses the pinned [`@adobe/design-data-spec`](https://www.npmjs.com/package/@adobe/design-data-spec) package to validate the dataset offline, including standalone states and anatomy parts. Run `pnpm check:upstream` to compare the installed schemas with the published draft URLs before updating the package.
 
-Run `pnpm generate` from the repository root and review [the generated reference](docs/accordion.md). Verify both packages with `pnpm check`, then run `pnpm check:accordion-schema` and `pnpm docs:test` for the MCP output. Commit any affected consumers alongside the data.
+Run `pnpm check` to verify both packages and `pnpm docs:test` for the MCP output. Commit any affected consumers alongside the data.
 
 ## Earlier file history
 
