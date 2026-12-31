@@ -19,6 +19,10 @@
       "content": "Reserve interruptions for decisions that need immediate attention. Give multi-step tasks their own page."
     },
     {
+      "type": "guideline",
+      "content": "Prefer a native button with type=\"button\" to open a modal. Opening a dialog is an action. Use links for navigation."
+    },
+    {
       "type": "accessibility",
       "content": "Set aria-labelledby to the ID of the dialog heading and aria-describedby to the ID of existing descriptive text. Keep focus inside the open dialog and return it to the opener on close. Provide a clear way to leave, including an explicit choice in a forced-action dialog."
     }
@@ -258,8 +262,8 @@
         "trigger": {
           "selector": "[data-open-modal]",
           "elements": [
-            "a",
-            "button"
+            "button",
+            "a"
           ],
           "min": 1,
           "attributes": {

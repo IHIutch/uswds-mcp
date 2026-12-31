@@ -19,7 +19,7 @@ test('Modal associates multiple external anchors and buttons with one authored d
   assert.deepEqual(parts[root].attributes.id, { required: true })
   const { selector, elements, min, max, attributes } = external.trigger
   assert.equal(selector, '[data-open-modal]')
-  assert.deepEqual(elements, ['a', 'button'])
+  assert.deepEqual(elements, ['button', 'a'])
   assert.equal(min, 1)
   assert.equal(max, undefined)
   const target = { required: true, references: 'dialog.id', scope: 'component' }

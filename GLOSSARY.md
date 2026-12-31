@@ -68,7 +68,7 @@ The boundary within which a **Part reference** may point. An Accordion panel ID 
 
 With `"scope": "component"`, the target belongs to the same **Component instance**. Each `.usa-checkbox` is one instance. Its label’s `for` must match the unique ID of that option’s input.
 
-The [Modal fixture](https://github.com/uswds/uswds/blob/v3.14.0/packages/usa-modal/src/test/template.html#L7-L21) has two openers outside one dialog. `external` counts controls per root by their required ID reference. Both openers use `aria-controls`. An attribute’s `on` limits it to the listed elements. Only the anchor uses `href` with the `#` prefix, and only the button needs `type="button"`.
+Prefer a native `<button type="button">` to open a modal. USWDS also supports an anchor. The [Modal fixture](https://github.com/uswds/uswds/blob/v3.14.0/packages/usa-modal/src/test/template.html#L7-L21) shows both controls outside the same dialog. Each uses `aria-controls` to name the dialog by ID. `external` counts controls per root using that reference. An attribute’s `on` limits it to the listed elements. Only the button needs `type="button"`, and only the anchor needs `href` with the `#` prefix.
 
 With `"type": "idrefs"` and `"scope": "document"`, a space-separated list names existing elements by ID. Modal’s `aria-describedby` can point to the Prose element in the fixture or to [a paragraph inside it](https://github.com/uswds/uswds/blob/v3.14.0/packages/usa-modal/src/usa-modal.twig#L17-L20), even though neither target is required to be a separate anatomy part.
 
