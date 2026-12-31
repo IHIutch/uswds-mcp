@@ -23,6 +23,8 @@ The connection between a **Component declaration** and the authored markup that 
 **Part selector**:
 The identifying feature of an **Anatomy part** in HTML. An element carrying the Accordion trigger class is recognizable as a trigger even if its tag is wrong.
 
+The [HTML binding schema](packages/design-data/scripts/html-binding.mjs) requires a key for every anatomy part. Use `null` for a part with no authored element, such as the [CSS-generated Alert icon](https://github.com/uswds/uswds/blob/v3.14.0/packages/uswds-core/src/styles/mixins/helpers/alert-status-styles.scss#L111-L138). An optional heading still has a selector.
+
 **Element constraint**:
 The set of HTML element types allowed for an **Anatomy part**. An Accordion heading can use any heading level, while its trigger must be a button.
 
@@ -36,6 +38,8 @@ The conceptual grouping of **Anatomy parts** within a component. This grouping a
 
 **Direct child**:
 An element immediately inside its parent with no intervening wrapper. The Accordion trigger is a direct child of its heading.
+
+When a structure rule specifies a `wrapper`, one element matching that selector sits between the parent and the listed children. The [USWDS 3.14.0 Alert template](https://github.com/uswds/uswds/blob/v3.14.0/packages/usa-alert/src/usa-alert.twig) places the optional heading and required message inside `.usa-alert__body`.
 
 **Repeating group**:
 An ordered sequence of sibling parts that can occur more than once under the same parent. In an Accordion, each heading is immediately followed by its content panel.
@@ -59,7 +63,7 @@ The boundary within which a **Part reference** may point. An Accordion panel ID 
 The way a component option is expressed on a particular **Anatomy part** in HTML.
 
 **Class binding**:
-An **Option binding** in which a class represents an enabled option or a particular option value. An Accordion uses one modifier for a border and separate modifiers for the start and end icon positions.
+An **Option binding** in which a class represents a particular option value. A boolean class applies when the option is true unless `when` specifies otherwise. A `null` class for a string option’s default means to omit the modifier. The [USWDS 3.14.0 Alert examples](https://github.com/uswds/uswds/tree/v3.14.0/packages/usa-alert/src/content) omit the status modifier for plain alerts and use `usa-alert--no-icon` when `hasIcon` is false.
 
 **Presence binding**:
 An **Option binding** in which an attribute’s presence enables the option. On an Accordion, data-allow-multiple enables multiple open panels even when its value is “false”.
