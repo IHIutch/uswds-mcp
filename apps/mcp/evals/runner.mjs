@@ -1,7 +1,7 @@
 import { Validator } from '@cfworker/json-schema'
 import { chat, maxIterations } from '@tanstack/ai'
-import { createMCPClient } from '@tanstack/ai-mcp'
 import { createServer } from 'vite'
+import { connectMcp } from '../scripts/mcp-client.mjs'
 import { reportInput } from './cases.mjs'
 import { score } from './score.mjs'
 import { feedbackSchema } from '../src/feedback.ts'
@@ -32,10 +32,20 @@ export async function connect(endpoint) {
       await server.listen()
       endpoint = new URL('/mcp', server.resolvedUrls.local[0]).href
     }
-    client = await createMCPClient({ transport: { type: 'http', url: endpoint } })
-    const tools = await client.tools()
-    checkCatalog(tools)
-    return { tools, instructions: client.instructions, close }
+    client = await connectMcp(endpoint, 'uswds-eval')
+    const { tools: advertised } = await client.listTools()
+    checkCatalog(advertised)
+    const tools = advertised.map(({ name, description, inputSchema, outputSchema, annotations }) => ({
+      name, description, inputSchema,
+      metadata: { mcp: { annotations } },
+      async execute(input, context) {
+        const result = await client.callTool({ name, arguments: input }, { signal: context?.signal })
+        const text = result.content?.filter(item => item.type === 'text').map(item => item.text).join('\n')
+        if (result.isError) throw new Error(text || 'MCP tool failed')
+        return outputSchema ? result.structuredContent ?? text : text
+      },
+    }))
+    return { tools, instructions: client.getInstructions(), close }
   } catch (error) {
     await close()
     throw error

@@ -51,9 +51,11 @@ After a data change, run `pnpm generate`, review the catalog output, and run `pn
 
 `pnpm build` and `pnpm run deploy` target the MCP app. In Workers Builds, keep the install at the repository root and use `pnpm run deploy` for production. If an existing job invokes `cf deploy` directly, run it from `apps/mcp` or use `pnpm --filter uswds-mcp exec cf deploy` from the root, retaining any deployment flags. The app builds its docs during the Worker build. Keep local Worker bindings in `apps/mcp/.dev.vars`.
 
+Both MCP URLs require the modern MCP protocol (2026-07-28).
+
 ### PostHog MCP Analytics
 
-Set `POSTHOG_PROJECT_TOKEN` to send tool calls and feedback to PostHog. The PostHog SDK instruments individual MCP requests. Legacy batches still run and are excluded from automatic tracking. Tool arguments and results are excluded from events. See [what gets recorded](apps/mcp/src/analytics.ts) and [how I use it](apps/mcp/docs/about.md).
+Set `POSTHOG_PROJECT_TOKEN` to send tool calls and feedback to PostHog. The PostHog SDK instruments individual MCP requests. Tool arguments and results are excluded from events. See [what gets recorded](apps/mcp/src/analytics.ts) and [how I use it](apps/mcp/docs/about.md).
 
 Each `$mcp_tool_call` that returns a feedback hint includes a `feedbackOpportunity` property. Use this PostHog SQL query to count those responses alongside submitted reports over the last seven days.
 

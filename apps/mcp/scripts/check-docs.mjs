@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { parse } from 'parse5'
 import { components as declarations } from 'uswds-design-data/components'
 import { preview } from 'vite'
+import { connectMcp } from './mcp-client.mjs'
 import { components, lookup, version } from '../src/components/index.ts'
 import { feedbackSchema } from '../src/feedback.ts'
 import { validateComponent } from '../src/validate.ts'
@@ -54,18 +55,12 @@ function elements(node) {
 const content = node => elements(node).map(n => n.value).join('')
 const attr = (node, key) => node.attrs?.find(a => a.name === key)?.value
 
+let designData
 try {
+  designData = await connectMcp(new URL('/mcp/v2?analytics=off', base), 'docs-check')
   const downloads = new Set()
   for (const expected of Object.values(declarations)) {
-    const v2 = await fetch(new URL('/mcp/v2', base), {
-      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
-      body: JSON.stringify({
-        jsonrpc: '2.0', id: 1, method: 'tools/call',
-        params: { name: 'get_component', arguments: { component: expected.name } },
-      }),
-    })
-    assert.equal(v2.status, 200)
-    const { result } = await v2.json()
+    const result = await designData.callTool({ name: 'get_component', arguments: { component: expected.name } })
     assert.deepEqual(result.structuredContent, expected)
     assert.deepEqual(JSON.parse(await get(new URL(expected.$id).pathname)), expected)
     downloads.add(expected.$id)
@@ -220,13 +215,14 @@ try {
   }
 
   for (const path of ['/mcp', '/mcp/']) {
-    const response = await fetch(new URL(path, base), {
-      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }),
-    })
-    assert.equal((await response.json()).result.tools.length, examples.length, path)
+    const client = await connectMcp(new URL(path + '?analytics=off', base), 'docs-check')
+    try {
+      assert.equal((await client.listTools()).tools.length, examples.length, path)
+    } finally {
+      await client.close()
+    }
   }
   console.log('Verified crawlable pages, metadata, sitemap, internal links, 404 and MCP routing.')
 } finally {
-  await server.close()
+  try { await designData?.close() } finally { await server.close() }
 }

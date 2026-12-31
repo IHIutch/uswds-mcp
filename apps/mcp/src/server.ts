@@ -1,7 +1,7 @@
 import { env, waitUntil } from 'cloudflare:workers'
 import { captureFeedback, instrumentRequest, type AnalyticsEnv } from './analytics.ts'
 import { H3 } from 'h3'
-import { defineMcpHandler, defineTool } from 'h3-mcp'
+import { defineMcpHandler, defineTool } from 'h3-mcp/modern'
 import declarations from './declarations.generated.json' with { type: 'json' }
 import { z } from 'zod'
 import { feedbackHint, feedbackRecorder, feedbackSchema } from './feedback.js'
@@ -153,7 +153,7 @@ const sendFeedback = defineTool({
 const handleMcp = defineMcpHandler({
   name: 'uswds-mcp',
   version: '0.2.0',
-  limits: { maxBodySize: 512 * 1024, maxBatchSize: 8 },
+  limits: { maxBodySize: 512 * 1024 },
   instructions: [
     'Check list_components for validation coverage. The send_feedback schema also lists unsupported packages.',
     'Use send_feedback at most once per task for a confirmed missing capability or persistent server problem.',
@@ -184,7 +184,7 @@ const getComponent = defineTool({
 app.all('/mcp/v2', defineMcpHandler({
   name: 'uswds-mcp-v2',
   version: '0.2.0',
-  limits: { maxBodySize: 512 * 1024, maxBatchSize: 8 },
+  limits: { maxBodySize: 512 * 1024 },
   tools: [getComponent],
 }))
 

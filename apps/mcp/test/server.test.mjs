@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { Client } from '@modelcontextprotocol/sdk/client/index.js'
-import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
+import { connectMcp } from '../scripts/mcp-client.mjs'
 
 test('discover tools, fetch an example and validate markup over Streamable HTTP', async t => {
   let endpoint = process.env.MCP_URL
@@ -14,8 +13,7 @@ test('discover tools, fetch an example and validate markup over Streamable HTTP'
     endpoint = new URL('/mcp', server.resolvedUrls.local[0])
   }
 
-  const client = new Client({ name: 'smoke', version: '1' })
-  await client.connect(new StreamableHTTPClientTransport(new URL(endpoint)))
+  const client = await connectMcp(endpoint, 'smoke')
   t.after(() => client.close())
 
   const { tools } = await client.listTools()

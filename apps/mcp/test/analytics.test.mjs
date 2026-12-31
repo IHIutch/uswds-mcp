@@ -39,24 +39,31 @@ test('the SDK instruments MCP requests without sending markup, caller summaries 
   const { default: worker } = await import(entry).finally(() => hooks.deregister())
 
   let id = 0
+  const protocolVersion = '2026-07-28'
   const rpc = (method, params) => ({ jsonrpc: '2.0', id: ++id, method, params })
-  const tool = (name, args, _meta) => rpc('tools/call', { name, arguments: args, _meta })
-  const hello = rpc('initialize', {
-    protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'test-client', version: '1' },
-  })
-  let headers = {}
-  async function post(body, path = '/mcp', extraHeaders = {}) {
+  const tool = (name, args, meta) => rpc('tools/call', { name, arguments: args, _meta: meta })
+  async function send(body, path, headers) {
     return worker.fetch(new Request('https://example.com' + path, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', ...headers, ...extraHeaders },
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', ...headers },
       body: JSON.stringify(body),
     }))
   }
+  function post(body, path = '/mcp') {
+    return send({ ...body, params: { ...body.params, _meta: {
+      'io.modelcontextprotocol/protocolVersion': protocolVersion,
+      'io.modelcontextprotocol/clientCapabilities': {},
+      'io.modelcontextprotocol/clientInfo': { name: 'test-client', version: '1' },
+      ...body.params?._meta,
+    } } }, path, {
+      'mcp-protocol-version': protocolVersion,
+      'mcp-method': body.method,
+      ...(body.params?.name && { 'mcp-name': body.params.name }),
+    })
+  }
   const flush = () => Promise.all(pending.splice(0))
-  const handshake = await post(hello)
-  assert.ok((await handshake.json()).result)
-  assert.ok(handshake.headers.get('mcp-session-id'))
-  headers = { 'mcp-session-id': handshake.headers.get('mcp-session-id') }
+  const discovery = await post(rpc('server/discover'))
+  assert.deepEqual((await discovery.json()).result.supportedVersions, [protocolVersion])
   const listing = (await (await post(rpc('tools/list'))).json()).result
   const validationTool = listing.tools.find(entry => entry.name === 'validate_component')
   assert.equal(validationTool.inputSchema.properties.context, undefined)
@@ -117,28 +124,18 @@ test('the SDK instruments MCP requests without sending markup, caller summaries 
   await flush()
   assert.equal(events.at(-1).properties.$mcp_tool_name, 'list_components')
 
-  const protocolVersion = '2026-07-28'
-  const modern = tool('get_component', { component: 'button' }, {
-    'io.modelcontextprotocol/protocolVersion': protocolVersion,
-    'io.modelcontextprotocol/clientCapabilities': {},
-    'io.modelcontextprotocol/clientInfo': { name: 'modern-client', version: '1' },
-  })
-  const v2 = await post(modern, '/mcp/v2', {
-    'mcp-protocol-version': protocolVersion, 'mcp-method': 'tools/call', 'mcp-name': 'get_component',
-  })
+  const v2 = await post(tool('get_component', { component: 'button' }), '/mcp/v2')
   const declaration = await v2.json()
   assert.ok(declaration.result?.structuredContent, JSON.stringify(declaration))
   await flush()
   assert.equal(events.at(-1).properties.$mcp_tool_name, 'get_component')
   assert.equal(events.at(-1).properties.component, 'button')
-  assert.equal(events.at(-1).properties.$mcp_client_name, 'modern-client')
+  assert.equal(events.at(-1).properties.$mcp_client_name, 'test-client')
 
   const beforeOptOut = events.length
   const off = '/mcp?analytics=off'
   const untracked = await post(tool('validate_component', { component: 'accordion', html }), off)
   assert.deepEqual((await untracked.json()).result, result)
-  const batch = await post([tool('list_components', {}), tool('list_components', {})])
-  assert.ok((await batch.json()).every(reply => reply.result))
   await flush()
   assert.equal(events.length, beforeOptOut)
 
@@ -149,4 +146,13 @@ test('the SDK instruments MCP requests without sending markup, caller summaries 
   assert.equal(events.at(-1).event, '$mcp_feedback')
   assert.equal(events.at(-1).properties.$mcp_feedback_type, 'missing_capability')
   assert.equal(events.at(-1).properties.$mcp_client_name, undefined)
+  const legacy = await send(rpc('initialize', {
+    protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'old-client', version: '1' },
+  }), off)
+  const rejected = await legacy.json()
+  assert.equal(rejected.error?.code, -32022, JSON.stringify(rejected))
+  assert.equal(legacy.headers.get('mcp-session-id'), null)
+  const batch = await send([tool('list_components', {}), tool('list_components', {})], off)
+  const invalid = await batch.json()
+  assert.equal(invalid.error?.code, -32600, JSON.stringify(invalid))
 })
