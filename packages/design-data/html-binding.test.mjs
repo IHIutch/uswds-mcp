@@ -12,11 +12,12 @@ test('the published Accordion binding validates without changing its data', () =
 })
 
 test('Alert allows a heading-free body and requires the message even without an icon', () => {
-  const { parts, structure } = alert.$extensions[namespace]
-  assert.equal(parts.container.selector, '.usa-alert')
-  assert.deepEqual(parts.container.attributes.role, { required: false })
-  assert.equal(structure.container.wrapper, '.usa-alert__body')
-  assert.deepEqual(structure.container.children, [
+  const { root, parts, structure } = alert.$extensions[namespace]
+  assert.equal(root, 'container')
+  assert.equal(parts[root].selector, '.usa-alert')
+  assert.deepEqual(parts[root].attributes.role, { required: false })
+  assert.equal(structure[root].wrapper, '.usa-alert__body')
+  assert.deepEqual(structure[root].children, [
     { part: 'heading', min: 0, max: 1 },
     { part: 'text', min: 1, max: 1 },
   ])
@@ -49,6 +50,13 @@ test('reject an unknown Alert type mapping with a binding path', () => {
 
 test('reject impossible Alert heading cardinality with a binding path', () => {
   rejectBinding(alert, b => { b.structure.container.children[0].min = 2 }, 'structure.container.children.0')
+})
+
+test('the Alert root must name a top-level part with an authored element', () => {
+  rejectBinding(alert, b => { b.root = { selector: '.usa-alert' } }, 'root')
+  rejectBinding(alert, b => { b.root = 'body' }, 'root')
+  rejectBinding(alert, b => { b.root = 'heading' }, 'root')
+  rejectBinding(alert, b => { b.parts.container = null }, 'root')
 })
 
 test('the Alert icon needs an explicit null binding and cannot act as an HTML element', () => {

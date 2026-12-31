@@ -42,11 +42,12 @@ function structureRule(contains, names) {
   }, 'Duplicate child binding')
 }
 
-function checkAuthoredParts({ parts, structure, options }, ctx) {
+function checkAuthoredParts({ root, parts, structure, options }, ctx) {
   function requireElement(part, path) {
     if (parts[part] === null)
       ctx.addIssue({ code: 'custom', path, message: 'This part has no authored HTML element' })
   }
+  if (root !== undefined) requireElement(root, ['root'])
   for (const [parent, rule] of Object.entries(structure)) {
     requireElement(parent, ['structure', parent])
     rule.repeat?.forEach((part, i) => requireElement(part, ['structure', parent, 'repeat', i]))
@@ -85,8 +86,11 @@ export function htmlExtensions({ anatomy = [], implementations = [], options = {
   const names = anatomy.map(entry => entry.name)
   const part = z.enum(names)
   const parents = anatomy.filter(entry => entry.contains?.length)
+  const nested = new Set(parents.flatMap(entry => entry.contains))
+  const topLevel = z.enum(names.filter(key => !nested.has(key)))
   const html = z.strictObject({
     implementation: z.enum(implementations.filter(row => row.platform === 'web').map(row => row.package)),
+    root: topLevel.optional(),
     // Every anatomy part needs a key. Use null when there is no authored HTML
     // element, as in Alert's "icon": null. CSS draws it with ::before.
     // Optional elements still get a binding, even when absent from a given instance.

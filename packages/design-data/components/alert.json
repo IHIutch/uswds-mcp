@@ -121,6 +121,7 @@
   "$extensions": {
     "com.uswds-mcp.html": {
       "implementation": "@uswds/uswds",
+      "root": "container",
       "parts": {
         "container": {
           "selector": ".usa-alert",
