@@ -133,10 +133,7 @@
             }
           }
         },
-        "icon": {
-          "selector": ".usa-alert__body",
-          "pseudoElement": "::before"
-        },
+        "icon": null,
         "heading": {
           "selector": ".usa-alert__heading",
           "elements": [

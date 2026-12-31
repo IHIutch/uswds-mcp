@@ -23,7 +23,7 @@ The connection between a **Component declaration** and the authored markup that 
 **Part selector**:
 The identifying feature of an **Anatomy part** in HTML. An element carrying the Accordion trigger class is recognizable as a trigger even if its tag is wrong.
 
-When a binding includes `pseudoElement`, the selector identifies the host. The [USWDS 3.14.0 Alert styles](https://github.com/uswds/uswds/blob/v3.14.0/packages/uswds-core/src/styles/mixins/helpers/alert-status-styles.scss#L78-L166) draw the icon on `.usa-alert__body::before`. Authors supply only the host.
+The [HTML binding schema](packages/design-data/scripts/html-binding.mjs) requires a key for every anatomy part. Use `null` for a part with no authored element, such as the [CSS-generated Alert icon](https://github.com/uswds/uswds/blob/v3.14.0/packages/uswds-core/src/styles/mixins/helpers/alert-status-styles.scss#L111-L138). An optional heading still has a selector.
 
 **Element constraint**:
 The set of HTML element types allowed for an **Anatomy part**. An Accordion heading can use any heading level, while its trigger must be a button.

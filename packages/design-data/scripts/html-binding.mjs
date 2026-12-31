@@ -12,12 +12,10 @@ const attribute = z.union([
 ])
 const partBinding = z.strictObject({
   selector,
-  pseudoElement: z.literal('::before').optional(),
   composedBy: selector.optional(),
   elements: z.array(name).min(1).optional(),
   attributes: z.record(name, attribute).optional(),
-}).refine(part => !part.pseudoElement || !(part.elements || part.attributes || part.composedBy),
-  'A pseudo-element cannot have authored element constraints')
+})
 
 function optionBinding(option, part) {
   if (option.type === 'boolean') return z.union([
@@ -46,8 +44,8 @@ function structureRule(contains, names) {
 
 function checkAuthoredParts({ parts, structure, options }, ctx) {
   function requireElement(part, path) {
-    if (parts[part].pseudoElement)
-      ctx.addIssue({ code: 'custom', path, message: 'Expected an authored element, got a pseudo-element' })
+    if (parts[part] === null)
+      ctx.addIssue({ code: 'custom', path, message: 'This part has no authored HTML element' })
   }
   for (const [parent, rule] of Object.entries(structure)) {
     requireElement(parent, ['structure', parent])
@@ -71,13 +69,13 @@ function checkReferences({ parts, structure }, ctx) {
     }
   }
   for (const [owner, binding] of Object.entries(parts)) {
-    for (const [key, rule] of Object.entries(binding.attributes ?? {})) {
+    for (const [key, rule] of Object.entries(binding?.attributes ?? {})) {
       if (!rule.references) continue
       const target = rule.references.slice(0, -3)
       const path = ['parts', owner, 'attributes', key]
       if (!items.has(owner) || items.get(owner) !== items.get(target))
         ctx.addIssue({ code: 'custom', path, message: 'Reference must stay within a repeating group' })
-      else if (!parts[target].attributes?.id?.required)
+      else if (!parts[target]?.attributes?.id?.required)
         ctx.addIssue({ code: 'custom', path: ['parts', target, 'attributes', 'id'], message: 'Reference target must require an ID' })
     }
   }
@@ -89,7 +87,10 @@ export function htmlExtensions({ anatomy = [], implementations = [], options = {
   const parents = anatomy.filter(entry => entry.contains?.length)
   const html = z.strictObject({
     implementation: z.enum(implementations.filter(row => row.platform === 'web').map(row => row.package)),
-    parts: z.record(part, partBinding),
+    // Every anatomy part needs a key. Use null when there is no authored HTML
+    // element, as in Alert's "icon": null. CSS draws it with ::before.
+    // Optional elements still get a binding, even when absent from a given instance.
+    parts: z.record(part, partBinding.nullable()),
     structure: z.strictObject(Object.fromEntries(parents.map(({ name, contains }) => [name, structureRule(contains, names)]))),
     options: z.strictObject(Object.fromEntries(Object.entries(options).map(([key, option]) => [key, optionBinding(option, part)]))),
   }).superRefine(checkAuthoredParts).superRefine(checkReferences)

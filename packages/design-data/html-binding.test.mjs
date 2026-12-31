@@ -23,7 +23,6 @@ test('Alert allows a heading-free body and requires the message even without an 
   assert.equal(parts.heading.selector, '.usa-alert__heading')
   assert.deepEqual(parts.heading.elements, ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'])
   assert.equal(parts.text.selector, '.usa-alert__text')
-  assert.deepEqual(parts.icon, { selector: '.usa-alert__body', pseudoElement: '::before' })
 })
 
 test('Alert binds status, slim and no-icon classes independently on the container', () => {
@@ -52,8 +51,9 @@ test('reject impossible Alert heading cardinality with a binding path', () => {
   rejectBinding(alert, b => { b.structure.container.children[0].min = 2 }, 'structure.container.children.0')
 })
 
-test('a CSS-generated Alert icon cannot require an authored element', () => {
-  rejectBinding(alert, b => { b.parts.icon.elements = ['svg'] }, 'parts.icon')
+test('the Alert icon needs an explicit null binding and cannot act as an HTML element', () => {
+  assert.equal(alert.$extensions[namespace].parts.icon, null)
+  rejectBinding(alert, b => delete b.parts.icon, 'parts.icon')
   rejectBinding(alert, b => b.structure.container.children.push({ part: 'icon', min: 1 }), 'structure.container')
   rejectBinding(alert, b => { b.options.hasIcon.part = 'icon' }, 'options.hasIcon.part')
 })
@@ -67,6 +67,7 @@ for (const [description, edit, path] of [
   ['a missing reference scope', b => delete b.parts.trigger.attributes['aria-controls'].scope, 'parts.trigger.attributes.aria-controls'],
   ['a reference outside the item', b => { b.parts.trigger.attributes['aria-controls'].references = 'container.id' }, 'parts.trigger.attributes.aria-controls'],
   ['an optional panel ID', b => { b.parts.content.attributes.id.required = false }, 'parts.content.attributes.id'],
+  ['a null binding for a referenced panel', b => { b.parts.content = null }, 'parts.content.attributes.id'],
   ['a duplicate sibling', b => b.structure.container.repeat.push('heading'), 'structure.container'],
   ['an undeclared sibling', b => b.structure.container.repeat.push('absent'), 'structure.container'],
   ['an impossible range', b => { b.structure.heading.children[0].min = 2 }, 'structure.heading'],
