@@ -30,6 +30,7 @@ test('generate creates missing data directories and removes only stale catalog o
   assert.ok(existsSync(join(data, 'accordion.json')))
   assert.ok(existsSync(join(data, 'components/accordion.json')))
   assert.ok(existsSync(join(pages, 'accordion.generated.md')))
+  assert.ok(!existsSync(join(cwd, 'src/accordion.generated.ts')))
 
   const stale = [join(data, 'components/obsolete.json'), join(pages, 'obsolete.generated.md')]
   const authored = join(pages, 'guide.md')

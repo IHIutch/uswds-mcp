@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import declaration from 'uswds-design-data/accordion-with-contract'
 import { validate } from 'uswds-design-data/validate'
-import { componentGuidance } from '../src/components/define-component.ts'
+import { accordion } from '../src/components/accordion.ts'
 
 export const accordionData = declaration.$extensions['com.uswds-mcp']
 const resolved = validate(declaration)
@@ -14,47 +14,15 @@ export function accordionSettings(settings) {
   return settings.map(setting => ({ ...setting, ...resolved.get(setting.name) }))
 }
 
-// Existing API callers use one-based panel numbers. Collapse equivalent keyboard and click steps.
-function activationCases({ items, scenarios }) {
-  const number = id => items.indexOf(id) + 1
-  const cases = new Map()
-  for (const { given, steps } of scenarios) {
-    let before = given.open.map(number)
-    for (const step of steps) {
-      const after = step.expectOpen.map(number)
-      const allowMultiple = given.allowMultiple ?? declaration.options.allowMultiple.default
-      const row = { allowMultiple, before, activate: number(step.target), after }
-      cases.set(JSON.stringify(row), row)
-      before = after
-    }
-  }
-  return [...cases.values()]
-}
-
 export function writeAccordion(version, { sources, examples, settings }) {
   if (version !== accordionData.version) throw new Error('Accordion data and installed USWDS versions differ')
-  const { checks } = accordionData
-  // The v1 review workflow refers to templates and tools outside the USWDS declaration.
-  const review = [
-    'Review the template locally. Flag issues you can see in source and identify which checks need rendered HTML or a browser.',
-    'For PHP loops, combine a page-unique accordion prefix with a unique row key. Escape the same ID for both attributes. Check two instances on one page for collisions.',
-    'Flag missing targets, duplicate IDs and booleans output as 1 or an empty string. Check each control against the rendered document.',
-    'Check that the page loads the USWDS styles and scripts. Use get_example for markup and asset paths.',
-    'Tab to each trigger. Focus should be visible. Press Enter and Space in turn. The corresponding panel should open and close, with hidden and aria-expanded matching its visibility.',
-    'Open two panels in one accordion. The first should close unless data-allow-multiple is present. A separate accordion should keep its state.',
-    'With a screen reader, toggle a panel. Expect the trigger name and expanded or collapsed state. Collapsed content should be skipped.',
-  ]
-  const core = { ...accordionData.core, review }
-  const activation = activationCases(accordionData)
   const { $extensions, ...component } = declaration
+  const { activation, guidance, review } = accordion
   const source = `https://github.com/uswds/uswds/blob/v${version}/`
   const extension = {
-    ...accordionData, source, sources, guidance: componentGuidance(component.name),
-    activation, core: { ...core, examples, settings },
+    ...accordionData, source, sources, guidance,
+    activation, core: { ...accordionData.core, review, examples, settings },
   }
-  // Preserve literal part names for defineComponent's compile-time reference checks.
-  const spec = { component, activation, core, checks }
-  writeFileSync('src/accordion.generated.ts', `export const accordionData = ${JSON.stringify(spec, null, 2)} as const\n`)
   const data = {
     ...component,
     $id: 'https://uswds-mcp.com/design-data/accordion.json',

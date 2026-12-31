@@ -2,7 +2,6 @@ node_modules/
 dist/
 apps/mcp/src/catalog.json
 apps/mcp/src/declarations.generated.json
-apps/mcp/src/accordion.generated.ts
 .cloudflare/
 .wrangler/
 .dev.vars*

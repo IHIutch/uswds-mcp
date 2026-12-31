@@ -56,7 +56,7 @@ For Button, `button.parts.root.attributes.href.required` applies to anchors. Its
 
 ## Accordion design data
 
-Edit the declaration and shared checks in [USWDS Design Data](../../../../packages/design-data/). The generator passes `uswds-design-data/accordion-with-contract` to `validate` from `uswds-design-data/validate` at build time. The plain `uswds-design-data/accordion.json` declaration served by MCP v2 omits the implementation contract. Run `pnpm generate` from the repository root to refresh both the conformance reference and the MCP output.
+Edit the declaration and shared checks in [USWDS Design Data](../../../../packages/design-data/). The [Accordion adapter](accordion.ts) reads its markup rules directly from `uswds-design-data/accordion-with-contract` and passes them to `defineComponent`. The generator validates the same contract at build time and publishes the extended download and reference page. The plain `uswds-design-data/accordion.json` declaration served by MCP v2 omits the implementation contract. Run `pnpm generate` from the repository root to refresh both the conformance reference and the MCP output.
 
 The declaration targets Adobe’s [draft component schema](https://opensource.adobe.com/spectrum-design-data/schemas/v0/component.schema.json). The independent `com.uswds-mcp` extension holds implementation rules, interaction cases, and evidence. Treat `documentBlocks` as summaries of the current guidance links. Check markup and behavior against the pinned release.
 
