@@ -54,8 +54,8 @@ The validator checks direct parent relationships in the parsed DOM. Declare `mul
 
 For Button, `button.parts.root.attributes.href.required` applies to anchors. Its `links` evidence key identifies the standalone link template, while native button type checks use the default template. Treat existence in a template as evidence of a supported pattern. It does not establish that every alternative is inaccessible. When changing the pinned version, verify each selected source contains the relevant markup or behavior. If evidence is missing, remove the automated requirement or keep it as a manual review item until verified.
 
-## Design data and behavior checks
+## Design data checks
 
 Edit the visual declarations in [USWDS Design Data](../../../../packages/design-data/components/). They follow Adobe’s [draft component schema](https://opensource.adobe.com/spectrum-design-data/spec/component-format/) and are served by MCP v2.
 
-Run `pnpm generate` to render pinned USWDS examples, extract Sass defaults, and rebuild the component catalog and downloads. Run `pnpm check` to exercise the static and Chromium checks, including the [Accordion conformance scenarios](../../../../packages/design-data/conformance/accordion/). The conformance data verifies behavior and Sass defaults against stock USWDS.
+Run `pnpm generate` to render pinned USWDS examples, extract Sass defaults, and rebuild the component catalog and downloads. Run `pnpm check` to verify the declarations, MCP responses, and static validation. Test rendered interactions manually against the pinned USWDS release.

@@ -16,7 +16,7 @@ The hosted validator receives the HTML you submit even if you [opt out of analyt
 
 ## Workspace
 
-- [USWDS Design Data](packages/design-data/) owns the component declarations, markup specifications, and [conformance tests](packages/design-data/conformance/accordion/). Its browser suite tests the pinned USWDS release.
+- [USWDS Design Data](packages/design-data/) owns the component declarations, markup specifications, and static data checks.
 - [USWDS MCP](apps/mcp/) owns the Worker, [documentation](apps/mcp/docs/), evaluations and component adapters. Its generator reads the local `uswds-design-data` package through workspace exports. Design Data can be used independently of the server.
 
 The packages have separate versions and share a pnpm lockfile. Run the commands below from the repository root.
@@ -34,18 +34,18 @@ pnpm dev
 
 Connect your client to `http://127.0.0.1:8787/mcp`. For component changes, start with the [component specifications](apps/mcp/src/components/README.md). For documentation changes, edit [docs/](apps/mcp/docs/) and preview with `pnpm docs:dev`.
 
-Install Google Chrome and run `pnpm --filter uswds-design-data exec playwright install chromium` once for the headless conformance suite. The offline checks need no API keys.
+The offline checks run in Node.js and need no browser or API keys.
 
 | Command | Purpose |
 | --- | --- |
 | `pnpm generate` | Regenerate the local MCP catalog, component pages, and JSON downloads. |
-| `pnpm check` | Run the Design Data conformance checks, stock CSS verification and MCP suite. |
-| `pnpm check:accordion-data` | Check the Accordion contract and browser behavior in the pinned USWDS release. |
+| `pnpm check` | Run Design Data checks and the MCP suite over local HTTP. |
+| `pnpm check:design-data` | Verify declarations and typecheck the markup specifications. |
 | `pnpm check:mcp` | Generate and typecheck the server and run its tests. |
 | `pnpm docs:test` | Build and verify the Worker, documentation and routes together. |
 | `pnpm check:adobe` | Validate the dataset offline against the installed Adobe schemas. |
 
-After a data change, run `pnpm generate`, review the generated reference and run `pnpm check`. Commit changes to the package, reference and affected consumers together.
+After a data change, run `pnpm generate`, review the catalog output, and run `pnpm check`.
 
 ### Cloudflare builds
 
