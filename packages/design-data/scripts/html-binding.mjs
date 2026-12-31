@@ -133,7 +133,7 @@ export function htmlExtensions({ anatomy = [], implementations = [], options = {
   const topLevel = z.enum(names.filter(key => !nested.has(key)))
   const html = z.strictObject({
     implementation: z.enum(web.map(row => row.package)),
-    root: z.strictObject({ selector, elements: elements.optional(), children: children(topLevel) }).optional(),
+    root: z.strictObject({ selector, children: children(topLevel) }).optional(),
     group: element.extend({
       legend: element,
       sharedAttribute: z.strictObject({ part, attribute: name }),

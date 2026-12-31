@@ -96,9 +96,6 @@
       "implementation": "@uswds/uswds",
       "root": {
         "selector": ".usa-radio",
-        "elements": [
-          "div"
-        ],
         "children": [
           {
             "part": "control",

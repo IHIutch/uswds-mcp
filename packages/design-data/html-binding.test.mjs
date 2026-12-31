@@ -138,7 +138,6 @@ const radio = components.radio
 test('each standard Radio option pairs its input and label inside one shared group', () => {
   const { root, group, parts } = radio.$extensions[namespace]
   assert.equal(root.selector, '.usa-radio')
-  assert.deepEqual(root.elements, ['div'])
   assert.deepEqual(root.children, [
     { part: 'control', min: 1, max: 1 },
     { part: 'label', min: 1, max: 1 },
