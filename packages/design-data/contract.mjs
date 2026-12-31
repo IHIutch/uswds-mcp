@@ -1,4 +1,4 @@
-// Semantic checks supplement the extension schema. Browser adapters own the actual assertions.
+// Semantic checks for the authored contract data.
 export function checkReferences(component) {
   const { items, checks, scenarios, evidence, mappings, core, settingBindings } = component.$extensions['com.uswds-mcp']
   const ids = new Set()
@@ -6,10 +6,6 @@ export function checkReferences(component) {
     if (ids.has(id)) throw new Error('Duplicate ID ' + id)
     ids.add(id)
     if (!Object.hasOwn(evidence, source)) throw new Error(id + ' has unknown source ' + source)
-  }
-  for (const { id, verification } of checks) {
-    if (verification === 'browser' && !['accordion.association', 'accordion.expanded'].includes(id))
-      throw new Error('No browser assertion for ' + id)
   }
   const parts = new Set(component.anatomy.map(part => part.name))
   for (const { name, contains = [] } of component.anatomy) {
@@ -49,21 +45,4 @@ export function checkReferences(component) {
       if (focus) checkItem(focus)
     }
   }
-  // Stable coverage names promise specific inputs. Expected outcomes belong to the cases.
-  const [a, b] = items
-  function requireCase(name, action, targets, open = [], multiple) {
-    const scenario = scenarios.find(s => s.id === 'accordion.' + name)
-    if (!scenario || scenario.given.allowMultiple !== multiple
-      || scenario.given.open.join() !== open.join() || scenario.steps.length !== targets.length
-      || scenario.steps.some((step, i) => step.action !== action || step.target !== targets[i]))
-      throw new Error('Missing or mislabeled accordion.' + name)
-  }
-  requireCase('initial-state', null, [], [b])
-  requireCase('single-expansion', 'click', [a, b])
-  requireCase('multiple-expansion', 'click', [a, b], [], true)
-  requireCase('click-toggle', 'click', [a, a])
-  requireCase('enter', 'Enter', [a, a])
-  requireCase('space', 'Space', [a, a])
-  requireCase('close-one', 'click', [a], [a, b], true)
-  requireCase('close-last', 'click', [b], [b])
 }

@@ -4,7 +4,7 @@ import { registerHooks } from 'node:module'
 import test from 'node:test'
 import { gunzipSync } from 'node:zlib'
 
-test('the SDK instruments MCP requests without sending markup or tool responses', async t => {
+test('the SDK instruments MCP requests without sending markup, caller summaries or model strings', async t => {
   const events = []
   const pending = []
   t.mock.method(globalThis, 'fetch', async (url, { body, headers }) => {
@@ -59,13 +59,13 @@ test('the SDK instruments MCP requests without sending markup or tool responses'
   headers = { 'mcp-session-id': handshake.headers.get('mcp-session-id') }
   const listing = (await (await post(rpc('tools/list'))).json()).result
   const validationTool = listing.tools.find(entry => entry.name === 'validate_component')
-  assert.equal(validationTool.inputSchema.properties.context.type, 'string')
-  assert.equal(validationTool.inputSchema.properties.llm_model.type, 'string')
+  assert.equal(validationTool.inputSchema.properties.context, undefined)
+  assert.equal(validationTool.inputSchema.properties.llm_model, undefined)
 
   const html = '<div class="usa-accordion" id="private">PRIVATE_MARKUP</div>'
   const validationReply = await (await post(tool('validate_component', {
-    component: 'accordion', html, context: 'Review accordion', llm_model: 'test-model',
-  }))).json()
+    component: 'accordion', html,
+  }, { 'x-codex-turn-metadata': { model: 'PRIVATE_META_MODEL' } }))).json()
   assert.ok(validationReply.result, JSON.stringify(validationReply))
   const result = validationReply.result
   assert.equal(result.isError, false)
@@ -83,14 +83,21 @@ test('the SDK instruments MCP requests without sending markup or tool responses'
   const list = calls.find(event => event.$mcp_tool_name === 'list_components')
   assert.equal(validation.component, 'accordion')
   assert.deepEqual(validation.findingRules, [...new Set(result.structuredContent.findings.map(finding => finding.rule))])
-  assert.equal(validation.$mcp_intent, 'Review accordion')
-  assert.equal(validation.$mcp_llm_model, 'test-model')
+  assert.equal(validation.$mcp_intent, undefined)
+  assert.equal(validation.$mcp_llm_model, undefined)
   assert.equal(validation.$mcp_client_name, 'test-client')
   assert.equal(lookup.$mcp_is_error, true)
   assert.equal(lookup.feedbackOpportunity, 'unknown_example')
   assert.equal(list.feedbackOpportunity, 'coverage_list')
   assert.ok(calls.every(event => !('$mcp_parameters' in event) && !('$mcp_response' in event)))
-  assert.doesNotMatch(JSON.stringify(events), /PRIVATE_MARKUP|PRIVATE_EXAMPLE/)
+  assert.doesNotMatch(JSON.stringify(events), /PRIVATE_MARKUP|PRIVATE_EXAMPLE|PRIVATE_META_MODEL/)
+
+  const extraFields = await post(tool('validate_component', {
+    component: 'accordion', html, context: 'PRIVATE_CONTEXT', llm_model: 'PRIVATE_ARGUMENT_MODEL',
+  }))
+  await extraFields.text()
+  await flush()
+  assert.doesNotMatch(JSON.stringify(events), /PRIVATE_CONTEXT|PRIVATE_ARGUMENT_MODEL/)
 
   const streamed = await post(tool('list_components', {}, { progressToken: 1 }))
   assert.match(streamed.headers.get('content-type'), /text\/event-stream/)

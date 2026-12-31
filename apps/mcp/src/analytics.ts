@@ -71,6 +71,8 @@ export async function instrumentRequest(
       captureParameters: false,
       captureResponses: false,
       captureErrorMessages: false,
+      context: false,
+      captureModel: false,
       enableExceptionAutocapture: false,
       enableConversationId: false,
       serverBuild: config.MCP_SERVER_BUILD,

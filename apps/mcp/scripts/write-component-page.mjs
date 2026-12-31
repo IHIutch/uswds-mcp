@@ -110,8 +110,6 @@ description: ${JSON.stringify(description)}
   page.push('## Design data')
   if (implementations)
     page.push(`USWDS ${version} provides ${list(implementations.map(item => item.componentName))} in ${code(implementations[0].package)}.`)
-  if (name === 'accordion')
-    page.push('See the [Accordion implementation contract](/accordion) for markup rules, interaction tests and Sass settings.')
   page.push(`Call [${code('get_component')} on ${code('/mcp/v2')}](/design-data#look-up-a-button) with these arguments.`,
     '```json\n{ "component": "' + name + '" }\n```',
     `[Read the schema guide](/design-data#read-the-schema) · [Open the JSON declaration](${new URL(entry.$id).pathname})`)
