@@ -131,5 +131,97 @@
       "activate"
     ],
     "focusable": true
+  },
+  "$extensions": {
+    "com.uswds-mcp.html": {
+      "implementation": "@uswds/uswds",
+      "parts": {
+        "surface": {
+          "selector": ".usa-button",
+          "elements": [
+            "button",
+            "a"
+          ],
+          "attributes": {
+            "type": {
+              "on": [
+                "button"
+              ],
+              "required": true,
+              "values": [
+                "button",
+                "submit",
+                "reset"
+              ]
+            },
+            "href": {
+              "on": [
+                "a"
+              ],
+              "required": true
+            },
+            "disabled": {
+              "on": [
+                "button"
+              ],
+              "required": false
+            },
+            "aria-disabled": {
+              "required": false,
+              "values": [
+                "true",
+                "false"
+              ]
+            }
+          }
+        },
+        "label": {
+          "text": true
+        },
+        "icon": {
+          "selector": ".usa-icon",
+          "elements": [
+            "svg"
+          ]
+        }
+      },
+      "structure": {
+        "surface": {
+          "children": [
+            {
+              "part": "label",
+              "min": 0,
+              "max": 1
+            },
+            {
+              "part": "icon",
+              "min": 0,
+              "max": 1
+            }
+          ]
+        }
+      },
+      "options": {
+        "variant": {
+          "part": "surface",
+          "classes": {
+            "secondary": "usa-button--secondary",
+            "accent-cool": "usa-button--accent-cool",
+            "accent-warm": "usa-button--accent-warm",
+            "base": "usa-button--base",
+            "outline": "usa-button--outline",
+            "unstyled": "usa-button--unstyled"
+          }
+        },
+        "isInverse": {
+          "part": "surface",
+          "class": "usa-button--inverse"
+        },
+        "isBig": {
+          "part": "surface",
+          "class": "usa-button--big"
+        }
+      }
+    }
   }
 }
