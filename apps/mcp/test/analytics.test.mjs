@@ -99,6 +99,18 @@ test('the SDK instruments MCP requests without sending markup, caller summaries 
   await flush()
   assert.doesNotMatch(JSON.stringify(events), /PRIVATE_CONTEXT|PRIVATE_ARGUMENT_MODEL/)
 
+  const unsupported = await post(rpc('resources/read', { uri: 'file:///tmp/PRIVATE_RESOURCE_LABEL' }))
+  assert.ok((await unsupported.json()).error)
+  const retry = tool('list_components', {})
+  retry.params.inputResponses = { PRIVATE_INPUT_KEY: { action: 'accept', content: { label: 'PRIVATE_INPUT_LABEL' } } }
+  const retryResponse = await post(retry)
+  assert.ok((await retryResponse.json()).result.structuredContent.feedbackHint)
+  await flush()
+  assert.equal(events.at(-1).properties.$mcp_tool_name, 'list_components')
+  assert.equal(events.at(-1).properties.$mcp_input_responses, undefined)
+  assert.ok(events.every(event => event.event !== '$mcp_resource_read'))
+  assert.doesNotMatch(JSON.stringify(events), /PRIVATE_RESOURCE_LABEL|PRIVATE_INPUT_KEY|PRIVATE_INPUT_LABEL/)
+
   const streamed = await post(tool('list_components', {}, { progressToken: 1 }))
   assert.match(streamed.headers.get('content-type'), /text\/event-stream/)
   assert.match(await streamed.text(), /feedbackHint/)

@@ -1,4 +1,7 @@
-import { instrumentFetchHandler, PostHogMCP, type MCPAnalyticsOptions } from '@posthog/mcp'
+import {
+  instrumentFetchHandler, PostHogMCP, PostHogMCPAnalyticsEvent as Event,
+  PostHogMCPAnalyticsProperty as Property, type MCPAnalyticsOptions,
+} from '@posthog/mcp'
 import type { FeedbackEvent } from './feedback.ts'
 import catalog from './catalog.json' with { type: 'json' }
 
@@ -15,6 +18,15 @@ const feedbackTypes = {
   idea: 'other',
   praise: 'praise',
 } as const
+
+// Restrict automatic telemetry to the operations this server offers.
+const automaticEvents = new Set<string>([Event.Initialize, Event.ToolsList, Event.ToolCall])
+const automaticProperties = new Set<string>([
+  Property.ClientName, Property.ClientVersion, Property.DurationMs, Property.Interface, Property.IsError,
+  Property.ServerBuild, Property.ServerName, Property.ServerVersion, Property.SessionId, Property.Source,
+  Property.ToolName, 'uswdsVersion', 'component', 'failureReason', 'feedbackOpportunity',
+  'findingRules', 'findingsTruncated',
+])
 
 export function optedOut(request: Request) {
   return new URL(request.url).searchParams.getAll('analytics').includes('off')
@@ -78,6 +90,14 @@ export async function instrumentRequest(
       serverBuild: config.MCP_SERVER_BUILD,
       resolveOriginalTool,
       resultProperties,
+      beforeSend(event) {
+        if (!automaticEvents.has(event.event)) return
+        const toolName = event.properties[Property.ToolName]
+        if (event.event === Event.ToolCall && (typeof toolName !== 'string' || !resolveOriginalTool(toolName))) return
+        const properties = Object.fromEntries(Object.entries(event.properties)
+          .filter(([key]) => automaticProperties.has(key)))
+        return { ...event, properties }
+      },
     })
   } catch {
     console.warn('Analytics unavailable')
