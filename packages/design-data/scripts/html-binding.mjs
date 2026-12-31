@@ -34,7 +34,7 @@ function structureRule(contains, names) {
     .refine(rule => rule.max === undefined || rule.min <= rule.max, 'Invalid cardinality')
   return z.union([
     z.strictObject({ repeat: z.array(part).min(1), min }),
-    z.strictObject({ children: z.array(child).min(1) }),
+    z.strictObject({ wrapper: selector.optional(), children: z.array(child).min(1) }),
   ]).refine(rule => {
     const keys = rule.repeat ?? rule.children.map(entry => entry.part)
     return new Set(keys).size === keys.length
@@ -71,8 +71,11 @@ export function htmlExtensions({ anatomy = [], implementations = [], options = {
   const names = anatomy.map(entry => entry.name)
   const part = z.enum(names)
   const parents = anatomy.filter(entry => entry.contains?.length)
+  const nested = new Set(parents.flatMap(entry => entry.contains))
+  const topLevel = z.enum(names.filter(key => !nested.has(key)))
   const html = z.strictObject({
     implementation: z.enum(implementations.filter(row => row.platform === 'web').map(row => row.package)),
+    root: topLevel.optional(),
     parts: z.record(part, partBinding),
     structure: z.strictObject(Object.fromEntries(parents.map(({ name, contains }) => [name, structureRule(contains, names)]))),
     options: z.strictObject(Object.fromEntries(Object.entries(options).map(([key, option]) => [key, optionBinding(option, part)]))),
