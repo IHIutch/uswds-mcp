@@ -132,5 +132,95 @@
     "keyboardIntents": [
       "activate"
     ]
+  },
+  "$extensions": {
+    "com.uswds-mcp.html": {
+      "implementation": "@uswds/uswds",
+      "parts": {
+        "container": {
+          "selector": ".usa-accordion",
+          "composedBy": ".usa-banner"
+        },
+        "heading": {
+          "selector": ".usa-accordion__heading",
+          "elements": [
+            "h1",
+            "h2",
+            "h3",
+            "h4",
+            "h5",
+            "h6"
+          ]
+        },
+        "trigger": {
+          "selector": ".usa-accordion__button",
+          "elements": [
+            "button"
+          ],
+          "attributes": {
+            "type": {
+              "required": true,
+              "value": "button"
+            },
+            "aria-expanded": {
+              "required": true,
+              "values": [
+                "true",
+                "false"
+              ]
+            },
+            "aria-controls": {
+              "required": true,
+              "references": "content.id",
+              "scope": "item"
+            }
+          }
+        },
+        "content": {
+          "selector": ".usa-accordion__content",
+          "attributes": {
+            "id": {
+              "required": true
+            }
+          }
+        }
+      },
+      "structure": {
+        "container": {
+          "repeat": [
+            "heading",
+            "content"
+          ],
+          "min": 1
+        },
+        "heading": {
+          "children": [
+            {
+              "part": "trigger",
+              "min": 1,
+              "max": 1
+            }
+          ]
+        }
+      },
+      "options": {
+        "isBordered": {
+          "part": "container",
+          "class": "usa-accordion--bordered"
+        },
+        "isMultiselectable": {
+          "part": "container",
+          "attribute": "data-allow-multiple",
+          "type": "presence"
+        },
+        "iconPosition": {
+          "part": "container",
+          "classes": {
+            "start": "usa-accordion--icon-start",
+            "end": "usa-accordion--icon-end"
+          }
+        }
+      }
+    }
   }
 }
