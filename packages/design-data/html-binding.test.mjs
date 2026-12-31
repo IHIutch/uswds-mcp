@@ -3,12 +3,55 @@ import test from 'node:test'
 import { components } from './components.mjs'
 import { htmlExtensions } from './scripts/html-binding.mjs'
 
-const { accordion, alert } = components
+const { accordion, alert, checkbox } = components
 const schema = htmlExtensions(accordion)
 const namespace = 'com.uswds-mcp.html'
 
 test('the published Accordion binding validates without changing its data', () => {
   assert.deepEqual(schema.parse(accordion.$extensions), accordion.$extensions)
+})
+
+test('Checkbox uses its visual container as the HTML root', () => {
+  const { implementation, root, parts } = checkbox.$extensions[namespace]
+  assert.equal(implementation, '@uswds/uswds')
+  assert.equal(root, 'container')
+  const container = checkbox.anatomy.find(part => part.name === root)
+  assert.equal(container.required, true)
+  assert.deepEqual(container.contains, ['control', 'label'])
+  assert.equal(parts[root].selector, '.usa-checkbox')
+  assert.deepEqual(parts[root].elements, ['div'])
+})
+
+test('each Checkbox pairs its input with the immediately following label', () => {
+  const { root, parts, structure } = checkbox.$extensions[namespace]
+  assert.deepEqual(structure[root].children, [
+    { part: 'control', min: 1, max: 1 },
+    { part: 'label', min: 1, max: 1 },
+  ])
+  assert.equal(parts.control.selector, '.usa-checkbox__input')
+  assert.deepEqual(parts.control.elements, ['input'])
+  assert.deepEqual(parts.control.attributes.type, { required: true, value: 'checkbox' })
+  assert.deepEqual(parts.control.attributes.id, { required: true })
+  assert.deepEqual(parts.control.attributes['data-indeterminate'], { required: false })
+  assert.equal(parts.label.selector, '.usa-checkbox__label')
+  assert.deepEqual(parts.label.elements, ['label'])
+  assert.deepEqual(parts.label.attributes.for, { required: true, references: 'control.id', scope: 'component' })
+  assert.deepEqual(structure.label.children, [{ part: 'description', min: 0, max: 1 }])
+  assert.equal(parts.description.selector, '.usa-checkbox__label-description')
+  assert.deepEqual(parts.description.elements, ['span'])
+})
+
+test('Checkbox is plain by default and puts the tile modifier on the input', () => {
+  assert.equal(checkbox.options.isTile.default, false)
+  assert.deepEqual(checkbox.$extensions[namespace].options.isTile, { part: 'control', class: 'usa-checkbox__input--tile' })
+})
+
+test('Checkbox keeps both marks in visual anatomy without authored children', () => {
+  const { parts, structure } = checkbox.$extensions[namespace]
+  assert.deepEqual(checkbox.anatomy.find(part => part.name === 'control').contains, ['checkmark', 'dash'])
+  assert.equal(parts.checkmark, null)
+  assert.equal(parts.dash, null)
+  assert.equal(structure.control, undefined)
 })
 
 test('Alert allows a heading-free body and requires the message even without an icon', () => {
@@ -44,6 +87,19 @@ function rejectBinding(component, edit, path) {
   assert.ok(result.error.issues.some(issue => issue.path.join('.').startsWith(namespace + '.' + path)), result.error.message)
 }
 
+test('reject invalid Checkbox references and option owners with binding paths', () => {
+  rejectBinding(checkbox, b => { b.parts.label.attributes.for.references = 'missing.id' }, 'parts.label.attributes.for')
+  rejectBinding(checkbox, b => { b.parts.label.attributes.for.scope = 'item' }, 'parts.label.attributes.for')
+  rejectBinding(checkbox, b => { b.parts.control.attributes.id.required = false }, 'parts.control.attributes.id')
+  rejectBinding(checkbox, b => { b.options.isTile.part = 'unknown' }, 'options.isTile')
+})
+
+test('reject misplaced or unbound Checkbox children and missing structure for authored children', () => {
+  rejectBinding(checkbox, b => { b.structure.container.children[1].part = 'description' }, 'structure.container')
+  rejectBinding(checkbox, b => { b.parts.label = null }, 'structure.container.children.1.part')
+  rejectBinding(checkbox, b => delete b.structure.label, 'structure.label')
+})
+
 test('reject an unknown Alert type mapping with a binding path', () => {
   rejectBinding(alert, b => { b.options.type.classes.danger = 'usa-alert--danger' }, 'options.type.classes')
 })
@@ -73,6 +129,7 @@ for (const [description, edit, path] of [
   ['a misspelled constraint', b => { b.parts.trigger.element = 'button' }, 'parts.trigger'],
   ['an invalid attribute value list', b => { b.parts.trigger.attributes['aria-expanded'].values = [] }, 'parts.trigger.attributes.aria-expanded'],
   ['a missing reference scope', b => delete b.parts.trigger.attributes['aria-controls'].scope, 'parts.trigger.attributes.aria-controls'],
+  ['component scope inside an item', b => { b.parts.trigger.attributes['aria-controls'].scope = 'component' }, 'parts.trigger.attributes.aria-controls'],
   ['a reference outside the item', b => { b.parts.trigger.attributes['aria-controls'].references = 'container.id' }, 'parts.trigger.attributes.aria-controls'],
   ['an optional panel ID', b => { b.parts.content.attributes.id.required = false }, 'parts.content.attributes.id'],
   ['a null binding for a referenced panel', b => { b.parts.content = null }, 'parts.content.attributes.id'],
