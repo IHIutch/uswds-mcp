@@ -3,6 +3,7 @@ import test from 'node:test'
 import { validate } from './scripts/validate.mjs'
 import component from './accordion-with-contract.mjs'
 import accordion from './components/accordion.json' with { type: 'json' }
+import uswds from './node_modules/@uswds/uswds/package.json' with { type: 'json' }
 import pkg from './package.json' with { type: 'json' }
 import { checkReferences } from './contract.mjs'
 import { tokens, relationships } from './dataset.mjs'
@@ -11,7 +12,7 @@ import { resolveTokens, resolveSettings } from './resolve.mjs'
 const extension = component.$extensions['com.uswds-mcp']
 test('extension shape and references', () => {
   validate(component)
-  assert.equal(extension.version, pkg.devDependencies['@uswds/uswds'])
+  assert.equal(extension.version, uswds.version)
   assert.equal(extension.formatVersion, pkg.version)
 })
 test('the declaration only describes the official USWDS package', () => {
