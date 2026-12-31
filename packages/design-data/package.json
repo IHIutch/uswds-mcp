@@ -14,8 +14,12 @@
     "generate": "node scripts/reference.mjs",
     "check:accordion-data": "pnpm test && pnpm typecheck && node scripts/reference.mjs --check && pnpm test:browser"
   },
+  "imports": {
+    "#markup/*": "./markup/*.ts"
+  },
   "exports": {
     "./components": "./components.mjs",
+    "./markup": "./markup/index.ts",
     "./accordion.json": "./components/accordion.json",
     "./accordion.schema.json": "./accordion.schema.json",
     "./validate": "./scripts/validate.mjs",

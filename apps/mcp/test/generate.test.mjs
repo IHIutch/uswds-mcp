@@ -6,6 +6,8 @@ import { join, resolve } from 'node:path'
 import test from 'node:test'
 import { createMarkdownRenderer } from 'vitepress'
 import declaration from 'uswds-design-data/accordion-with-contract'
+import { specs } from 'uswds-design-data/markup'
+import { lookup } from '../src/components/index.ts'
 
 test('the generated package reference renders every Accordion part in the anatomy table', async () => {
   const file = new URL('../../../packages/design-data/docs/accordion.md', import.meta.url)
@@ -15,6 +17,10 @@ test('the generated package reference renders every Accordion part in the anatom
   assert.match(html, /<table\b/)
   assert.equal(html.match(/<th>/g)?.length, 3)
   for (const { name } of declaration.anatomy) assert.ok(html.includes(`<td>${name}</td>`), name)
+})
+
+test('validator lookups use the shared TypeScript specifications directly', () => {
+  for (const [id, spec] of Object.entries(specs)) assert.equal(lookup(id)?.spec, spec, id)
 })
 
 test('generate creates missing data directories and removes only stale catalog outputs', t => {

@@ -20,6 +20,8 @@ For a new browser expectation, update the declaration, [reference checks](contra
 
 ## Package exports
 
+The [markup specifications](markup/) define the v1 validator rules in TypeScript. The extended Accordion contract reuses its markup specification.
+
 Use `uswds-design-data/accordion.json` for the plain visual declaration, `uswds-design-data/accordion-with-contract` for the v1 markup contract and `uswds-design-data/accordion.schema.json` for the USWDS extension schema. In Node, pass the contract export to `validate` from `uswds-design-data/validate` to check the extension and references and return the resolved settings as a map.
 
 The contract export uses a versioned `pkg:` identifier for the module inside this package. The plain declaration and the extended download each have their own HTTPS identifier. The extended download adds MCP examples, settings and guidance to the contract.

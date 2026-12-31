@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import declaration from 'uswds-design-data/accordion-with-contract'
 import { validate } from 'uswds-design-data/validate'
-import { accordion } from '../src/components/accordion.ts'
+import { specs } from 'uswds-design-data/markup'
 
 export const accordionData = declaration.$extensions['com.uswds-mcp']
 const resolved = validate(declaration)
@@ -14,10 +14,28 @@ export function accordionSettings(settings) {
   return settings.map(setting => ({ ...setting, ...resolved.get(setting.name) }))
 }
 
+// Existing API callers use one-based panel numbers. Collapse equivalent keyboard and click steps.
+function activationCases({ items, scenarios }) {
+  const number = id => items.indexOf(id) + 1
+  const cases = new Map()
+  for (const { given, steps } of scenarios) {
+    let before = given.open.map(number)
+    for (const step of steps) {
+      const after = step.expectOpen.map(number)
+      const allowMultiple = given.allowMultiple ?? declaration.options.allowMultiple.default
+      const row = { allowMultiple, before, activate: number(step.target), after }
+      cases.set(JSON.stringify(row), row)
+      before = after
+    }
+  }
+  return [...cases.values()]
+}
+
 export function writeAccordion(version, { sources, examples, settings }) {
   if (version !== accordionData.version) throw new Error('Accordion data and installed USWDS versions differ')
   const { $extensions, ...component } = declaration
-  const { activation, guidance, review } = accordion
+  const { guidance, review } = specs.accordion
+  const activation = activationCases(accordionData)
   const source = `https://github.com/uswds/uswds/blob/v${version}/`
   const extension = {
     ...accordionData, source, sources, guidance,
@@ -31,6 +49,9 @@ export function writeAccordion(version, { sources, examples, settings }) {
   mkdirSync('docs/public/design-data', { recursive: true })
   writeFileSync('docs/public/design-data/accordion.json', JSON.stringify(data, null, 2) + '\n')
   writeFileSync('docs/.vitepress/accordion.generated.md', reference(data, extension))
+  const { options, anatomy, slots, states, accessibility, documentBlocks } = component
+  const { stateBindings, activationInputs } = accordionData.core
+  return { stateBindings, activationInputs, options, anatomy, slots, states, accessibility, documentBlocks, activation, checks: accordionData.checks }
 }
 
 function reference({ anatomy, options, documentBlocks }, { version, core, activation, guidance, source, sources, checks, mappings }) {

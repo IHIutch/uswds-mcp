@@ -42,7 +42,7 @@ export type ComponentSpec<Part extends string = string> = {
   package: string
   description: string
   parts: Record<Part, PartSpec<NoInfer<Part>>> & { root: PartSpec<NoInfer<Part>> }
-  variants: Record<string, { part: NoInfer<Part>, description?: string, sharedWith?: string, evidence?: Evidence } & (
+  variants: Record<string, { part: NoInfer<Part>, description?: string, sharedWith?: string, evidence?: Evidence, option?: string, value?: string | boolean } & (
     | { class: string, attribute?: never }
     | { attribute: string, class?: never }
   )>
