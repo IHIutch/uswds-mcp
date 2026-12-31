@@ -5,7 +5,7 @@ description: Find the arguments and responses for USWDS MCP tools that retrieve 
 
 # MCP tools
 
-All three tools use `/mcp`. When analytics is enabled, PostHog's SDK advertises optional `llm_model` and `context` fields. [See what gets recorded and how to opt out](/about).
+All three tools use `/mcp`. [See what gets recorded and how to opt out](/about).
 
 ## get_component
 
@@ -18,7 +18,7 @@ Call with `{}` to list the catalog and the IDs supported by `validate_component`
 - **`exampleId`** returns that example's official HTML, setup steps and source paths.
 - **`view: "declaration"`** adds the [full design declaration](/design-data#look-up-a-button).
 - **`view: "requirements"`** adds markup requirements, variants, and manual review checks. Use it to review private templates locally.
-- **`view: "settings"`** adds Sass defaults, affected parts, and token families. In [Accordion settings](/accordion#sass-settings), `tokenPath` traces defaults and `resolvedValue` gives stock values. The `unsupported` list names settings missing from the lookup.
+- **`view: "settings"`** adds Sass defaults, affected parts, and token families. The `unsupported` list names settings missing from the lookup.
 
 You can combine one example and one detail view in the same call. Components with only design guidance still return an overview and declaration. Check `canValidate` before submitting HTML.
 

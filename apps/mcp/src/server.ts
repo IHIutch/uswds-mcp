@@ -80,12 +80,11 @@ const getComponent = defineTool({
     if (view === 'settings' && record) {
       const { spec, sources, settings, unsupported } = record
       result.styling = {
-        ...spec.styling,
         source,
         sources: { defaults: sources.defaults, styles: sources.styles },
         settings,
         unsupported,
-        scope: 'Defaults show Sass values. The unsupported list names USWDS settings this tool does not document. When present, tokenPath and resolvedValue describe the stock USWDS theme. This tool cannot inspect your CSS build.',
+        scope: 'Defaults show Sass values. The unsupported list names USWDS settings this tool does not document. This tool cannot inspect your CSS build.',
       }
       if (unsupported.length) result.feedbackHint = feedbackHint
     }

@@ -13,9 +13,11 @@ export function writeComponentCatalog(version, declarations) {
   const categories = Object.groupBy(entries, entry => entry.meta.category)
   // VitePress local search indexes Markdown files on disk, including each component's attributes.
   const pages = 'docs/components'
-  const downloads = 'docs/public/design-data/components'
+  const data = 'docs/public/design-data'
+  const downloads = data + '/components'
   const suffix = '.generated.md'
   prepareDirectory(pages, suffix, declarations)
+  prepareDirectory(data, '.json', {})
   prepareDirectory(downloads, '.json', declarations)
 
   const sidebar = []

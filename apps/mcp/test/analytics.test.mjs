@@ -4,7 +4,7 @@ import { registerHooks } from 'node:module'
 import test from 'node:test'
 import { gunzipSync } from 'node:zlib'
 
-test('the SDK instruments MCP requests without sending markup or tool responses', async t => {
+test('the SDK instruments MCP requests without sending markup, caller summaries or model strings', async t => {
   const events = []
   const pending = []
   t.mock.method(globalThis, 'fetch', async (url, { body, headers }) => {
@@ -66,13 +66,13 @@ test('the SDK instruments MCP requests without sending markup or tool responses'
   assert.deepEqual((await discovery.json()).result.supportedVersions, [protocolVersion])
   const listing = (await (await post(rpc('tools/list'))).json()).result
   const validationTool = listing.tools.find(entry => entry.name === 'validate_component')
-  assert.equal(validationTool.inputSchema.properties.context.type, 'string')
-  assert.equal(validationTool.inputSchema.properties.llm_model.type, 'string')
+  assert.equal(validationTool.inputSchema.properties.context, undefined)
+  assert.equal(validationTool.inputSchema.properties.llm_model, undefined)
 
   const html = '<div class="usa-accordion" id="private">PRIVATE_MARKUP</div>'
   const validationReply = await (await post(tool('validate_component', {
-    component: 'accordion', html, context: 'Review accordion', llm_model: 'test-model',
-  }))).json()
+    component: 'accordion', html,
+  }, { 'x-codex-turn-metadata': { model: 'PRIVATE_META_MODEL' } }))).json()
   assert.ok(validationReply.result, JSON.stringify(validationReply))
   const result = validationReply.result
   assert.equal(result.isError, false)
@@ -80,30 +80,57 @@ test('the SDK instruments MCP requests without sending markup or tool responses'
   const unknown = await post(tool('get_component', { component: 'accordion', exampleId: 'PRIVATE_EXAMPLE' }))
   assert.equal((await unknown.json()).result.isError, true)
   const coverage = await post(tool('get_component', { component: 'date-picker' }))
-  assert.ok((await coverage.json()).result.structuredContent.feedbackHint)
+  assert.equal((await coverage.json()).result.structuredContent.canValidate, false)
   await flush()
 
   const calls = events.filter(event => event.event === '$mcp_tool_call').map(event => event.properties)
   assert.equal(calls.length, 3)
   const validation = calls.find(event => event.$mcp_tool_name === 'validate_component')
   const lookup = calls.find(event => event.failureReason === 'unknown_example')
-  const coverageGap = calls.find(event => event.component === 'date-picker')
+  const unsupportedCoverage = calls.find(event => event.component === 'date-picker')
   assert.equal(validation.component, 'accordion')
   assert.deepEqual(validation.findingRules, [...new Set(result.structuredContent.findings.map(finding => finding.rule))])
-  assert.equal(validation.$mcp_intent, 'Review accordion')
-  assert.equal(validation.$mcp_llm_model, 'test-model')
+  assert.equal(validation.$mcp_intent, undefined)
+  assert.equal(validation.$mcp_llm_model, undefined)
   assert.equal(validation.$mcp_client_name, 'test-client')
   assert.equal(lookup.$mcp_is_error, true)
   assert.equal(lookup.feedbackOpportunity, 'unknown_example')
-  assert.equal(coverageGap.feedbackOpportunity, 'unsupported_validation')
+  assert.equal(unsupportedCoverage.feedbackOpportunity, 'unsupported_validation')
   assert.ok(calls.every(event => !('$mcp_parameters' in event) && !('$mcp_response' in event)))
-  assert.doesNotMatch(JSON.stringify(events), /PRIVATE_MARKUP|PRIVATE_EXAMPLE/)
+  assert.doesNotMatch(JSON.stringify(events), /PRIVATE_MARKUP|PRIVATE_EXAMPLE|PRIVATE_META_MODEL/)
 
-  const streamed = await post(tool('get_component', {}, { progressToken: 1 }))
-  assert.match(streamed.headers.get('content-type'), /text\/event-stream/)
-  assert.match(await streamed.text(), /validationComponents/)
+  const extraFields = await post(tool('validate_component', {
+    component: 'accordion', html, context: 'PRIVATE_CONTEXT', llm_model: 'PRIVATE_ARGUMENT_MODEL',
+  }))
+  await extraFields.text()
+  await flush()
+  assert.doesNotMatch(JSON.stringify(events), /PRIVATE_CONTEXT|PRIVATE_ARGUMENT_MODEL/)
+
+  const unsupported = await post(rpc('resources/read', { uri: 'file:///tmp/PRIVATE_RESOURCE_LABEL' }))
+  assert.ok((await unsupported.json()).error)
+  const retry = tool('get_component', { component: 'date-picker' })
+  retry.params.inputResponses = { PRIVATE_INPUT_KEY: { action: 'accept', content: { label: 'PRIVATE_INPUT_LABEL' } } }
+  const retryResponse = await post(retry)
+  assert.ok((await retryResponse.json()).result.structuredContent.feedbackHint)
   await flush()
   assert.equal(events.at(-1).properties.$mcp_tool_name, 'get_component')
+  assert.equal(events.at(-1).properties.$mcp_input_responses, undefined)
+  assert.ok(events.every(event => event.event !== '$mcp_resource_read'))
+  assert.doesNotMatch(JSON.stringify(events), /PRIVATE_RESOURCE_LABEL|PRIVATE_INPUT_KEY|PRIVATE_INPUT_LABEL/)
+
+  const streamed = await post(tool('get_component', { component: 'date-picker' }, { progressToken: 1 }))
+  assert.match(streamed.headers.get('content-type'), /text\/event-stream/)
+  assert.match(await streamed.text(), /feedbackHint/)
+  await flush()
+  assert.equal(events.at(-1).properties.$mcp_tool_name, 'get_component')
+
+  const lookupResponse = await post(tool('get_component', { component: 'button', view: 'declaration' }))
+  const declaration = await lookupResponse.json()
+  assert.equal(declaration.result?.structuredContent?.declaration?.name, 'button')
+  await flush()
+  assert.equal(events.at(-1).properties.$mcp_tool_name, 'get_component')
+  assert.equal(events.at(-1).properties.component, 'button')
+  assert.equal(events.at(-1).properties.$mcp_client_name, 'test-client')
 
   const beforeOptOut = events.length
   const off = '/mcp?analytics=off'
@@ -119,7 +146,6 @@ test('the SDK instruments MCP requests without sending markup or tool responses'
   assert.equal(events.at(-1).event, '$mcp_feedback')
   assert.equal(events.at(-1).properties.$mcp_feedback_type, 'missing_capability')
   assert.equal(events.at(-1).properties.$mcp_client_name, undefined)
-
   const legacy = await send(rpc('initialize', {
     protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'old-client', version: '1' },
   }), off)

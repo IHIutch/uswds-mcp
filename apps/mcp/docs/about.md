@@ -9,7 +9,7 @@ USWDS MCP is a free, open-source personal project. You can [review the analytics
 
 ## What I collect
 
-I use PostHog to see which tools people use and where they get stuck. It keeps tool names, outcomes, finding rule IDs and feedback for one year. Calls can include a recognized component ID, a task summary, client and model details, and a session ID that groups related calls. PostHog does not receive tool arguments or results, including submitted HTML. Keep private details out of task summaries.
+I use PostHog to see which tools people use and where they get stuck. It keeps tool names, outcomes, finding rule IDs and feedback for one year. Calls can include a recognized component ID, client details, and a session ID that groups related calls. PostHog does not receive tool arguments or results, including submitted HTML. Model IDs, task summaries, resource URIs, and input-response data are excluded.
 
 Cloudflare keeps server logs and traces for up to seven days.
 

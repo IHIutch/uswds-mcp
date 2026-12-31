@@ -2,27 +2,24 @@
 
 The [component declarations](components/) cover the USWDS 3.14.0 catalog. Read the JSON directly or import the validated catalog from `uswds-design-data/components`. The [MCP generator](../../apps/mcp/scripts/generate.mjs) uses that catalog for the docs, JSON downloads and the MCP declaration view.
 
-## Run the Accordion conformance checks
+## Run the data checks
 
-Read the [generated reference](docs/accordion.md) for markup, configuration, styling hooks, expected interactions and manual review steps. The suite uses the public USWDS package pinned in [package.json](package.json). With Node 24.22+ and pnpm 12, run the following from the repository root.
+With Node 24.22+ and pnpm 12, run these commands from the repository root.
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm --filter uswds-design-data exec playwright install chromium
-pnpm check:accordion-data
+pnpm check:design-data
 ```
 
-The [CI workflow](../../.github/workflows/conformance.yml) runs the same checks. The command runs offline data tests, typechecks the browser tests, checks the generated reference for drift and executes the Chromium suite. To update the reference after editing the declaration or changing a package pin, run `pnpm generate` and review the diff.
-
-The [runner](conformance/accordion/contract.ts) exercises the scenarios against [stock USWDS](conformance/accordion/uswds.browser.ts). Each scenario mounts a fresh instance. The runner checks the complete open set, visibility, ARIA relationships and expected focus. It locates panels independently of the trigger IDs so swapped associations fail. Run the manual checks on a real page as well.
-
-For a new browser expectation, update the declaration, [reference checks](contract.mjs) and the runner’s assertion registry together. Unknown and missing assertions fail even when running Vitest directly.
+These checks validate the declarations and typecheck the markup specifications. The stored Accordion scenarios describe expected behavior for manual review.
 
 ## Package exports
 
-Use `uswds-design-data/accordion.json` for the plain visual declaration, `uswds-design-data/accordion-with-contract` for the markup contract and `uswds-design-data/accordion.schema.json` for the USWDS extension schema. In Node, pass the contract export to `validate` from `uswds-design-data/validate` to check the extension and references and return the resolved settings as a map.
+The [markup specifications](markup/) define the v1 validator rules in TypeScript. The extended Accordion contract reuses its markup specification.
 
-The contract export uses a versioned `pkg:` identifier for the module inside this package. The plain declaration and the extended download each have their own HTTPS identifier. The extended download adds MCP examples, settings and guidance to the contract.
+Use `uswds-design-data/accordion.json` for the plain visual declaration, `uswds-design-data/accordion-with-contract` for the v1 markup contract and `uswds-design-data/accordion.schema.json` for the USWDS extension schema. In Node, pass the contract export to `validate` from `uswds-design-data/validate` to check the extension and references and return the resolved settings as a map.
+
+The contract export uses a versioned `pkg:` identifier for the module inside this package. The app publishes the plain declaration at its canonical HTTPS identifier alongside the other components.
 
 ## Format
 
@@ -45,7 +42,7 @@ The scenarios express the observed open sets and focus across multiple DOM eleme
 | `font-family` | `body` | The [body role](tokens/typography.tokens.json) selects `sans`, then `source-sans-pro`. Source Sans Pro Web leads the fallback stack. |
 | `icon-position` | `start` | This logical option follows reading direction. An explicit start or end modifier overrides it. |
 
-The component declaration records each Sass input. Five settings have Adobe token relationships. The sixth selects an option. The checks cover the stock theme, with the resting colors measured away from hover. Agency overrides require checking the compiled project stylesheet.
+The component declaration records each Sass input. Five settings have Adobe token relationships. The sixth selects an option. These values describe the pinned stock theme. Agency overrides require checking the compiled project stylesheet.
 
 ## Adobe CLI checks
 
@@ -59,11 +56,9 @@ The additional audit reports advisories about Spectrum vocabulary, draft anatomy
 
 ## Update a release
 
-Use Node 24 and pnpm. Run `pnpm check:css` after installation with local Chrome (or set `CHROME_CHANNEL` to an installed Playwright channel). This verifies the upstream Sass defaults and system color map, then loads the distributed USWDS CSS in a browser and checks all six defaults, bordered and unbordered panels, and expanded and collapsed icons in both reading directions.
-
 Run `pnpm install --frozen-lockfile`, `pnpm test` and `pnpm check:adobe`. The Adobe check uses the pinned [`@adobe/design-data-spec`](https://www.npmjs.com/package/@adobe/design-data-spec) package to validate the dataset offline, including standalone states and anatomy parts. Run `pnpm check:upstream` to compare the installed schemas with the published draft URLs before updating the package.
 
-Run `pnpm generate` from the repository root and review [the generated reference](docs/accordion.md). Verify both packages with `pnpm check`, then run `pnpm check:accordion-schema` and `pnpm docs:test` for the MCP output. Commit any affected consumers alongside the data.
+Run `pnpm check` to verify both packages and `pnpm docs:test` for the MCP output. Commit any affected consumers alongside the data.
 
 ## Earlier file history
 
